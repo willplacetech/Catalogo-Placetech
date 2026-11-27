@@ -1,11 +1,48 @@
 const mongoose = require('mongoose');
 const Produto = require('../models/Produto');
 const { identificarProduto, varianteLegada, normalizar } = require('./variantes');
+const { normalizarPreco, normalizarMargem, calcularMargem, calcularPrecoComMargem } = require('./precoUtils');
 
 const chaveDoModelo = p => [p.marca, p.categoria, p.nome].map(normalizar).join('|');
 const escaparRegex = texto => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-async function salvarOferta(dados, atualizarExistentes = true) {
+function normalizarOferta(entrada) {
+  const dados = { ...entrada };
+  if (dados.variants?.length) {
+    dados.variants = dados.variants.map(variante => {
+      const custo = normalizarPreco(variante.precoCusto ?? variante.preco);
+      const precoAtual = normalizarPreco(variante.preco);
+      const margem = variante.margem !== undefined && variante.margem !== null && variante.margem !== ''
+        ? normalizarMargem(variante.margem)
+        : precoAtual > 0 ? calcularMargem(precoAtual, custo) : Number((custo * 0.07 + 500).toFixed(2));
+      return {
+        ...variante,
+        precoCusto: custo,
+        margem,
+        preco: calcularPrecoComMargem(custo, margem)
+      };
+    });
+    dados.preco = Math.min(...dados.variants.map(variante => variante.precoCusto));
+    dados.precoPersonalizado = Math.min(...dados.variants.map(variante => variante.preco));
+    delete dados.margem;
+    return dados;
+  }
+
+  const custo = normalizarPreco(dados.preco);
+  const vendaInformada = dados.precoPersonalizado === undefined || dados.precoPersonalizado === null || dados.precoPersonalizado === ''
+    ? undefined : normalizarPreco(dados.precoPersonalizado);
+  const margem = dados.margem !== undefined && dados.margem !== null && dados.margem !== ''
+    ? normalizarMargem(dados.margem)
+    : vendaInformada !== undefined ? calcularMargem(vendaInformada, custo)
+      : Number((custo * 0.07 + 500).toFixed(2));
+  dados.preco = custo;
+  dados.margem = margem;
+  dados.precoPersonalizado = calcularPrecoComMargem(custo, margem);
+  return dados;
+}
+
+async function salvarOferta(entrada, atualizarExistentes = true) {
+  const dados = normalizarOferta(entrada);
   if (dados.variants?.length) {
     const identidade = { ...identificarProduto(dados), nome: dados.nome };
     return Produto.create({ ...dados, marca: identidade.marca, categoria: identidade.categoria, chaveModelo: chaveDoModelo(identidade) });
@@ -40,7 +77,11 @@ async function salvarOferta(dados, atualizarExistentes = true) {
   if (existente && String(existente._id) === String(nova._id)) return produto;
   if (existente) {
     if (!atualizarExistentes) throw new Error('Cor e capacidade já cadastradas neste modelo.');
-    const campos = { 'variants.$.preco': nova.preco, 'variants.$.precoCusto': dados.preco };
+    const campos = {
+      'variants.$.preco': nova.preco,
+      'variants.$.precoCusto': nova.precoCusto,
+      'variants.$.margem': nova.margem
+    };
     if (dados.imagem) campos['variants.$.imagens'] = nova.imagens;
     if (dados.estoque !== undefined) campos['variants.$.estoque'] = dados.estoque;
     if (dados.disponivel !== undefined) campos['variants.$.disponivel'] = dados.disponivel;

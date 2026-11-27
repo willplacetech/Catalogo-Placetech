@@ -1,8 +1,44 @@
 const Produto = require('../models/Produto');
 const { buscarImagemProduto } = require('../utils/imagemSearch');
-const { normalizarPreco } = require('../utils/precoUtils');
-const { agruparProdutos, filtrarProdutos, listarFiltros, resumirProduto } = require('../utils/variantes');
+const { normalizarPreco, normalizarMargem, calcularPrecoComMargem, calcularMargem } = require('../utils/precoUtils');
+const { agruparProdutos, filtrarProdutos, listarFiltros, resumirProduto, sanitizarProdutoPublico } = require('../utils/variantes');
 const { salvarOferta, chaveDoModelo } = require('../utils/salvarOferta');
+const mongoose = require('mongoose');
+
+const margemPadrao = custo => Number((Number(custo) * 0.07 + 500).toFixed(2));
+
+function normalizarVarianteComMargem(variante, atual = {}) {
+  const dados = { ...atual, ...variante };
+  const custoInformado = variante.precoCusto !== undefined ? variante.precoCusto
+    : atual.precoCusto !== undefined ? atual.precoCusto
+      : Object.keys(atual).length ? undefined : variante.preco;
+  const custo = normalizarPreco(custoInformado);
+  const precoInformado = normalizarPreco(dados.preco);
+  const margemInformada = variante.margem !== undefined && variante.margem !== null && variante.margem !== ''
+    ? normalizarMargem(variante.margem)
+    : Number.isFinite(atual.margem) ? atual.margem
+      : Number.isFinite(custo) && custo > 0 && precoInformado > 0 ? calcularMargem(precoInformado, custo)
+        : Number.isFinite(custo) && custo > 0 ? margemPadrao(custo) : undefined;
+
+  if (margemInformada !== undefined && (!Number.isFinite(custo) || custo <= 0)) {
+    throw new Error('Informe um custo válido para definir a margem da variante.');
+  }
+  return {
+    ...dados,
+    ...(Number.isFinite(custo) && custo > 0 ? { precoCusto: custo } : {}),
+    ...(margemInformada !== undefined
+      ? { margem: margemInformada, preco: calcularPrecoComMargem(custo, margemInformada) }
+      : { preco: precoInformado })
+  };
+}
+
+function margemAtualProduto(produto) {
+  if (Number.isFinite(produto.margem)) return produto.margem;
+  const venda = Number(produto.precoPersonalizado) > 0
+    ? Number(produto.precoPersonalizado) : Number((Number(produto.preco) * 1.07 + 500).toFixed(2));
+  return Number(produto.preco) > 0 && Number.isFinite(venda)
+    ? calcularMargem(venda, produto.preco) : undefined;
+}
 
 const urlImagemDireta = (valor) => {
   try {
@@ -29,11 +65,17 @@ const obterImagemProduto = async (nome, informada) => {
 exports.criar = async (req, res) => {
   try {
     const body = req.body;
-    const preco = Array.isArray(body.variants) && body.variants.length
-      ? Math.min(...body.variants.map(v => Number(v.precoCusto || v.preco))) : normalizarPreco(body.preco);
-    const precoPersonalizado = body.precoPersonalizado === undefined || body.precoPersonalizado === ''
-      ? undefined
-      : normalizarPreco(body.precoPersonalizado);
+    const variants = Array.isArray(body.variants) ? body.variants.map(v => normalizarVarianteComMargem(v)) : [];
+    const preco = variants.length
+      ? Math.min(...variants.map(v => Number(v.precoCusto || v.preco))) : normalizarPreco(body.preco);
+    const vendaInformada = body.precoPersonalizado === undefined || body.precoPersonalizado === null || body.precoPersonalizado === ''
+      ? undefined : normalizarPreco(body.precoPersonalizado);
+    const margem = body.margem !== undefined
+      ? normalizarMargem(body.margem)
+      : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco) : margemPadrao(preco);
+    const precoPersonalizado = variants.length
+      ? Math.min(...variants.map(v => Number(v.preco)))
+      : calcularPrecoComMargem(preco, margem);
 
     if (!body.nome || !body.nome.trim() || !Number.isFinite(preco) || preco <= 0) {
       return res.status(400).json({ sucesso: false, error: 'Nome do produto é obrigatório!' });
@@ -49,6 +91,7 @@ exports.criar = async (req, res) => {
       descricao: body.descricao || '',
       preco,
       precoPersonalizado,
+      margem: variants.length ? undefined : margem,
       categoria: body.categoria || '',
       imagem,
       disponivel: body.disponivel !== undefined ? body.disponivel : true,
@@ -58,7 +101,7 @@ exports.criar = async (req, res) => {
       estoque: body.estoque,
       sku: body.sku,
       specs: body.specs || {},
-      variants: body.variants || []
+      variants
     });
 
     res.status(201).json({ sucesso: true, produto });
@@ -72,7 +115,7 @@ exports.criar = async (req, res) => {
 exports.listar = async (req, res) => {
   try {
     const produtos = await Produto.find().sort({ criadoEm: -1 }).lean();
-    res.json(filtrarProdutos(agruparProdutos(produtos), req.query));
+    res.json(filtrarProdutos(agruparProdutos(produtos), req.query).map(sanitizarProdutoPublico));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -82,8 +125,16 @@ exports.listar = async (req, res) => {
 exports.listarAdministracao = async (req, res) => {
   try {
     const produtos = await Produto.find().sort({ criadoEm: -1 }).lean();
-    res.json(produtos.map(p => p.variants?.length ? { ...p, precoPersonalizado: resumirProduto(p).precoAPartir,
-      preco: Math.min(...p.variants.map(v => v.precoCusto || v.preco)) } : p));
+    res.json(produtos.map(p => p.variants?.length ? {
+      ...p,
+      variants: p.variants.map(v => ({
+        ...v,
+        ...(Number.isFinite(v.margem) ? {} : Number(v.precoCusto) > 0
+          ? { margem: calcularMargem(v.preco, v.precoCusto) } : {})
+      })),
+      precoPersonalizado: resumirProduto(p).precoAPartir,
+      preco: Math.min(...p.variants.map(v => v.precoCusto || v.preco))
+    } : { ...p, ...(margemAtualProduto(p) !== undefined ? { margem: margemAtualProduto(p) } : {}) }));
   }
   catch (err) { res.status(500).json({ error: err.message }); }
 };
@@ -97,7 +148,7 @@ exports.filtros = async (req, res) => {
 exports.listarDisponiveis = async (req, res) => {
   try {
     const produtos = await Produto.find().lean();
-    res.json(filtrarProdutos(agruparProdutos(produtos), req.query));
+    res.json(filtrarProdutos(agruparProdutos(produtos), req.query).map(sanitizarProdutoPublico));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -107,12 +158,13 @@ exports.listarDisponiveis = async (req, res) => {
 exports.buscarPorId = async (req, res) => {
   try {
     const produtos = agruparProdutos(await Produto.find().lean());
-    const produto = produtos.find(p => String(p._id) === req.params.id || p.idsOriginais.some(id => String(id) === req.params.id) || p.variants.some(v => String(v.produtoLegadoId) === req.params.id));
+    const produto = produtos.find(p => p.catalogoStatus !== 'rascunho' &&
+      (String(p._id) === req.params.id || p.idsOriginais.some(id => String(id) === req.params.id) || p.variants.some(v => String(v.produtoLegadoId) === req.params.id)));
     if (!produto) {
       return res.status(404).json({ sucesso: false, error: 'Produto não encontrado' });
     }
     if (!produto.disponivel) return res.status(404).json({ sucesso: false, error: 'Produto indisponível' });
-    res.json(produto);
+    res.json(sanitizarProdutoPublico(produto));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -122,7 +174,7 @@ exports.buscarPorId = async (req, res) => {
 exports.buscarPorCategoria = async (req, res) => {
   try {
     const produtos = agruparProdutos(await Produto.find().lean());
-    res.json(filtrarProdutos(produtos, { ...req.query, categoria: req.params.categoria }));
+    res.json(filtrarProdutos(produtos, { ...req.query, categoria: req.params.categoria }).map(sanitizarProdutoPublico));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -135,14 +187,18 @@ exports.atualizar = async (req, res) => {
     const dadosAtualizar = {};
     const atual = await Produto.findById(req.params.id);
     if (!atual) return res.status(404).json({ sucesso: false, error: 'Produto não encontrado' });
-    if (atual.variants.length && !body.variants && (body.preco !== undefined || body.precoPersonalizado !== undefined)) {
+    if (atual.variants.length && !body.variants && body.margem === undefined &&
+      (body.preco !== undefined || body.precoPersonalizado !== undefined)) {
       return res.status(400).json({ sucesso: false, error: 'Este modelo tem variantes. Edite o preço de cada variante.' });
     }
     if (body.variants !== undefined) {
       if (!Array.isArray(body.variants) || !body.variants.length) return res.status(400).json({ sucesso: false, error: 'Informe ao menos uma variante.' });
-      dadosAtualizar.variants = body.variants;
-      dadosAtualizar.preco = Math.min(...body.variants.map(v => Number(v.precoCusto || v.preco)));
-      dadosAtualizar.precoPersonalizado = Math.min(...body.variants.map(v => Number(v.preco)));
+      dadosAtualizar.variants = body.variants.map((variante, indice) => {
+        const existente = atual.variants.find(v => String(v._id) === String(variante._id)) || atual.variants[indice] || {};
+        return normalizarVarianteComMargem(variante, existente.toObject ? existente.toObject() : existente);
+      });
+      dadosAtualizar.preco = Math.min(...dadosAtualizar.variants.map(v => Number(v.precoCusto || v.preco)));
+      dadosAtualizar.precoPersonalizado = Math.min(...dadosAtualizar.variants.map(v => Number(v.preco)));
     }
     if (body.marca !== undefined) dadosAtualizar.marca = body.marca;
     if (body.specs !== undefined) dadosAtualizar.specs = body.specs;
@@ -152,23 +208,32 @@ exports.atualizar = async (req, res) => {
       dadosAtualizar.nome = body.nome.trim();
     }
     if (body.descricao !== undefined) dadosAtualizar.descricao = body.descricao;
-    if (body.preco !== undefined && !body.variants) {
-      const preco = Number(body.preco);
+    if (!atual.variants.length && !body.variants &&
+      (body.preco !== undefined || body.precoPersonalizado !== undefined || body.margem !== undefined)) {
+      const preco = body.preco === undefined ? Number(atual.preco) : normalizarPreco(body.preco);
       if (!Number.isFinite(preco) || preco <= 0) {
         return res.status(400).json({ sucesso: false, error: 'Preço inválido' });
       }
       dadosAtualizar.preco = preco;
+      const margem = body.margem !== undefined
+        ? normalizarMargem(body.margem)
+        : body.precoPersonalizado !== undefined
+          ? body.precoPersonalizado === '' || body.precoPersonalizado === null
+            ? margemPadrao(preco) : calcularMargem(normalizarPreco(body.precoPersonalizado), preco)
+          : margemAtualProduto(atual);
+      const margemEfetiva = margem === undefined ? margemPadrao(preco) : margem;
+      dadosAtualizar.margem = margemEfetiva;
+      dadosAtualizar.precoPersonalizado = calcularPrecoComMargem(preco, margemEfetiva);
     }
-    if (body.precoPersonalizado !== undefined && !body.variants) {
-      if (body.precoPersonalizado === '' || body.precoPersonalizado === null) {
-        dadosAtualizar.$unset = { precoPersonalizado: 1 };
-      } else {
-        const precoPersonalizado = Number(body.precoPersonalizado);
-        if (!Number.isFinite(precoPersonalizado) || precoPersonalizado <= 0) {
-          return res.status(400).json({ sucesso: false, error: 'Preço personalizado inválido' });
-        }
-        dadosAtualizar.precoPersonalizado = precoPersonalizado;
-      }
+    if (atual.variants.length && !body.variants && body.margem !== undefined) {
+      const margem = normalizarMargem(body.margem);
+      dadosAtualizar.variants = atual.variants.map(variante => {
+        const dados = variante.toObject ? variante.toObject() : variante;
+        const custo = Number(dados.precoCusto);
+        return { ...dados, margem, preco: calcularPrecoComMargem(custo, margem) };
+      });
+      dadosAtualizar.preco = Math.min(...dadosAtualizar.variants.map(v => Number(v.precoCusto || v.preco)));
+      dadosAtualizar.precoPersonalizado = Math.min(...dadosAtualizar.variants.map(v => Number(v.preco)));
     }
     if (body.categoria !== undefined) dadosAtualizar.categoria = body.categoria;
     if (body.imagem !== undefined) dadosAtualizar.imagem = body.imagem;
@@ -197,14 +262,56 @@ exports.atualizarVariante = async (req, res) => {
     const produto = await Produto.findById(req.params.id);
     const variante = produto?.variants.id(req.params.variantId);
     if (!variante) return res.status(404).json({ sucesso: false, error: 'Variante não encontrada' });
-    for (const campo of ['cor', 'capacidade', 'preco', 'precoCusto', 'estoque', 'sku', 'imagens', 'disponivel']) {
+    const custoAnterior = Number(variante.precoCusto);
+    const precoAnterior = Number(variante.preco);
+    for (const campo of ['cor', 'capacidade', 'preco', 'precoCusto', 'margem', 'estoque', 'sku', 'imagens', 'disponivel']) {
       if (req.body[campo] !== undefined) variante[campo] = req.body[campo];
+    }
+    if (req.body.margem !== undefined || req.body.precoCusto !== undefined) {
+      const custo = Number(variante.precoCusto);
+      const margem = req.body.margem !== undefined
+        ? normalizarMargem(req.body.margem)
+        : Number.isFinite(variante.margem) ? Number(variante.margem)
+          : calcularMargem(precoAnterior, custoAnterior > 0 ? custoAnterior : custo);
+      variante.margem = margem;
+      variante.preco = calcularPrecoComMargem(custo, margem);
     }
     const resumo = resumirProduto(produto.toObject());
     produto.precoPersonalizado = resumo.precoAPartir;
     await produto.save();
     res.json({ sucesso: true, produto });
   } catch (err) { res.status(400).json({ sucesso: false, error: err.message }); }
+};
+
+exports.publicarRascunho = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ sucesso: false, error: 'Identificador de produto inválido.' });
+  }
+  try {
+    const produto = await Produto.findById(req.params.id);
+    if (!produto) return res.status(404).json({ sucesso: false, error: 'Produto não encontrado.' });
+    if (produto.catalogoStatus !== 'rascunho') {
+      return res.status(409).json({ sucesso: false, error: 'O produto não está aguardando revisão.' });
+    }
+    const temVarianteRevisada = produto.variants.some(variante =>
+      variante.disponivel !== false &&
+      Number.isFinite(Number(variante.preco)) && Number(variante.preco) > 0 &&
+      (variante.estoque === null || variante.estoque === undefined || variante.estoque > 0));
+    if (!temVarianteRevisada) {
+      return res.status(400).json({
+        sucesso: false,
+        error: 'Revise e disponibilize ao menos uma variante antes de publicar.'
+      });
+    }
+
+    produto.catalogoStatus = 'publicado';
+    produto.disponivel = true;
+    await produto.save();
+    return res.json({ sucesso: true, produto });
+  } catch (erro) {
+    console.error('Erro ao publicar rascunho:', erro);
+    return res.status(500).json({ sucesso: false, error: 'Não foi possível publicar o rascunho.' });
+  }
 };
 
 // ✅ EXCLUIR PRODUTO
@@ -255,7 +362,13 @@ exports.importarLote = async (req, res) => {
       try {
         const p = produtos[i];
         const preco = normalizarPreco(p.preco);
-        const precoPersonalizado = p.precoPersonalizado ? normalizarPreco(p.precoPersonalizado) : undefined;
+        const vendaInformada = p.precoPersonalizado !== undefined && p.precoPersonalizado !== null && p.precoPersonalizado !== ''
+          ? normalizarPreco(p.precoPersonalizado) : undefined;
+        const margem = p.margem !== undefined && p.margem !== null && p.margem !== ''
+          ? normalizarMargem(p.margem)
+          : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco) : undefined;
+        const precoPersonalizado = margem !== undefined
+          ? calcularPrecoComMargem(preco, margem) : undefined;
 
         // Validações
         if (!p.nome || !p.nome.trim() || !Number.isFinite(preco) || preco <= 0) {
@@ -273,6 +386,7 @@ exports.importarLote = async (req, res) => {
           descricao: p.descricao || '',
           preco,
           precoPersonalizado,
+          margem,
           categoria: p.categoria || 'Importado',
           imagem: p.imagem || '',
           disponivel: p.disponivel !== false

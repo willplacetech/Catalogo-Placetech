@@ -7,6 +7,24 @@ const { produtosMatriz } = require('./fixtures/variantes');
 
 test('HTTP: listagem pública agrupada, detalhe, filtros, autenticação administrativa e pedido com SKU', async t => {
   const legados = produtosMatriz();
+  legados.push(new Produto({
+    _id: '000000000000000000000099',
+    nome: 'iPhone novo em revisão',
+    marca: 'Apple',
+    categoria: 'Lacrado',
+    preco: 7000,
+    catalogoStatus: 'rascunho',
+    disponivel: false,
+    variants: [{
+      cor: 'Preto',
+      capacidade: '256GB',
+      preco: 9000,
+      precoCusto: 7000,
+      estoque: 0,
+      sku: 'DRAFT-1',
+      disponivel: false
+    }]
+  }).toObject());
   const query = { sort() { return this; }, async lean() { return legados; } };
   t.mock.method(Produto, 'find', () => query);
   t.mock.method(Pedido, 'create', async dados => dados);
@@ -25,9 +43,12 @@ test('HTTP: listagem pública agrupada, detalhe, filtros, autenticação adminis
   const produtos = await lista.json();
   assert.equal(produtos.length, 1);
   assert.equal(produtos[0].variants.length, 9);
+  assert.equal('precoCusto' in produtos[0].variants[0], false);
   const detalhe = await fetch(`${url}/produtos/${produtos[0]._id}`);
   assert.equal(detalhe.status, 200);
-  assert.equal((await detalhe.json()).variants.length, 9);
+  const produtoDetalhe = await detalhe.json();
+  assert.equal(produtoDetalhe.variants.length, 9);
+  assert.equal('precoCusto' in produtoDetalhe.variants[0], false);
   const filtro = await fetch(`${url}/filtros?marca=Apple&modelo=iPhone%2017%20Pro%20Max&cor=Prata`);
   assert.equal(filtro.status, 200);
   assert.equal((await filtro.json()).capacidades.length, 3);

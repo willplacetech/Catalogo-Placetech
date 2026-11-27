@@ -15,7 +15,16 @@ const ProductVariantSchema = new mongoose.Schema({
   mlId: String,
   linkML: String,
   // Mantém o custo separado do preço de venda usado pelo catálogo/carrinho.
-  precoCusto: { type: Number, min: 0.01 }
+  precoCusto: { type: Number, min: 0.01 },
+  margem: Number,
+  ifonteSync: {
+    status: { type: String, enum: ['not_checked', 'updated', 'not_found', 'ambiguous', 'pending_review', 'error'], default: 'not_checked' },
+    lastAttemptAt: Date,
+    confirmedAt: Date,
+    sourceProductId: String,
+    offerUrl: String,
+    message: { type: String, maxlength: 240 }
+  }
 });
 
 module.exports = ProductVariantSchema;

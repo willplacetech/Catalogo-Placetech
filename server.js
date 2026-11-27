@@ -359,6 +359,7 @@ app.use('/api/filtros', require('./routes/filtros'));
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/ml', mlRoutes);
 app.use('/api/troca', require('./routes/tradein'));
+app.use('/api/ifonte', require('./routes/ifonte')());
 
 // 🧪 Rota de teste
 app.get('/api', (req, res) => {

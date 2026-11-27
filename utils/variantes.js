@@ -1,3 +1,5 @@
+const { calcularMargem, calcularPrecoComMargem } = require('./precoUtils');
+
 const normalizar = valor => String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const limpar = valor => String(valor || '').replace(/^[\s\-/|,]+|[\s\-/|,]+$/g, '').replace(/\s+/g, ' ').trim();
 const CORES = [
@@ -61,6 +63,15 @@ function identificarProduto(produto) {
 
 function varianteLegada(produto, estoquePadrao = null) {
   const { cor, capacidade } = identificarProduto(produto);
+  const precoCusto = Number(produto.preco);
+  const margemInformada = produto.margem !== undefined && produto.margem !== null && produto.margem !== ''
+    ? Number(produto.margem) : undefined;
+  const precoBase = produto.precoPersonalizado || Number((precoCusto * 1.07 + 500).toFixed(2));
+  const margem = Number.isFinite(margemInformada)
+    ? margemInformada
+    : Number.isFinite(precoCusto) && precoCusto > 0 ? calcularMargem(precoBase, precoCusto) : undefined;
+  const preco = margem !== undefined && Number.isFinite(precoCusto) && precoCusto > 0
+    ? calcularPrecoComMargem(precoCusto, margem) : precoBase;
   return {
     _id: produto._id,
     produtoLegadoId: produto._id,
@@ -68,16 +79,126 @@ function varianteLegada(produto, estoquePadrao = null) {
     mlId: produto.mlId,
     linkML: produto.linkML,
     cor, capacidade,
-    preco: produto.precoPersonalizado || Number((Number(produto.preco) * 1.07 + 500).toFixed(2)),
-    precoCusto: produto.preco,
+    preco,
+    precoCusto,
+    ...(margem !== undefined ? { margem } : {}),
     estoque: produto.disponivel === false ? 0 : (produto.estoque === undefined ? estoquePadrao : produto.estoque),
     disponivel: produto.disponivel !== false,
     sku: produto.sku || `PT-${produto._id}`,
-    imagens: [...new Set([produto.imagem, ...(produto.galeria || [])].filter(Boolean))]
+    imagens: [...new Set([produto.imagem, ...(produto.galeria || [])].filter(Boolean))],
+    ifonteSync: produto.ifonteSync
   };
 }
 
 const varianteDisponivel = v => v.disponivel !== false && (v.estoque === null || v.estoque === undefined || v.estoque > 0);
+
+function sanitizarProdutoPublico(produto) {
+  const variantes = produto.variants || [];
+  const disponiveis = variantes.filter(varianteDisponivel);
+  const avaliadas = disponiveis.length ? disponiveis : variantes;
+  const atualizadas = avaliadas.filter(v => v.ifonteSync?.status === 'updated' && v.ifonteSync.confirmedAt);
+  const datas = atualizadas.map(v => new Date(v.ifonteSync.confirmedAt)).filter(data => Number.isFinite(data.getTime()));
+  const ifonteAtualizacao = {
+    status: !atualizadas.length ? 'not_updated' : atualizadas.length < avaliadas.length ? 'partial' : 'updated',
+    updatedAt: datas.length ? new Date(Math.max(...datas.map(data => data.getTime()))).toISOString() : null
+  };
+  const resultado = { ...produto, ifonteAtualizacao };
+  delete resultado.preco;
+  delete resultado.precoCusto;
+  delete resultado.margem;
+  delete resultado.ifonteSync;
+  delete resultado.catalogoStatus;
+  delete resultado.idsOriginais;
+  delete resultado.conflitos;
+  resultado.variants = variantes.map(variante => {
+    const segura = { ...variante };
+    delete segura.precoCusto;
+    delete segura.margem;
+    delete segura.ifonteSync;
+    return segura;
+  });
+  return resultado;
+}
+
+function corresponderOfertaIfonte(oferta, catalogo) {
+  const nome = String(oferta?.nome || '').trim();
+  const marca = String(oferta?.marca || '').trim();
+  const cor = String(oferta?.cor || '').trim();
+  const capacidadeInformada = String(oferta?.armazenamento || '').trim();
+  const precoCusto = Number(oferta?.preco);
+  if (!nome || !marca || !Number.isFinite(precoCusto) || precoCusto <= 0) {
+    return { status: 'ambiguous', motivo: 'A oferta não informa todos os atributos necessários.' };
+  }
+
+  const categoriaFonte = /cpo|seminovo|recondicionado/i.test(oferta.condicao || '') ? 'CPO'
+    : /watch|garmin|fitbit/i.test(`${nome} ${marca}`) ? 'Watch' : 'Lacrado';
+  const identidadeFonte = identificarProduto({ nome, marca, categoria: categoriaFonte });
+  const modelos = catalogo.filter(produto => {
+    const identidadeCatalogo = identificarProduto(produto);
+    return normalizar(identidadeCatalogo.nome) === normalizar(identidadeFonte.nome) &&
+      normalizar(identidadeCatalogo.marca) === normalizar(marca) &&
+      normalizar(identidadeCatalogo.categoria) === normalizar(categoriaFonte);
+  });
+  if (!modelos.length) return { status: 'not_found', modeloEncontrado: false, motivo: 'Modelo não cadastrado.' };
+  const produtoIds = modelos.map(produto => String(produto._id));
+  const produtoVarianteIds = modelos.filter(produto => produto.variants?.length).map(produto => String(produto._id));
+  const produtoLegadoIds = modelos.filter(produto => !produto.variants?.length).map(produto => String(produto._id));
+
+  const capacidade = capacidadeInformada || (categoriaFonte === 'Watch'
+    ? identificarProduto({ nome, marca, categoria: categoriaFonte }).capacidade : '');
+  if (!cor || !capacidade) {
+    return {
+      status: 'ambiguous',
+      modeloEncontrado: true,
+      produtoIds,
+      produtoVarianteIds,
+      produtoLegadoIds,
+      motivo: 'A oferta não informa cor ou capacidade.'
+    };
+  }
+
+  const variantes = modelos.flatMap(produto => (produto.variants?.length
+    ? produto.variants : [varianteLegada(produto)]).map(variante => ({ produto, variante, legado: !produto.variants?.length })))
+    .filter(({ variante }) => {
+      const corCatalogo = identificarProduto({ nome: `Produto ${variante.cor}` }).cor;
+      const corFonte = identificarProduto({ nome: `Produto ${cor}` }).cor;
+      return normalizar(corCatalogo) === normalizar(corFonte) &&
+        normalizar(variante.capacidade) === normalizar(capacidade);
+    });
+  if (variantes.length !== 1) {
+    return {
+      status: variantes.length ? 'ambiguous' : 'not_found',
+      modeloEncontrado: true,
+      produtoIds,
+      produtoVarianteIds,
+      produtoLegadoIds,
+      ...(variantes.length ? { varianteIds: variantes.map(({ variante }) => String(variante._id)) } : {}),
+      motivo: variantes.length ? 'Mais de uma variante corresponde à oferta.' : 'Variante não cadastrada.'
+    };
+  }
+
+  const { produto, variante } = variantes[0];
+  const resultado = {
+    status: 'matched',
+    modeloEncontrado: true,
+    produtoId: String(produto._id),
+    varianteId: String(variante._id),
+    precoCusto
+  };
+  const margemAtual = Number.isFinite(variante.margem)
+    ? variante.margem
+    : Number.isFinite(Number(variante.precoCusto)) && Number(variante.precoCusto) > 0
+      ? calcularMargem(variante.preco, variante.precoCusto) : null;
+  if (margemAtual !== null) resultado.margemAtual = margemAtual;
+  if (!produto.variants?.length) {
+    resultado.legado = true;
+    resultado.precoAnterior = Number(produto.preco);
+    resultado.precoPersonalizadoAtual = produto.precoPersonalizado ?? null;
+    resultado.precoVendaAtual = Number(variante.preco);
+    resultado.margemAtual = variante.margem;
+  }
+  return resultado;
+}
 
 function resumirProduto(produto) {
   const variants = produto.variants || [];
@@ -127,7 +248,7 @@ function agruparProdutos(produtos, { estoquePadrao = null, estrito = false } = {
 
 function filtrarProdutos(produtos, filtros = {}) {
   return produtos.flatMap(produto => {
-    if (!produto.disponivel) return [];
+    if (!produto.disponivel || produto.catalogoStatus === 'rascunho') return [];
     if (['marca', 'categoria', 'modelo'].some(campo => filtros[campo] && normalizar(filtros[campo]) !== normalizar(campo === 'modelo' ? produto.nome : produto[campo]))) return [];
     const variants = produto.variants.filter(v => varianteDisponivel(v) &&
       (!filtros.cor || normalizar(v.cor) === normalizar(filtros.cor)) &&
@@ -150,4 +271,7 @@ function listarFiltros(produtos, filtros = {}) {
   };
 }
 
-module.exports = { identificarProduto, varianteLegada, varianteDisponivel, agruparProdutos, resumirProduto, filtrarProdutos, listarFiltros, normalizar };
+module.exports = {
+  identificarProduto, varianteLegada, varianteDisponivel, agruparProdutos, resumirProduto,
+  filtrarProdutos, listarFiltros, normalizar, sanitizarProdutoPublico, corresponderOfertaIfonte
+};

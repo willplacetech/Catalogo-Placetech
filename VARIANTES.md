@@ -2,7 +2,13 @@
 
 O repositório usa `Back/models/Produto.js` e `Front/src/components`, em vez de `server/models` e `src/components` na raiz. O modelo Mongoose e a coleção continuam sendo `Produto`/`produtos`, para preservar referências dos pedidos existentes.
 
-Cada modelo tem `nome`, `marca`, `categoria` (`Lacrado`, `CPO` ou `Watch`), `specs` (`tela`, `chip`, `camera`, `bateria`) e `variants`. `ProductVariant.js` define os subdocumentos com `cor`, `capacidade`, `preco` de venda, `estoque`, `sku` e `imagens`. `precoCusto`, `nomeLegado` e `produtoLegadoId` preservam o custo e a identidade anterior. SKU é único no catálogo e cor/capacidade são únicos dentro de um modelo.
+Cada modelo tem `nome`, `marca`, `categoria` (`Lacrado`, `CPO` ou `Watch`), `specs` (`tela`, `chip`, `camera`, `bateria`) e `variants`. `ProductVariant.js` define os subdocumentos com `cor`, `capacidade`, `preco` de venda, `estoque`, `sku` e `imagens`. `precoCusto`, `margem`, `nomeLegado` e `produtoLegadoId` preservam o custo, a margem fixa em reais e a identidade anterior. SKU é único no catálogo e cor/capacidade são únicos dentro de um modelo.
+
+## Margem e preço de venda
+
+Para variantes, `preco` é calculado como `precoCusto + margem`; produtos legados usam `preco` como custo e persistem `margem` no documento, com `precoPersonalizado` como venda calculada. Uma margem já gravada é mantida quando o custo muda, inclusive na sincronização iFonte e na importação de preços. Para registros antigos sem margem, o painel e a primeira atualização derivam a diferença entre a venda efetiva atual e o custo, sem alterar o preço existente.
+
+O painel permite editar a margem de cada produto/variante e aplicar o mesmo valor aos itens selecionados (por exemplo, uma categoria filtrada ou todas as variantes de um modelo). A aplicação em lote afeta apenas os produtos existentes selecionados; não cria regra automática para futuros cadastros. Cadastros e importações sem margem informada mantêm como valor inicial a margem equivalente à fórmula anterior, custo × 7% + R$ 500. A API pública não expõe `margem` nem `precoCusto`.
 
 ## Venda sob encomenda
 
@@ -28,7 +34,7 @@ Antes das escritas, cria um backup completo em `Back/backups/produtos-antes-vari
 
 Cada grupo mantém um ID de produto existente. Os outros documentos do grupo são removidos somente dentro da transação, e seus IDs ficam preservados nas variantes. Pedidos históricos mantêm os snapshots dos itens; carrinhos antigos que enviarem um ID removido são resolvidos pela variante correspondente. Executar novamente não duplica modelos já migrados. Duplicidade de cor/capacidade ou SKU interrompe a migração para revisão, sem escolher preços ou somar estoques arbitrariamente. Os índices declarados no schema são criados pelo backend ao conectar normalmente após a migração.
 
-Os preços personalizados existentes são preservados. Sem preço personalizado, mantém a fórmula anterior do catálogo: custo × 1,07 + R$ 500. As variantes indisponíveis continuam indisponíveis; as demais ficam sob encomenda. A opção `--estoque-padrao=N` existe para uma eventual migração com estoque físico.
+Os preços personalizados existentes são preservados. A margem inicial equivalente é derivada como venda efetiva menos custo; sem preço personalizado, mantém a fórmula anterior do catálogo: custo × 1,07 + R$ 500. As variantes indisponíveis continuam indisponíveis; as demais ficam sob encomenda. A opção `--estoque-padrao=N` existe para uma eventual migração com estoque físico.
 
 ## API e interface
 
@@ -37,11 +43,11 @@ Os preços personalizados existentes são preservados. Sem preço personalizado,
 - `GET /api/filtros`: marcas, categorias, modelos, cores e capacidades. Aceita `marca`, `categoria`, `modelo`, `cor`, `capacidade`; cada nível respeita os anteriores.
 - `GET /api/produtos/disponiveis`: mantém a URL anterior e retorna o catálogo agrupado.
 - `GET /api/produtos/administracao`: exige autenticação e inclui indisponíveis, usado pelo painel e pelos relatórios.
-- `POST /api/produtos`, `PUT /api/produtos/:id`: exigem autenticação; aceitam modelos com `variants` e calculam campos antigos de preço para compatibilidade. Cadastros individuais e importação em lote acrescentam/atualizam variantes no modelo correspondente.
+- `POST /api/produtos`, `PUT /api/produtos/:id`: exigem autenticação; aceitam `margem` no produto legado ou em cada variante, calculam a venda como custo + margem e mantêm os campos antigos de preço para compatibilidade. Cadastros individuais e importação em lote acrescentam/atualizam variantes no modelo correspondente.
 - `PUT /api/produtos/:id/variants/:variantId`: exige autenticação; edita uma variante.
 - `POST /api/pedidos`: recebe `produtoId`, `variantId`, `sku` e `quantidade`. Confere a variante, disponibilidade e SKU; calcula preços e total a partir do servidor. Cores/capacidades diferentes ficam em itens separados.
 
-No painel, editar um modelo agrupado abre a edição das variantes, com preço, custo, SKU, imagens, disponibilidade e estoque opcional. Importação de preços continua encontrando o nome completo anterior em `variants.nomeLegado` e atualiza somente a oferta correspondente.
+No painel, editar um modelo agrupado abre a edição das variantes, com custo, margem, prévia da venda calculada, SKU, imagens, disponibilidade e estoque opcional. Importação de preços continua encontrando o nome completo anterior em `variants.nomeLegado` e atualiza somente a oferta correspondente.
 
 Exemplo de modelo novo:
 
@@ -52,7 +58,7 @@ Exemplo de modelo novo:
   "categoria": "Lacrado",
   "specs": { "tela": "", "chip": "", "camera": "", "bateria": "" },
   "variants": [
-    { "cor": "Prata", "capacidade": "256GB", "preco": 7500, "estoque": null, "sku": "IP17PM-PRATA-256", "imagens": [] }
+    { "cor": "Prata", "capacidade": "256GB", "precoCusto": 7000, "margem": 500, "preco": 7500, "estoque": null, "sku": "IP17PM-PRATA-256", "imagens": [] }
   ]
 }
 ```

@@ -43,6 +43,7 @@ const ProdutoSchema = new mongoose.Schema({
     default: null,
     min: 0.01
   },
+  margem: Number,
   categoria: {
     type: String,
     default: ''
@@ -68,6 +69,19 @@ const ProdutoSchema = new mongoose.Schema({
     type: Boolean,
     default: true
   },
+  catalogoStatus: {
+    type: String,
+    enum: ['publicado', 'rascunho'],
+    default: 'publicado'
+  },
+  ifonteSync: {
+    status: { type: String, enum: ['not_checked', 'updated', 'not_found', 'ambiguous', 'pending_review', 'error'], default: 'not_checked' },
+    lastAttemptAt: Date,
+    confirmedAt: Date,
+    sourceProductId: String,
+    offerUrl: String,
+    message: { type: String, maxlength: 240 }
+  },
   criadoEm: {
     type: Date,
     default: Date.now
@@ -75,6 +89,7 @@ const ProdutoSchema = new mongoose.Schema({
 });
 
 ProdutoSchema.index({ 'variants.sku': 1 }, { unique: true, sparse: true });
+ProdutoSchema.index({ 'ifonteSync.sourceProductId': 1 }, { unique: true, sparse: true });
 
 // 2️⃣ DEPOIS cria o Model
 module.exports = mongoose.model('Produto', ProdutoSchema);

@@ -1,13 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
 const axios = require('axios');
 const dns = require('dns').promises;
 const net = require('net');
 const Produto = require('../models/Produto');
 const { salvarOferta } = require('../utils/salvarOferta');
 const { buscarImagemProduto } = require('../utils/imagemSearch');
-const { normalizarPreco } = require('../utils/precoUtils');
+const { normalizarPreco, normalizarMargem, calcularPrecoComMargem, calcularMargem } = require('../utils/precoUtils');
 
 function ipPrivado(ip) {
   if (net.isIPv4(ip)) {
@@ -95,13 +95,14 @@ router.post('/importar-fornecedor', requireAuth, async (req, res) => {
         // Buscar imagem automatizada da web
         const imagem = await buscarImagemWeb(pd.nome);
 
-        // Preço final: R$500 + 7% = R$535
-        const precoFinal = 500 * 1.07; // 535
+        const margem = Number((pd.custo * 0.07 + 500).toFixed(2));
+        const precoFinal = Number((pd.custo + margem).toFixed(2));
 
         const prod = await salvarOferta({
           nome: pd.nome.substring(0, 180),
           preco: pd.custo, // preço de custo armazenado
-          precoPersonalizado: precoFinal, // preço final de venda
+          precoPersonalizado: precoFinal,
+          margem,
           imagem: imagem || '',
           categoria: 'Apple',
           descricao: 'Importado do fornecedor Apple',
@@ -256,7 +257,11 @@ router.post('/importar-lote', requireAuth, async (req, res) => {
       await Promise.all(lote.map(async (p, idx) => {
         try {
           const preco = normalizarPreco(p.preco);
-          const precoPersonalizado = p.precoPersonalizado ? normalizarPreco(p.precoPersonalizado) : undefined;
+          const vendaInformada = p.precoPersonalizado !== undefined && p.precoPersonalizado !== null && p.precoPersonalizado !== ''
+            ? normalizarPreco(p.precoPersonalizado) : undefined;
+          const margem = p.margem !== undefined && p.margem !== null && p.margem !== ''
+            ? normalizarMargem(p.margem)
+            : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco) : undefined;
 
           // Validações
           if (!p.nome || !p.nome.trim() || !Number.isFinite(preco) || preco <= 0) {
@@ -282,10 +287,17 @@ router.post('/importar-lote', requireAuth, async (req, res) => {
             imagemUrl = await buscarImagemWeb(nomeNormalizado) || '';
           }
 
+          const margemEfetiva = margem ?? (existente
+            ? Number.isFinite(existente.margem) ? existente.margem
+              : calcularMargem(existente.precoPersonalizado || Number((Number(existente.preco) * 1.07 + 500).toFixed(2)), existente.preco)
+            : undefined);
+          const precoPersonalizado = margemEfetiva === undefined
+            ? undefined : calcularPrecoComMargem(preco, margemEfetiva);
           const produto = existente
             ? await Produto.findByIdAndUpdate(existente._id, {
               preco,
-              precoPersonalizado,
+              ...(margemEfetiva !== undefined ? { margem: margemEfetiva } : {}),
+              ...(precoPersonalizado !== undefined ? { precoPersonalizado } : {}),
               categoria: p.categoria || existente.categoria,
               ...(descricaoWeb && !existente.descricao ? { descricao: descricaoWeb } : {}),
               ...(imagemUrl && !existente.imagem ? { imagem: imagemUrl } : {})
@@ -295,6 +307,7 @@ router.post('/importar-lote', requireAuth, async (req, res) => {
               descricao: p.descricao || descricaoWeb,
               preco,
               precoPersonalizado,
+              margem: margemEfetiva,
               categoria: p.categoria || 'Importado',
               imagem: imagemUrl,
               disponivel: p.disponivel !== false,
@@ -346,6 +359,7 @@ router.get('/:id', produtoController.buscarPorId);
 router.post('/', requireAuth, produtoController.criar);
 router.put('/:id', requireAuth, produtoController.atualizar);
 router.put('/:id/variants/:variantId', requireAuth, produtoController.atualizarVariante);
+router.post('/:id/publicar', requireAdmin, produtoController.publicarRascunho);
 router.delete('/:id', requireAuth, produtoController.excluir);
 
 module.exports = router;

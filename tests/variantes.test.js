@@ -1,7 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const Produto = require('../models/Produto');
-const { agruparProdutos, identificarProduto, filtrarProdutos, listarFiltros } = require('../utils/variantes');
+const variantes = require('../utils/variantes');
+const { agruparProdutos, identificarProduto, filtrarProdutos, listarFiltros } = variantes;
 const { planejarMigracao } = require('../scripts/migrar-variantes');
 const { validarItensPedido } = require('../utils/itensPedido');
 const { produtosMatriz } = require('./fixtures/variantes');
@@ -121,4 +122,173 @@ test('schema rejeita SKU/combinacão repetida, preço negativo e estoque fracion
   const combinacao = criar();
   combinacao.variants[1].capacidade = combinacao.variants[0].capacidade;
   await assert.rejects(combinacao.validate(), erro => Boolean(erro.errors.variants));
+});
+
+test('resposta pública omite custo e metadados internos e expõe apenas estado agregado', () => {
+  const sanitizar = variantes.sanitizarProdutoPublico;
+  assert.equal(typeof sanitizar, 'function');
+
+  const seguro = sanitizar({
+    _id: 'produto-1',
+    margem: 500,
+    variants: [
+      {
+        _id: 'variante-1',
+        preco: 9000,
+        precoCusto: 7000,
+        margem: 2000,
+        ifonteSync: {
+          status: 'updated',
+          confirmedAt: '2026-11-27T14:00:00.000Z',
+          lastAttemptAt: '2026-11-27T14:00:00.000Z',
+          offerUrl: 'https://ifonte.com/oferta/1',
+          message: 'admin only'
+        }
+      },
+      {
+        _id: 'variante-2',
+        preco: 10000,
+        precoCusto: 8000,
+        ifonteSync: { status: 'ambiguous', lastAttemptAt: '2026-11-27T14:00:00.000Z' }
+      }
+    ]
+  });
+
+  assert.deepEqual(seguro.ifonteAtualizacao, {
+    status: 'partial',
+    updatedAt: '2026-11-27T14:00:00.000Z'
+  });
+  assert.equal(seguro.variants[0].preco, 9000);
+  assert.equal('margem' in seguro, false);
+  assert.equal('margem' in seguro.variants[0], false);
+  assert.equal('precoCusto' in seguro.variants[0], false);
+  assert.equal('ifonteSync' in seguro.variants[0], false);
+});
+
+test('oferta iFonte só corresponde quando modelo, condição e variante identificam um único custo', () => {
+  const corresponder = variantes.corresponderOfertaIfonte;
+  assert.equal(typeof corresponder, 'function');
+
+  const catalogo = [{
+    _id: 'produto-1',
+    nome: 'iPhone 17 Pro Max',
+    marca: 'Apple',
+    categoria: 'Lacrado',
+    variants: [
+      { _id: 'variante-1', cor: 'Titânio Natural', capacidade: '256GB', preco: 9000, precoCusto: 7000, margem: 2000 },
+      { _id: 'variante-2', cor: 'Titânio Natural', capacidade: '512GB', preco: 10000 }
+    ]
+  }];
+  const oferta = {
+    marca: 'Apple',
+    nome: 'iPhone 17 Pro Max',
+    condicao: 'Novo',
+    cor: 'Natural Titanium',
+    armazenamento: '256GB',
+    preco: 7600
+  };
+
+  assert.deepEqual(corresponder(oferta, catalogo), {
+    status: 'matched',
+    modeloEncontrado: true,
+    produtoId: 'produto-1',
+    varianteId: 'variante-1',
+    precoCusto: 7600,
+    margemAtual: 2000
+  });
+  assert.equal(corresponder({ ...oferta, cor: '' }, catalogo).status, 'ambiguous');
+  assert.equal(corresponder({ ...oferta, cor: 'Titânio Natural', armazenamento: '' }, catalogo).status, 'ambiguous');
+  assert.equal(corresponder({ ...oferta, nome: 'Modelo novo' }, catalogo).modeloEncontrado, false);
+  assert.deepEqual(corresponder({ ...oferta, cor: '' }, catalogo).produtoIds, ['produto-1']);
+});
+
+test('relógio iFonte usa o tamanho publicado no nome quando armazenamento não se aplica', () => {
+  const corresponder = variantes.corresponderOfertaIfonte;
+  const resultado = corresponder({
+    marca: 'Garmin',
+    nome: 'Garmin Forerunner 970 47 mm',
+    condicao: 'Novo',
+    cor: 'Titânio Amarelo',
+    armazenamento: '',
+    preco: 4000
+  }, [{
+    _id: 'garmin-1',
+    nome: 'Garmin Forerunner 970',
+    marca: 'Garmin',
+    categoria: 'Watch',
+    variants: [{ _id: 'garmin-variant-1', cor: 'Titânio Amarelo', capacidade: '47mm', preco: 5000 }]
+  }]);
+
+  assert.deepEqual(resultado, {
+    status: 'matched',
+    modeloEncontrado: true,
+    produtoId: 'garmin-1',
+    varianteId: 'garmin-variant-1',
+    precoCusto: 4000
+  });
+});
+
+test('corresponde legado sem variantes e preserva o preço de venda calculado', () => {
+  const resultado = variantes.corresponderOfertaIfonte({
+    marca: 'Apple',
+    nome: 'iPhone 17 Pro Max',
+    condicao: 'Novo',
+    cor: 'Natural Titanium',
+    armazenamento: '256GB',
+    preco: 7600
+  }, [{
+    _id: 'legacy-1',
+    nome: 'iPhone 17 Pro Max 256GB Titânio Natural',
+    categoria: 'iPhones Lacrados',
+    preco: 7000,
+    precoPersonalizado: null
+  }]);
+
+  assert.equal(resultado.status, 'matched');
+  assert.equal(resultado.produtoId, 'legacy-1');
+  assert.equal(resultado.varianteId, 'legacy-1');
+  assert.equal(resultado.legado, true);
+  assert.equal(resultado.precoCusto, 7600);
+  assert.equal(resultado.precoAnterior, 7000);
+  assert.equal(resultado.precoPersonalizadoAtual, null);
+  assert.equal(resultado.precoVendaAtual, 7990);
+  assert.equal(resultado.margemAtual, 990);
+});
+
+test('rascunhos e estado de sincronização persistem sem ocultar produtos legados', async () => {
+  const legado = new Produto({ nome: 'Produto legado', preco: 100 });
+  assert.equal(legado.catalogoStatus, 'publicado');
+  assert.equal(legado.ifonteSync.status, 'not_checked');
+
+  const rascunho = new Produto({
+    nome: 'Novo iPhone',
+    preco: 7600,
+    catalogoStatus: 'rascunho',
+    ifonteSync: { status: 'pending_review', sourceProductId: 'public-id-1' },
+    variants: [{
+      cor: 'Titânio Natural',
+      capacidade: '256GB',
+      preco: 9000,
+      precoCusto: 7600,
+      sku: 'DRAFT-1',
+      ifonteSync: { status: 'updated', confirmedAt: '2026-11-27T14:00:00.000Z' }
+    }]
+  });
+  await rascunho.validate();
+  assert.equal(rascunho.catalogoStatus, 'rascunho');
+  assert.equal(rascunho.ifonteSync.sourceProductId, 'public-id-1');
+  assert.equal(rascunho.variants[0].ifonteSync.status, 'updated');
+});
+
+test('produto em rascunho não aparece nos filtros públicos mesmo quando disponível', () => {
+  const produto = {
+    _id: 'draft-1',
+    nome: 'Produto novo',
+    marca: 'Apple',
+    categoria: 'Lacrado',
+    disponivel: true,
+    catalogoStatus: 'rascunho',
+    variants: [{ cor: 'Preto', capacidade: '256GB', preco: 9000, disponivel: true, estoque: null }]
+  };
+  assert.deepEqual(filtrarProdutos([produto]), []);
 });

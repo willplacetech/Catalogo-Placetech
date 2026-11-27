@@ -1,6 +1,6 @@
 # Sincronização iFonte e redesign do catálogo
 
-**Status:** especificação para revisão do usuário
+**Status:** aprovada e em implementação
 **Data:** 2026-11-27
 **Escopo:** backend, rotina agendada e vitrine pública do CatalogoLoja
 
@@ -8,7 +8,7 @@
 
 Atualizar os custos do catálogo a partir da iFonte diariamente às 11h de São Paulo, exceto aos domingos. A coleta deve procurar primeiro por marca, conferir a cobertura do catálogo público carregado e, depois, pesquisar cada produto individualmente. Incluir novos itens encontrados como rascunhos para revisão administrativa.
 
-Depois da sincronização, aproximar a organização da vitrine da iFonte — buscas, listas e cards — sem substituir a identidade Placetech nem remover os fluxos existentes. Mostrar claramente se o preço de referência foi atualizado tanto para clientes quanto para administradores.
+Depois da sincronização, adaptar à identidade Placetech a estrutura comercial da iFonte — busca, categorias, carrossel de destaques e listagem completa — sem copiar pixel a pixel nem reutilizar elementos proprietários da fonte. Mostrar claramente se o preço de referência foi atualizado tanto para clientes quanto para administradores.
 
 ## Requisitos aprovados
 
@@ -21,11 +21,12 @@ Depois da sincronização, aproximar a organização da vitrine da iFonte — bu
 - Usar a URL direta da foto pública da iFonte em novos rascunhos, com carregamento direto e fallback se a URL falhar.
 - Sinalizar a atualização no catálogo do cliente e fornecer estado detalhado no painel administrativo.
 - Refazer a organização visual da vitrine depois de concluir a sincronização.
+- Incluir carrossel acessível de destaques e manter todos os produtos publicados na grade principal; novidades continuam ocultas como rascunhos até revisão.
 - Preservar tema claro, legível e confortável, assim como carrinho, comparação e troca.
 
 ## Limite da fonte pública
 
-A coleta não fará login nem tentará contornar controles de acesso. “Cobertura completa” significa todos os resultados públicos disponíveis para as três marcas na execução atual, não o catálogo autenticado da iFonte. A listagem anônima observada anteriormente carregou 641 títulos após rolagem incremental, enquanto uma sessão autenticada anterior mostrou 789 produtos. A rotina não pode declarar cobertura integral quando a interface não expõe um total verificável ou quando a paginação não chega à contagem esperada.
+A coleta não fará login nem tentará contornar controles de acesso. “Cobertura completa” significa todos os resultados públicos disponíveis para as três marcas na execução atual, não o catálogo autenticado da iFonte. A listagem anônima observada anteriormente carregou 641 títulos após rolagem incremental, enquanto uma sessão autenticada anterior mostrou 789 produtos. A rotina não pode declarar cobertura integral quando a interface não expõe um total verificável ou quando a paginação não chega à contagem esperada. A união de IDs das buscas por nome comercial deve ser exatamente igual aos IDs do catálogo público completo filtrados pela marca: itens ausentes, extras ou divergência de quantidade tornam a marca parcial e bloqueiam gravações.
 
 Os preços exibidos como “a partir de” são ofertas mínimas do modelo, não necessariamente o custo de todas as combinações. Uma consulta individual só autoriza atualização quando produto, geração, capacidade, cor e demais atributos expostos identificarem inequivocamente a variante. Preço agregado, variante ambígua, busca incompleta e falha de origem não alteram custo.
 
@@ -36,7 +37,7 @@ Os preços exibidos como “a partir de” são ofertas mínimas do modelo, não
 - Executar como tarefa Cron independente no Render, separada do processo HTTP para não depender de a API permanecer acordada.
 - Agendar `0 14 * * 1-6` em UTC, equivalente a 11h em `America/Sao_Paulo` na configuração atual. Registrar o fuso de negócio e revisar a conversão caso as regras de fuso mudem.
 - Reutilizar o repositório, conexão MongoDB e modelos do backend; não expor uma rota pública de escrita nem exigir credenciais de administrador no navegador.
-- Automatizar a interface pública da iFonte. Para cada marca, selecionar a busca/filtro de marca, rolar incrementalmente até todos os resultados serem carregados e comparar a contagem carregada com o total público anunciado, quando disponível.
+- Automatizar a interface pública da iFonte. Para cada marca, selecionar as buscas por nome comercial, percorrer o catálogo público completo e exigir igualdade exata dos conjuntos de IDs e das contagens; comparar também o total anunciado, quando disponível.
 - Persistir um registro de execução com início/fim, marca, contagem anunciada/carregada, cobertura, resultado, erros e totais de atualizados, pendentes e novidades.
 - Ser idempotente: repetir uma execução não cria duplicatas nem atualiza a mesma variante duas vezes.
 
@@ -45,7 +46,7 @@ Os preços exibidos como “a partir de” são ofertas mínimas do modelo, não
 1. Obter uma fotografia do conjunto público para Apple, Xiaomi e Garmin.
 2. Comparar itens da iFonte com modelos/variantes da loja, preservando diferenças de geração, chip, RAM, armazenamento, tamanho, conectividade, condição e cor.
 3. Pesquisar individualmente cada correspondência e validar os atributos e o preço ofertado.
-4. Atualizar somente `variants.precoCusto` da variante confirmada. Produtos legados sem variantes atualizam somente o campo de custo legado correspondente, sem reescrever o preço de venda.
+4. Atualizar somente `variants.precoCusto` da variante confirmada. Produtos legados sem variantes atualizam o campo de custo legado correspondente, sem mudar o preço de venda efetivo. Como o preço legado pode ser calculado a partir do custo quando `precoPersonalizado` é nulo, preservar esse mesmo valor público em `precoPersonalizado` ao trocar o custo.
 5. Se o produto não estiver cadastrado, criar modelo e variante indisponíveis, com o custo confirmado, URL direta da imagem pública e estado “rascunho para revisão”.
 6. Sugerir, sem publicar automaticamente, o preço de venda de novos cadastros usando a fórmula de importação existente (`custo × 1,07 + R$ 500`). O administrador poderá revisar os campos antes de disponibilizar o item.
 7. Não apagar, desativar nem zerar itens que não apareçam numa busca. Uma ausência ou falha só altera o estado da sincronização e exige revisão.
@@ -67,7 +68,8 @@ Os produtos legados devem apresentar um estado compatível sem exigir migração
 ## Experiência do cliente
 
 - Manter tema claro, cores e marca Placetech existentes.
-- Aproximar a hierarquia e densidade da iFonte com busca em destaque, filtros por marca/categoria/modelo/cor/capacidade, listas compactas e cards consistentes.
+- Reproduzir a hierarquia funcional de uma vitrine de comércio — busca em destaque, filtros, carrossel manual de destaques e grade com todos os produtos publicados — usando layout e componentes próprios da Placetech, sem clone pixel a pixel.
+- Manter o menu fixo/recolhível à direita e adaptar o painel para telas pequenas.
 - Exibir nos cards imagem, nome, preço de venda, variantes relevantes e indicação de atualização, sem mostrar o custo.
 - Indicar “Atualizado em [data/hora]” quando as variantes que compõem a oferta pública foram confirmadas; caso contrário, mostrar que o preço não foi atualizado ou está parcialmente atualizado.
 - Não exibir rascunhos, variantes indisponíveis ou custo ao cliente.
@@ -121,6 +123,7 @@ Os produtos legados devem apresentar um estado compatível sem exigir migração
 - Clientes distinguem produtos atualizados de não atualizados sem ver custos internos.
 - Administração identifica status por variante, novidades e motivo de falhas.
 - Navegação fixa/recolhível à direita funciona no desktop e como painel lateral em telas pequenas.
+- O carrossel pode ser operado por toque, teclado, setas e marcadores; a grade mantém um card para cada produto publicado, mesmo quando ele também aparece nos destaques.
 - Busca, filtros, cards, imagens, links de detalhe, carrinho, comparação e troca continuam utilizáveis.
 - Não há rascunhos expostos na API ou vitrine pública.
 

@@ -52,4 +52,32 @@ function normalizarPreco(valor) {
   return Number((valorNumerico * sinal).toFixed(2));
 }
 
-module.exports = { normalizarPreco };
+function calcularPrecoComMargem(custo, margem) {
+  const custoNumerico = Number(custo);
+  const margemNumerica = Number(margem);
+  if (!Number.isFinite(custoNumerico) || custoNumerico <= 0) throw new Error('Custo inválido.');
+  if (!Number.isFinite(margemNumerica)) throw new Error('Margem inválida.');
+  const precoFinal = Number((custoNumerico + margemNumerica).toFixed(2));
+  if (precoFinal <= 0) throw new Error('O preço final deve ser positivo.');
+  return precoFinal;
+}
+
+function calcularMargem(precoVenda, custo) {
+  const venda = Number(precoVenda);
+  const custoNumerico = Number(custo);
+  if (!Number.isFinite(venda) || venda <= 0) throw new Error('Preço de venda inválido.');
+  if (!Number.isFinite(custoNumerico) || custoNumerico <= 0) throw new Error('Custo inválido.');
+  return Number((venda - custoNumerico).toFixed(2));
+}
+
+function normalizarMargem(valor) {
+  if (typeof valor === 'number' && Number.isFinite(valor)) return Number(valor.toFixed(2));
+  if (typeof valor !== 'string' || !valor.trim() || !/\d/.test(valor)) {
+    throw new Error('Margem inválida.');
+  }
+  const margem = normalizarPreco(valor);
+  if (!Number.isFinite(margem)) throw new Error('Margem inválida.');
+  return margem;
+}
+
+module.exports = { normalizarPreco, normalizarMargem, calcularPrecoComMargem, calcularMargem };
