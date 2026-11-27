@@ -2,6 +2,8 @@ import axios from 'axios';
 import { TOKEN_KEY } from '../context/auth';
 
 const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+// Produção: fallback para a API atual no Render (back-ka2g.onrender.com).
+// Se a URL da API mudar, defina VITE_API_URL no serviço estático `front` do Render.
 const defaultApiUrl = isLocalhost ? 'http://localhost:5000' : 'https://back-ka2g.onrender.com';
 
 const api = axios.create({

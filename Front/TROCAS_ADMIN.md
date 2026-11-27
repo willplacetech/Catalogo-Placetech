@@ -20,7 +20,7 @@ Solicitações antigas sem histórico mostram o cadastro e o último status conh
 
 ## Render e recarga de rotas profundas
 
-`public/_redirects` contém `/* /index.html 200` e é copiado para `dist` pelo Vite. Para Render Static Sites, o equivalente está em `render.yaml`, na seção `routes`: `type: rewrite`, `source: /*`, `destination: /index.html`.
+No monorepo, o SPA rewrite do Render Static Sites está no `render.yaml` da raiz, no serviço `front` (rootDir `Front`), na seção `routes`: `type: rewrite`, `source: /*`, `destination: /index.html`. O antigo `public/_redirects` do Netlify foi removido.
 
 O serviço Render precisa aplicar essa configuração. Se ele usa Blueprint, sincronize o `render.yaml`. Se foi criado manualmente, configure **Redirects/Rewrites** no painel com **Source** `/*`, **Destination** `/index.html` e **Action** `Rewrite`. Um novo build sozinho não aplica um Blueprint a um serviço criado manualmente. Referência: https://render.com/docs/redirects-rewrites.
 

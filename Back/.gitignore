@@ -1,7 +1,7 @@
 node_modules/
 .env
 .env.local
-package-lock.json
+# package-lock.json precisa ser versionado: o Render usa `npm ci`, que exige o lockfile.
 yarn.lock
 *.log
 uploads/
