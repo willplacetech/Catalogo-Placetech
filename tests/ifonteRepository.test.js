@@ -175,7 +175,8 @@ test('registra falhas de correspondência no estado legado sem alterar custos', 
     'ifonteSync.status': 'not_found',
     'ifonteSync.lastAttemptAt': new Date('2026-11-27T14:00:00.000Z'),
     'ifonteSync.offerUrl': 'https://ifonte.com/product',
-    'ifonteSync.message': 'Variante não cadastrada.'
+    'ifonteSync.message': 'Variante não cadastrada.',
+    disponivel: false
   });
   assert.equal('preco' in operacao[1].$set, false);
 });

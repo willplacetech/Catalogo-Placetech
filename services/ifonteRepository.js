@@ -91,15 +91,17 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
 
     async marcarVariantes({ produtoIds, ignorarVarianteIds = [], status, lastAttemptAt, sourceProductId, offerUrl, message }) {
       if (!Array.isArray(produtoIds) || !produtoIds.length) return;
+      const campos = {
+        'variants.$[variant].ifonteSync.status': status,
+        'variants.$[variant].ifonteSync.lastAttemptAt': lastAttemptAt,
+        'variants.$[variant].ifonteSync.sourceProductId': sourceProductId,
+        'variants.$[variant].ifonteSync.offerUrl': offerUrl,
+        'variants.$[variant].ifonteSync.message': message
+      };
+      if (status === 'not_found') campos['variants.$[variant].disponivel'] = false;
       const resultado = await Produto.updateMany(
         { _id: { $in: produtoIds } },
-        { $set: {
-          'variants.$[variant].ifonteSync.status': status,
-          'variants.$[variant].ifonteSync.lastAttemptAt': lastAttemptAt,
-          'variants.$[variant].ifonteSync.sourceProductId': sourceProductId,
-          'variants.$[variant].ifonteSync.offerUrl': offerUrl,
-          'variants.$[variant].ifonteSync.message': message
-        } },
+        { $set: campos },
         { arrayFilters: [{ 'variant._id': { $nin: ignorarVarianteIds } }] }
       );
       if (resultado.matchedCount !== produtoIds.length) {
@@ -114,15 +116,17 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
       if (ignorados.size) ids.$nin = ignorarProdutoIds;
       const quantidadeEsperada = produtoIds.filter(id => !ignorados.has(String(id))).length;
       if (!quantidadeEsperada) return;
-      const resultado = await Produto.updateMany({
-        _id: ids,
-        $or: [{ variants: { $exists: false } }, { variants: { $size: 0 } }]
-      }, { $set: {
+      const campos = {
         'ifonteSync.status': status,
         'ifonteSync.lastAttemptAt': lastAttemptAt,
         'ifonteSync.offerUrl': offerUrl,
         'ifonteSync.message': message
-      } });
+      };
+      if (status === 'not_found') campos.disponivel = false;
+      const resultado = await Produto.updateMany({
+        _id: ids,
+        $or: [{ variants: { $exists: false } }, { variants: { $size: 0 } }]
+      }, { $set: campos });
       if (resultado.matchedCount !== quantidadeEsperada) {
         throw new Error('Um ou mais produtos legados mudaram antes da atualização do estado iFonte.');
       }
