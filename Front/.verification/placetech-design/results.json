@@ -1,0 +1,149 @@
+{
+  "results": [
+    {
+      "name": "catalogo",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "produto",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "comparar",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "troca",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "acompanhamento",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "login",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "produtos",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "importar",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "pedidos",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "relatorios",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "trocas-admin",
+      "width": 1440,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "catalogo",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "produto",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "comparar",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "troca",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "acompanhamento",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "login",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "produtos",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "importar",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "pedidos",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "relatorios",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    },
+    {
+      "name": "trocas-admin",
+      "width": 390,
+      "overflow": false,
+      "bg": "rgb(10, 10, 11)"
+    }
+  ],
+  "errors": []
+}
