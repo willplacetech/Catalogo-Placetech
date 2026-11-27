@@ -14,7 +14,7 @@ function assinaturaValida(buffer, tipo) {
 const receber = multer({
   // Os buffers existem só durante a requisição; nunca são salvos no MongoDB.
   storage: multer.memoryStorage(),
-  limits: { fileSize: LIMITE_FOTO, files: 5, fields: 12, parts: 17, fieldSize: 16000, fieldNameSize: 100 },
+  limits: { fileSize: LIMITE_FOTO, files: 6, fields: 12, parts: 17, fieldSize: 16000, fieldNameSize: 100 },
   fileFilter(req, file, callback) {
     if (!TIPOS.has(file.mimetype)) return callback(Object.assign(new Error('Fotos devem ser JPEG, PNG ou WebP'), { status: 415 }));
     callback(null, true);
