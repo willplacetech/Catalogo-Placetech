@@ -147,7 +147,7 @@ exports.filtros = async (req, res) => {
 // ✅ LISTAR SÓ DISPONÍVEIS (para o catálogo)
 exports.listarDisponiveis = async (req, res) => {
   try {
-    const produtos = await Produto.find().lean();
+    const produtos = await Produto.find().sort({ criadoEm: -1 }).lean();
     res.json(filtrarProdutos(agruparProdutos(produtos), req.query).map(sanitizarProdutoPublico));
   } catch (err) {
     res.status(500).json({ error: err.message });
