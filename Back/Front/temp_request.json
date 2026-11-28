@@ -1,4 +1,0 @@
-{
-  "model": "qwen3.5-vision",
-  "messages": [{"role": "user", "content": "Olá, teste"}]
-}
