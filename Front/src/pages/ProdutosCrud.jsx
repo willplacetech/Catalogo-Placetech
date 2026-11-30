@@ -94,6 +94,7 @@ export default function ProdutosCrud() {
   const [execucoesIfonte, setExecucoesIfonte] = useState([]);
   const [erroHistoricoIfonte, setErroHistoricoIfonte] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
+  const [mostrarBotaoSincronizacao, setMostrarBotaoSincronizacao] = useState(false);
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
   const [listaBruta, setListaBruta] = useState('');
