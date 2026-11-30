@@ -1,7 +1,16 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const { requireAdmin } = require('../middleware/auth');
 const IfonteSyncExecution = require('../models/IfonteSyncExecution');
 const { main } = require('../scripts/sincronizar-ifonte');
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 2,
+  message: { erro: 'Muitas solicitações. Tente novamente em 15 minutos.' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
 
 function criarRotasIfonte(modeloExecucao = IfonteSyncExecution) {
   const router = express.Router();
@@ -25,7 +34,7 @@ function criarRotasIfonte(modeloExecucao = IfonteSyncExecution) {
     }
   });
 
-  router.post('/sincronizar', requireAdmin, async (req, res) => {
+  router.post('/sincronizar', requireAdmin, limiter, async (req, res) => {
     try {
       await main();
       res.json({ sucesso: true, mensagem: 'Sincronização iFonte iniciada.' });

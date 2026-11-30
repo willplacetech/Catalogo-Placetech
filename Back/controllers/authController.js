@@ -17,7 +17,8 @@ function getAdminConfig() {
   const jwtSecret = process.env.JWT_SECRET || DEFAULT_JWT_SECRET;
 
   if (!process.env.ADMIN_USER || !process.env.ADMIN_PASSWORD || !process.env.JWT_SECRET) {
-    console.warn('⚠️ Usando credenciais locais padrão da autenticação do admin. Defina ADMIN_USER, ADMIN_PASSWORD e JWT_SECRET em produção.');
+    console.error('❌ CRITICAL: Credenciais admin não configuradas! Defina ADMIN_USER, ADMIN_PASSWORD e JWT_SECRET antes de iniciar o servidor.');
+    process.exit(1);
   }
 
   return { adminUser, adminPassword, jwtSecret };
