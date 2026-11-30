@@ -95,6 +95,10 @@ export default function ProdutosCrud() {
   const [erroHistoricoIfonte, setErroHistoricoIfonte] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
   const [mostrarBotaoSincronizacao, setMostrarBotaoSincronizacao] = useState(false);
+
+  useEffect(() => {
+    setMostrarBotaoSincronizacao(true);
+  }, []);
   const [sincronizando, setSincronizando] = useState(false);
   const [progressoSincronizacao, setProgressoSincronizacao] = useState(0);
 
@@ -138,24 +142,7 @@ export default function ProdutosCrud() {
       .catch(() => setErroHistoricoIfonte('Não foi possível carregar o histórico de sincronização.'));
   }, []);
 
-  useEffect(() => {
-    if (execucoesIfonte.length > 0) {
-      const ultimaExecucao = execucoesIfonte[0];
-      const startedAt = new Date(ultimaExecucao.startedAt);
-      const agora = new Date();
-      const diffHoras = (agora.getTime() - startedAt.getTime()) / (1000 * 60 * 60);
-      const maisDe24Horas = diffHoras > 24;
-      setMostrarBotaoSincronizacao(maisDe24Horas);
-      if (maisDe24Horas) {
-        setSincronizando(false);
-        setProgressoSincronizacao(0);
-      }
-    } else {
-      setMostrarBotaoSincronizacao(true);
-      setSincronizando(false);
-      setProgressoSincronizacao(0);
-    }
-  }, [execucoesIfonte]);
+
 
   // 🧹 Garante limpeza do intervalo ao desmontar
   useEffect(() => {
