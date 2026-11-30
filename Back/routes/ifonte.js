@@ -1,6 +1,7 @@
 const express = require('express');
 const { requireAdmin } = require('../middleware/auth');
 const IfonteSyncExecution = require('../models/IfonteSyncExecution');
+const { main } = require('../scripts/sincronizar-ifonte');
 
 function criarRotasIfonte(modeloExecucao = IfonteSyncExecution) {
   const router = express.Router();
@@ -21,6 +22,16 @@ function criarRotasIfonte(modeloExecucao = IfonteSyncExecution) {
     } catch (erro) {
       console.error('Erro ao consultar histórico iFonte:', erro);
       return res.status(500).json({ erro: 'Não foi possível consultar o histórico iFonte.' });
+    }
+  });
+
+  router.post('/sincronizar', requireAdmin, async (req, res) => {
+    try {
+      await main();
+      res.json({ sucesso: true, mensagem: 'Sincronização iFonte iniciada.' });
+    } catch (erro) {
+      console.error('Erro na sincronização iFonte via API:', erro.message);
+      res.status(500).json({ erro: 'Não foi possível iniciar a sincronização.' });
     }
   });
 

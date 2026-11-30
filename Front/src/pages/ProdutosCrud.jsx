@@ -135,6 +135,19 @@ export default function ProdutosCrud() {
       .catch(() => setErroHistoricoIfonte('Não foi possível carregar o histórico de sincronização.'));
   }, []);
 
+  useEffect(() => {
+    if (execucoesIfonte.length > 0) {
+      const ultimaExecucao = execucoesIfonte[0];
+      const startedAt = new Date(ultimaExecucao.startedAt);
+      const agora = new Date();
+      const diffHoras = (agora.getTime() - startedAt.getTime()) / (1000 * 60 * 60);
+      const maisDe24Horas = diffHoras > 24;
+      setMostrarBotaoSincronizacao(maisDe24Horas);
+    } else {
+      setMostrarBotaoSincronizacao(true);
+    }
+  }, [execucoesIfonte]);
+
   // 🧹 Garante limpeza do intervalo ao desmontar
   useEffect(() => {
     return () => {
@@ -722,18 +735,28 @@ export default function ProdutosCrud() {
             {mostrarForm ? 'Fechar' : 'Cadastro Manual'}
           </button>
           <button
-            onClick={() => {
-              setMostrarForm(false);
-              setMostrarProcessador(false);
-              setImportadorAberto(true);
+            onClick={async () => {
+              try {
+                setSalvando(true);
+                await api.post('/ifonte/sincronizar');
+                alert('Sincronização iFonte iniciada.');
+                setSalvando(false);
+                carregar();
+              } catch (erro) {
+                console.error(erro);
+                alert(erro.response?.data?.error || '❌ Erro ao iniciar sincronização.');
+                setSalvando(false);
+              }
             }}
             style={{
               display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 24px',
-              background: 'var(--brand)', color: 'var(--text-on-brand)', border: 'none', borderRadius: '12px',
-              fontSize: '15px', fontWeight: 700, cursor: 'pointer', transition: 'background 0.2s', boxShadow: '0 12px 22px rgba(255,255,255,0.08)'
+              background: mostrarBotaoSincronizacao ? 'var(--brand)' : 'var(--bg-surface)',
+              color: 'var(--text-on-brand)', border: 'none', borderRadius: '12px',
+              fontSize: '15px', fontWeight: 700,               cursor: mostrarBotaoSincronizacao ? 'wait' : 'pointer', transition: 'background 0.2s', boxShadow: '0 12px 22px rgba(255,255,255,0.08)'
             }}
+            disabled={!mostrarBotaoSincronizacao}
           >
-            📊 Importar Preços
+            {mostrarBotaoSincronizacao ? '⏳ Sincronizando...' : '🔄 Atualizar Preços iFonte'}
           </button>
         </div>
       </div>
