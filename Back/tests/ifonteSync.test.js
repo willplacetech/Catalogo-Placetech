@@ -379,7 +379,7 @@ test('cobertura por marca combina buscas dos nomes comerciais do catálogo públ
   const crawler = Object.create(IfontePublicCrawler.prototype);
   crawler.catalogoPublico = { completa: true, paginas: 1, produtos };
   crawler.listarConsulta = async consulta => {
-    const encontrados = produtos.filter(produto => produto.nome.toLowerCase().includes(consulta.toLowerCase()));
+    const encontrados = produtos.filter(produto => produto.marca === consulta);
     if (consulta === 'Apple') encontrados.push({ sourceProductId: 'apple-vision', nome: 'Apple Vision Pro', marca: 'Apple' });
     return { completa: true, paginas: 1, produtos: encontrados };
   };

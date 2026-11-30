@@ -156,20 +156,28 @@ async def main():
     for marca in MARCAS:
         logger.info(f"Rastreando marca: {marca}")
         
+        # Delay inicial maior para evitar 429 imediato na primeira requisição
+        await asyncio.sleep(25)
+        
         # Construir URL de busca da marca
         # O site iFonte pode ter URLs como /marca/Apple ou /search?marca=Apple
+        # Nota: o site iFonte parece ser JS-rendered; BeautifulSoup so processa HTML estatico
         url_busca = f'{BASE_URL}?marca={marca}' if '?' not in f'{BASE_URL}?marca={marca}' else f'{BASE_URL}marca/{marca}'
         
         html = await fetch_pagina(url_busca, cliente)
+        
+        # Delay adicional entre a requisicao e o parse
+        await asyncio.sleep(5)
+        
         produtos_encontrados = parse_html_lista(html, marca)
         
         logger.info(f"{marca}: {len(produtos_encontrados)} produtos encontrados")
         
-        # IDs encontrados nesta sessão
+        # IDs encontrados nesta sessao
         ids_encontrados = set()
         for prod in produtos_encontrados:
             ids_encontrados.add(prod['sourceProductId'])
-            logger.info(f"  - {prod['nome'][:50]}... | Preço: R$ {prod['preco']} | Marca: {prod['marca']}")
+            logger.info(f"  - {prod['nome'][:50]}... | Preco: R$ {prod['preco']} | Marca: {prod['marca']}")
         
         # Desativar produtos que NAO estao mais no catalogo iFonte
         # Buscar todos os produtos atuais no MongoDB
@@ -244,8 +252,8 @@ async def main():
                 })
                 logger.info(f"  Novo: {prod['nome'][:40]}...")
         
-        # Delay between brands
-        await asyncio.sleep(10)
+        # Delay between brands (increased to mitigate HTTP 429 rate limit)
+        await asyncio.sleep(30)
     
     await cliente.aclose()
     mg.close()
