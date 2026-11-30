@@ -16,6 +16,9 @@ const { validarOpenAI, completarOpenAI } = require('./utils/openaiLista');
 
 const app = express();
 
+// 🛡️ Confia no proxy do Render (X-Forwarded-For)
+app.set('trust proxy', 1);
+
 // ⚙️ Configurações do Mongoose
 mongoose.set('strictQuery', true);
 
