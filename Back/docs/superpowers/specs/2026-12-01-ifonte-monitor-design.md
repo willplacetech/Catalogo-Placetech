@@ -1,6 +1,6 @@
 # Monitoramento público de preços iFonte
 
-**Status:** aguardando revisão do usuário
+**Status:** aprovado pelo usuário para implementação
 **Data:** 2026-12-01
 **Escopo:** API Node.js, sincronização iFonte e GitHub Actions
 
@@ -47,6 +47,7 @@ Uma execução parcial, falha de coleta, resposta inválida ou erro da API não 
 - A URL completa da rota de snapshot é configurada no GitHub Actions Variable `IFONTE_API_URL`.
 - O workflow usa o `GITHUB_TOKEN` com permissão `contents: write` apenas para versionar o snapshot.
 - `MONGODB_URI` permanece somente no ambiente já usado pela API. O GitHub Actions não recebe acesso direto ao banco.
+- O snapshot é autenticado antes de ser parseado e aceita até 10 MiB apenas na rota dedicada; as demais rotas mantêm o limite global de 2 MiB. Corpos maiores recebem HTTP 413 sem escrita.
 - O endpoint administrativo antigo de sincronização direta deixa de aplicar custos e responde `410 Gone` com orientação para usar o workflow, sem escrita.
 - O painel substitui o botão de sincronização por um link para o workflow `workflow_dispatch`, que exige a autenticação normal do administrador no GitHub.
 - O cron de sincronização em `Back/render.yaml` é removido para evitar execuções duplicadas. A configuração do frontend em `render.yaml` na raiz não faz parte da mudança.
@@ -143,6 +144,7 @@ Uma execução parcial, falha de coleta, resposta inválida ou erro da API não 
 - Testes da normalização e do diff: ordenação estável, adição, remoção, preço e imagem alterados, sem ruído de timestamps.
 - Testes do sincronizador: preço mínimo não aplicado a variantes sem correspondência exata; correspondência ambígua sem escrita; mudança real vira rascunho indisponível; nenhum delta não altera o status; produto novo idempotente.
 - Testes da rota: token de automação válido/inválido, schema/cobertura/marca inválidos sem escrita, limite de requisições, resposta sem dados secretos e endpoint antigo sem mutação.
+- Testes da rota: snapshot válido acima de 2 MiB aceito pelo limite específico de 10 MiB; corpo acima de 10 MiB rejeitado sem aplicar produtos.
 - Testes do workflow/script de comparação com fixtures locais, incluindo falha da API sem atualizar o arquivo, sem credenciais de produção e sem acesso ao MongoDB real.
 - Executar a suíte direcionada do backend, `git diff --check` e validação estática do workflow.
 - Fazer primeiro uma execução simulada/dry-run e não executar contra a conta de produção nesta implementação.

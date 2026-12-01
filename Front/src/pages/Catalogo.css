@@ -128,30 +128,29 @@
 @media (forced-colors: active) {
   .catalog-side-nav, .catalog-menu-trigger { border: 1px solid ButtonText; }
 }
-.catalog-page .catalog-highlights { padding-block: 0 32px; }
-.catalog-page .catalog-highlights-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.catalog-page .catalog-highlights-heading h2 { margin: 10px 0 0; font-size: 24px; line-height: 1.2; }
-.catalog-page .catalog-carousel-controls { display: flex; gap: 8px; }
-.catalog-page .catalog-carousel-controls button { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-surface); color: var(--text-primary); font-size: 24px; cursor: pointer; }
+.catalog-page .catalog-recent-wrap { padding-block: 8px 12px; }
+.catalog-page .catalog-highlights { position: relative; padding-block: 0; }
+.catalog-page .catalog-highlights-heading { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.catalog-page .catalog-carousel-controls { position: absolute; inset-block-start: 22px; inset-inline: -12px; display: flex; justify-content: space-between; pointer-events: none; }
+.catalog-page .catalog-carousel-controls button { display: grid; place-items: center; min-inline-size: 32px; min-block-size: 32px; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-surface); color: var(--text-primary); font-size: 20px; cursor: pointer; pointer-events: auto; box-shadow: var(--e1); }
 .catalog-page .catalog-carousel-controls button[aria-disabled="true"] { color: var(--text-muted); cursor: default; }
-.catalog-page .catalog-feature-track { display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 2px 2px 12px; }
+.catalog-page .catalog-feature-track { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 2px 28px 8px; scrollbar-width: none; }
+.catalog-page .catalog-feature-track::-webkit-scrollbar { display: none; }
 .catalog-page .catalog-feature-track:focus-visible { outline: 3px solid var(--brand-text); outline-offset: 3px; }
-.catalog-page .catalog-feature-slide { flex: 0 0 min(82%, 300px); display: flex; flex-direction: column; min-width: 0; padding: 14px; scroll-snap-align: start; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-surface); box-shadow: var(--e1); }
-.catalog-page .catalog-feature-link { display: grid; min-width: 0; color: inherit; }
-.catalog-page .catalog-feature-image { display: grid; place-items: center; min-height: 164px; border-radius: 12px; background: var(--bg-surface-2); }
+.catalog-page .catalog-feature-slide { flex: 0 0 96px; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px; scroll-snap-align: center; border: 0; border-radius: 12px; background: transparent; }
+.catalog-page .catalog-feature-slide:hover { background: var(--bg-surface-2); }
+.catalog-page .catalog-feature-link { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; color: inherit; text-align: center; }
+.catalog-page .catalog-feature-image { display: grid; place-items: center; width: 68px; height: 68px; min-height: 68px; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-surface); overflow: hidden; }
 .catalog-page .catalog-feature-image img { display: block; object-fit: contain; }
-.catalog-page .catalog-feature-copy { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-block: 14px 10px; }
-.catalog-page .catalog-feature-copy h3 { margin: 0; font-size: 15px; line-height: 1.35; }
-.catalog-page .catalog-feature-copy span { flex: 0 0 auto; color: var(--brand-text); font-size: 13px; font-weight: 700; }
-.catalog-page .catalog-feature-slide .ifonte-status { display: block; min-height: 18px; margin-block-end: 8px; font-size: 11px; }
-.catalog-page .catalog-feature-action { display: flex; justify-content: space-between; align-items: center; min-block-size: 44px; margin-top: auto; padding: 8px 12px; border-radius: 10px; background: var(--brand); color: var(--text-on-brand); font-size: 13px; font-weight: 600; }
-.catalog-page .catalog-carousel-markers { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
-.catalog-page .catalog-carousel-markers button { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
-.catalog-page .catalog-carousel-markers button::before { content: ''; inline-size: 8px; block-size: 8px; border: 1px solid var(--text-muted); border-radius: 50%; background: var(--bg-surface-2); }
-.catalog-page .catalog-carousel-markers button[aria-current="true"]::before { inline-size: 12px; block-size: 12px; border: 2px solid var(--brand-text); background: var(--brand); }
-.catalog-page :is(.catalog-carousel-controls button, .catalog-carousel-markers button, .catalog-feature-action):focus-visible { outline: 3px solid var(--brand-text); outline-offset: 3px; }
-@media (min-width: 900px) {
-  .catalog-page .catalog-feature-slide { flex-basis: calc((100% - 32px) / 3); }
+.catalog-page .catalog-feature-copy { display: grid; justify-items: center; gap: 2px; width: 100%; padding-block: 5px 0; }
+.catalog-page .catalog-feature-copy h3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; max-width: 100%; margin: 0; font-size: 10px; font-weight: 500; line-height: 1.2; }
+.catalog-page .catalog-feature-copy span { color: var(--brand-text); font-size: 10px; font-weight: 700; }
+.catalog-page .catalog-feature-slide .ifonte-status { display: block; max-width: 100%; min-height: 12px; overflow: hidden; margin-block-start: 2px; font-size: 8px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-page :is(.catalog-carousel-controls button, .catalog-feature-link):focus-visible { outline: 3px solid var(--brand-text); outline-offset: 3px; }
+@media (max-width: 639px) {
+  .catalog-page .catalog-feature-track { gap: 4px; padding-inline: 20px; }
+  .catalog-page .catalog-feature-slide { flex-basis: 84px; }
+  .catalog-page .catalog-carousel-controls { inset-inline: -6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .catalog-page .catalog-feature-track { scroll-behavior: smooth; }

@@ -175,6 +175,12 @@ export default function Catalogo() {
           </div>
         </section>
 
+        {!loading && !erro && (
+          <div className="catalog-wrap catalog-recent-wrap">
+            <CarrosselDestaques produtos={produtos} query={query} renderImagemProduto={renderImagemProduto} textoAtualizacao={textoAtualizacao} />
+          </div>
+        )}
+
         <section id="catalogo">
           <div className="catalog-wrap">
             <div className="section-head">
@@ -196,10 +202,6 @@ export default function Catalogo() {
 
               <FiltrosCatalogo filtros={filtros} opcoes={opcoes} onChange={atualizarFiltro} onLimpar={limparFiltros} />
             </div>
-
-            {!loading && !erro && (
-              <CarrosselDestaques produtos={filtrados} query={query} renderImagemProduto={renderImagemProduto} textoAtualizacao={textoAtualizacao} />
-            )}
 
             {(loading || erro) && <p className="variant-status" role="status">{erro || 'Carregando modelos...'}</p>}
             <div className="grid">

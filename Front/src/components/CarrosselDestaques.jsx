@@ -1,24 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { moeda } from '../utils/variantes';
-import { indiceSlideMaisProximo } from '../utils/catalogoCarrossel';
+import { indiceSlideMaisProximo, produtosMaisRecentes } from '../utils/catalogoCarrossel';
 
-const LIMITE_DESTAQUES = 6;
-
-const obterDataProduto = produto => {
-  const valor = produto?.criadoEm || produto?.createdAt || produto?.updatedAt || produto?._id;
-  if (!valor) return 0;
-  if (typeof valor === 'string' && /^[a-f0-9]{24}$/i.test(valor)) {
-    return parseInt(valor.slice(0, 8), 16) * 1000;
-  }
-  const data = new Date(valor);
-  return Number.isFinite(data.getTime()) ? data.getTime() : 0;
-};
+const LIMITE_DESTAQUES = 12;
 
 export default function CarrosselDestaques({ produtos, query, renderImagemProduto, textoAtualizacao }) {
-  const destaques = [...produtos]
-    .sort((a, b) => obterDataProduto(b) - obterDataProduto(a))
-    .slice(0, LIMITE_DESTAQUES);
+  const destaques = produtosMaisRecentes(produtos, LIMITE_DESTAQUES);
   const trilhaRef = useRef(null);
   const [indiceAtual, setIndiceAtual] = useState(0);
   const [anuncio, setAnuncio] = useState('');
@@ -84,8 +72,6 @@ export default function CarrosselDestaques({ produtos, query, renderImagemProdut
     };
   }, [produtos, destaques.length]);
 
-  if (destaques.length === 0) return null;
-
   const irPara = indice => {
     const trilha = trilhaRef.current;
     const slide = trilha?.children[indice];
@@ -111,13 +97,12 @@ export default function CarrosselDestaques({ produtos, query, renderImagemProdut
     return () => window.clearInterval(temporizador);
   }, [destaques.length]);
 
+  if (destaques.length === 0) return null;
+
   return (
     <section className="catalog-highlights" aria-roledescription="carrossel" aria-labelledby="catalog-highlights-title">
       <div className="catalog-highlights-heading">
-        <div>
-          <span className="hero-badge">Seleção Placetech</span>
-          <h2 id="catalog-highlights-title">Destaques do catálogo</h2>
-        </div>
+        <h2 id="catalog-highlights-title" className="visually-hidden">Produtos atualizados recentemente</h2>
         <div className="catalog-carousel-controls">
           <button type="button" aria-label="Destaque anterior" aria-disabled={indiceAtual === 0}
             onClick={() => { if (indiceAtual > 0) irPara(indiceAtual - 1); }}>‹</button>
@@ -126,7 +111,7 @@ export default function CarrosselDestaques({ produtos, query, renderImagemProdut
         </div>
       </div>
 
-      <div ref={trilhaRef} className="catalog-feature-track" role="group" aria-label="Produtos em destaque" tabIndex="0">
+      <div ref={trilhaRef} className="catalog-feature-track" role="group" aria-label="Produtos atualizados recentemente" tabIndex="0">
         {destaques.map((produto, indice) => (
           <article className="catalog-feature-slide" key={produto._id || produto.nome}
             role="group" aria-roledescription="slide" aria-label={`${indice + 1} de ${destaques.length}`}>
@@ -135,23 +120,22 @@ export default function CarrosselDestaques({ produtos, query, renderImagemProdut
                 {renderImagemProduto(
                   produto.variants?.flatMap(variante => variante.imagens || [])[0] || produto.imagem || produto.galeria?.[0],
                   produto.nome,
-                  { height: '164px', width: '100%' }
+                  { height: '68px', width: '68px' }
                 )}
               </div>
               <div className="catalog-feature-copy">
                 <h3>{produto.nome}</h3>
-                <span>A partir de {moeda(produto.precoAPartir)}</span>
+                <span>{moeda(produto.precoAPartir)}</span>
               </div>
+              <span className={`ifonte-status ifonte-status--${produto.ifonteAtualizacao?.status || 'not_updated'}`}>
+                {textoAtualizacao(produto.ifonteAtualizacao)}
+              </span>
             </Link>
-            <span className={`ifonte-status ifonte-status--${produto.ifonteAtualizacao?.status || 'not_updated'}`}>
-              {textoAtualizacao(produto.ifonteAtualizacao)}
-            </span>
-            <Link className="catalog-feature-action" to={detalheDoProduto(produto)}>Ver produto <span aria-hidden="true">→</span></Link>
           </article>
         ))}
       </div>
 
-      <nav className="catalog-carousel-markers" aria-label="Escolher destaque">
+      <nav className="catalog-carousel-markers visually-hidden" aria-label="Escolher produto atualizado">
         {destaques.map((produto, indice) => (
           <button key={produto._id || produto.nome} type="button"
             aria-label={`Ir para destaque ${indice + 1}: ${produto.nome}`}
