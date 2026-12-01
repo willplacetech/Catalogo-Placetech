@@ -4,17 +4,41 @@ on:
   schedule:
     - cron: '0 14 * * 1-6'
   workflow_dispatch:
+    inputs:
+      query:
+        description: Termo obrigatório para dividir a busca pública
+        required: true
+        type: string
+      category:
+        description: Categoria exatamente como aparece na interface iFonte
+        required: true
+        type: string
+      condition:
+        description: Condição exatamente como aparece na interface iFonte
+        required: true
+        type: string
+      action:
+        description: Prévia sem gravações ou criação de rascunhos ausentes
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - sync
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: monitor-ifonte-public
   cancel-in-progress: false
 
 jobs:
-  monitor:
+  scheduled-monitor:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,3 +78,38 @@ jobs:
           git commit -m "chore: update iFonte product snapshot" \
             -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
           git push
+
+  manual-recovery:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Back/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Back
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: Back
+        run: npx playwright install --with-deps chromium
+
+      - name: Collect and process scoped products
+        working-directory: Back
+        env:
+          IFONTE_API_URL: ${{ vars.IFONTE_API_URL }}
+          IFONTE_SYNC_TOKEN: ${{ secrets.IFONTE_SYNC_TOKEN }}
+          IFONTE_QUERY: ${{ inputs.query }}
+          IFONTE_CATEGORY: ${{ inputs.category }}
+          IFONTE_CONDITION: ${{ inputs.condition }}
+          IFONTE_ACTION: ${{ inputs.action }}
+        run: node scripts/monitor-ifonte-manual-github.js

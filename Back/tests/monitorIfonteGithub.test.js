@@ -66,15 +66,20 @@ test('não grava snapshot se alguma marca tiver coleta incompleta', async t => {
   const resultados = criarResultados();
   resultados.Xiaomi.completa = false;
   let chamadasApi = 0;
+  let diagnostico;
 
   await assert.rejects(executarMonitoramento({
     coletor: criarColetor(resultados),
     requisitarApi: async () => { chamadasApi++; },
+    reportarDiagnostico: async payload => { diagnostico = payload; },
     ...caminhos
   }), /incompleta/i);
 
   assert.equal(chamadasApi, 0);
   assert.equal(fs.existsSync(caminhos.caminhoSnapshot), false);
+  assert.equal(diagnostico.failureCode, 'COLLECTION_FAILED');
+  assert.equal(diagnostico.scope.category, 'Xiaomi');
+  assert.equal('products' in diagnostico, false);
 });
 
 test('não grava snapshot se a API falhar', async t => {
@@ -142,4 +147,54 @@ test('recusa URL da API fora do endpoint HTTPS esperado', async () => {
     if (tokenAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
     else process.env.IFONTE_SYNC_TOKEN = tokenAnterior;
   }
+});
+
+test('failed automatic collection posts diagnostics without a partial snapshot', async t => {
+  const caminhos = await criarDiretorioTemporario(t);
+  const resultados = criarResultados();
+  resultados.Apple = {
+    completa: false,
+    paginas: 1,
+    produtos: [],
+    erro: 'A busca atingiu o limite de resultados.',
+    failureCode: 'RESULT_LIMIT',
+    scope: {
+      query: 'Apple',
+      category: 'Fones',
+      condition: 'Novo',
+      observedResults: 20,
+      resultLimit: 20
+    }
+  };
+  let diagnostico;
+  let chamadasApi = 0;
+
+  await assert.rejects(executarMonitoramento({
+    coletor: criarColetor(resultados),
+    requisitarApi: async () => { chamadasApi++; },
+    reportarDiagnostico: async payload => { diagnostico = payload; },
+    ...caminhos
+  }), /limite de resultados/i);
+
+  assert.equal(chamadasApi, 0);
+  assert.equal(fs.existsSync(caminhos.caminhoSnapshot), false);
+  assert.deepEqual(diagnostico.scope, resultados.Apple.scope);
+  assert.equal(diagnostico.failureCode, 'RESULT_LIMIT');
+  assert.equal('products' in diagnostico, false);
+});
+
+test('diagnostic delivery failure preserves the original collection failure', async t => {
+  t.mock.method(console, 'error', () => {});
+  const caminhos = await criarDiretorioTemporario(t);
+  const resultados = criarResultados();
+  resultados.Garmin.completa = false;
+
+  await assert.rejects(executarMonitoramento({
+    coletor: criarColetor(resultados),
+    requisitarApi: async () => assert.fail('não deve enviar snapshot parcial'),
+    reportarDiagnostico: async () => { throw new Error('API de diagnóstico indisponível'); },
+    ...caminhos
+  }), /coleta pública incompleta para Garmin/i);
+
+  assert.equal(fs.existsSync(caminhos.caminhoSnapshot), false);
 });
