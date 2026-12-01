@@ -336,8 +336,10 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
 
 function validarProdutoManualIfonte(produto) {
   if (!produto || typeof produto !== 'object' || Array.isArray(produto)) return 'Produto inválido.';
-  if (typeof produto.sourceProductId !== 'string' || !produto.sourceProductId.trim()) return 'ID público ausente.';
+  if (typeof produto.sourceProductId !== 'string' || !produto.sourceProductId.trim() ||
+      produto.sourceProductId !== produto.sourceProductId.trim()) return 'ID público ausente ou não normalizado.';
   if (typeof produto.nome !== 'string' || !produto.nome.trim() ||
+      produto.nome !== produto.nome.trim() ||
       !MARCAS.includes(produto.marca) || classificarMarca(produto.nome) !== produto.marca) {
     return 'Identidade ou marca do produto inválida.';
   }
@@ -347,11 +349,22 @@ function validarProdutoManualIfonte(produto) {
   if (!Number.isFinite(Number(produto.precoMinimo)) || Number(produto.precoMinimo) <= 0) {
     return 'Preço mínimo inválido.';
   }
-  if (!Array.isArray(produto.ofertas) || produto.ofertas.length === 0 ||
-      produto.ofertas.some(oferta => !oferta || typeof oferta.condicao !== 'string' ||
-        !oferta.condicao.trim() || !Number.isFinite(Number(oferta.preco)) || Number(oferta.preco) <= 0 ||
-        typeof oferta.cor !== 'string' || typeof oferta.armazenamento !== 'string')) {
-    return 'Ofertas públicas inválidas.';
+  if (!Array.isArray(produto.ofertas) || produto.ofertas.length === 0) return 'Ofertas públicas inválidas.';
+  const identidadesDasOfertas = new Set();
+  for (const oferta of produto.ofertas) {
+    if (!oferta || typeof oferta.condicao !== 'string' || !oferta.condicao.trim() ||
+        !Number.isFinite(Number(oferta.preco)) || Number(oferta.preco) <= 0 ||
+        typeof oferta.cor !== 'string' || typeof oferta.armazenamento !== 'string' ||
+        (oferta.sourceOfferId !== undefined &&
+          (typeof oferta.sourceOfferId !== 'string' || !oferta.sourceOfferId.trim() ||
+            oferta.sourceOfferId !== oferta.sourceOfferId.trim()))) {
+      return 'Ofertas públicas inválidas.';
+    }
+    const identity = oferta.sourceOfferId
+      ? `id:${oferta.sourceOfferId}`
+      : `attributes:${JSON.stringify([oferta.condicao, oferta.cor, oferta.armazenamento])}`;
+    if (identidadesDasOfertas.has(identity)) return 'Oferta pública duplicada.';
+    identidadesDasOfertas.add(identity);
   }
   return null;
 }

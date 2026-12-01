@@ -920,6 +920,28 @@ test('manual sync blocks missing IDs invalid prices and invalid offers', async (
   }
 });
 
+test('manual sync rejects duplicate public offers before creating a draft', async () => {
+  const product = produtoManual({
+    sourceProductId: 'duplicate-offers',
+    ofertas: [
+      { condicao: 'Novo', cor: 'Preto', armazenamento: '256GB', preco: 7600 },
+      { condicao: 'Novo', cor: 'Preto', armazenamento: '256GB', preco: 7700 }
+    ]
+  });
+  const escritas = [];
+  const resultado = await criarAplicadorManualIfonte({
+    repository: {
+      async listarCatalogo() { return []; },
+      async rascunhoExiste() { return false; },
+      async criarRascunho(draft) { escritas.push(draft); }
+    }
+  }).sync({ scope: escopoManual([product]), products: [product] });
+
+  assert.equal(resultado.status, 'blocked');
+  assert.equal(resultado.candidates[0].status, 'invalid');
+  assert.deepEqual(escritas, []);
+});
+
 test('manual sync reclassifies a candidate immediately before insertion', async () => {
   const product = produtoManual({
     sourceProductId: 'catalog-race',
