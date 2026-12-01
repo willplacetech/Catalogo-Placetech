@@ -15,9 +15,9 @@ function categoriaDaOferta(marca, nome, condicao) {
 }
 
 function criarRascunho(produto, ofertas, data) {
-  if (!validarImagemIfonte(produto.imagem)) return null;
   const validas = ofertas.filter(oferta => Number.isFinite(Number(oferta.preco)) && Number(oferta.preco) > 0);
   if (!validas.length) return null;
+  const imagem = validarImagemIfonte(produto.imagem) ? produto.imagem : '';
 
   const categoria = categoriaDaOferta(produto.marca, produto.nome, validas[0].condicao);
   const identidade = identificarProduto({
@@ -40,7 +40,7 @@ function criarRascunho(produto, ofertas, data) {
       margem,
       estoque: 0,
       sku,
-      imagens: [produto.imagem],
+      imagens: imagem ? [imagem] : [],
       disponivel: false,
       ifonteSync: {
         status: 'pending_review',
@@ -61,7 +61,7 @@ function criarRascunho(produto, ofertas, data) {
     descricao: '',
     marca: produto.marca,
     categoria,
-    imagem: produto.imagem,
+    imagem,
     preco: menorCusto,
     precoPersonalizado: menorPreco,
     disponivel: false,
@@ -148,6 +148,17 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
     }) {
       if (typeof dryRun !== 'boolean') throw new Error('dryRun deve ser booleano.');
       if (typeof allowPartial !== 'boolean') throw new Error('allowPartial deve ser booleano.');
+      if (Array.isArray(snapshot?.products)) {
+        snapshot = {
+          ...snapshot,
+          products: snapshot.products.map(produto => produto && typeof produto === 'object'
+            ? {
+              ...produto,
+              imagem: validarImagemIfonte(produto.imagem) ? produto.imagem : ''
+            }
+            : produto)
+        };
+      }
       if (allowPartial) validarAplicacaoParcial(snapshot, failures);
       else validarSnapshot(snapshot, cobertura);
 
@@ -164,6 +175,7 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
       }
       const produtosNovos = [];
       const escritas = [];
+      const comparativo = [];
       const alvosPorVariante = new Map();
       const alvosDuplicados = new Set();
       const duplicidadesContabilizadas = new Set();
@@ -258,15 +270,13 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
         const modelosEncontrados = correspondencias.some(item => item.resultado.modeloEncontrado);
         const matchesNestaFonte = new Set(correspondenciasExatas.map(item => item.resultado.produtoId));
         for (const produtoId of matchesNestaFonte) {
-          const produto = catalogo.find(candidato => String(candidato._id) === produtoId);
           const alvoCustos = porProduto.get(produtoId) || [];
-          const imagemMudou = Boolean(produtoFonte.imagem) && produtoFonte.imagem !== produto.imagem;
-          if (!alvoCustos.length && !imagemMudou) continue;
+          if (!alvoCustos.length) continue;
           escritas.push({
             brand: resumo.brand,
             produtoId,
             sourceProductId: produtoFonte.sourceProductId,
-            imagem: imagemMudou ? produtoFonte.imagem : null,
+            imagem: null,
             custosAtualizados: alvoCustos,
             lastAttemptAt: clock(),
             offerUrl: urlProduto(produtoFonte.sourceProductId)
@@ -283,36 +293,6 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
         const modelosUnicos = new Set(correspondencias
           .filter(item => item.resultado.modeloEncontrado)
           .flatMap(item => item.resultado.produtoIds || []));
-        const quantidadeEscritasAntes = escritas.length;
-        if (modelosUnicos.size === 1) {
-          const produtoId = [...modelosUnicos][0];
-          const produto = catalogo.find(candidato => String(candidato._id) === produtoId);
-          if (produto && produtoFonte.imagem && produtoFonte.imagem !== produto.imagem &&
-              ![...escritas].some(escrita => escrita.sourceProductId === produtoFonte.sourceProductId &&
-                escrita.produtoId === produtoId)) {
-            escritas.push({
-              brand: resumo.brand,
-              produtoId,
-              sourceProductId: produtoFonte.sourceProductId,
-              imagem: produtoFonte.imagem,
-              custosAtualizados: [],
-              lastAttemptAt: clock(),
-              offerUrl: urlProduto(produtoFonte.sourceProductId)
-            });
-          }
-        } else if (existentePorFonte && produtoFonte.imagem && produtoFonte.imagem !== existentePorFonte.imagem &&
-            ![...escritas].some(escrita => escrita.sourceProductId === produtoFonte.sourceProductId &&
-              escrita.produtoId === String(existentePorFonte._id))) {
-          escritas.push({
-            brand: resumo.brand,
-            produtoId: String(existentePorFonte._id),
-            sourceProductId: produtoFonte.sourceProductId,
-            imagem: produtoFonte.imagem,
-            custosAtualizados: [],
-            lastAttemptAt: clock(),
-            offerUrl: urlProduto(produtoFonte.sourceProductId)
-          });
-        }
         if (!matchesNestaFonte.size && !modelosEncontrados && !existentePorFonte) {
           const ofertas = produtoFonte.ofertas.map(oferta => ({
             ...oferta,
@@ -324,8 +304,8 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
         const produtoExistente = matchesNestaFonte.size > 0 || modelosUnicos.size > 0 || Boolean(existentePorFonte);
         if (produtoExistente) {
           resumo.existing++;
-          const teveAlteracaoPlanejada = escritas.slice(quantidadeEscritasAntes)
-            .some(escrita => escrita.sourceProductId === produtoFonte.sourceProductId);
+          const teveAlteracaoPlanejada = escritas.some(escrita =>
+            escrita.sourceProductId === produtoFonte.sourceProductId);
           if (!teveAlteracaoPlanejada && !correspondenciasAmbiguas.length && !mapeamentoAmbiguo) {
             resumo.unchanged++;
           }
@@ -338,7 +318,43 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
         escrita.custosAtualizados = escrita.custosAtualizados
           .filter(custo => !alvosDuplicados.has(custo.chaveCorrespondencia))
           .map(({ chaveCorrespondencia, ...custo }) => custo);
-        if (!escrita.custosAtualizados.length && !escrita.imagem) continue;
+        if (!escrita.custosAtualizados.length) continue;
+        const produtoCatalogo = catalogo.find(produto => String(produto._id) === String(escrita.produtoId));
+        const produtoFonte = snapshot.products.find(produto =>
+          produto.sourceProductId === escrita.sourceProductId);
+        for (const custo of escrita.custosAtualizados) {
+          const variante = custo.tipo === 'variante'
+            ? (produtoCatalogo?.variants || []).find(item => String(item._id) === String(custo.varianteId))
+            : null;
+          const custoAtual = custo.tipo === 'legado'
+            ? custo.precoAnterior : Number(variante?.precoCusto);
+          const precoVendaAtual = custo.tipo === 'legado'
+            ? custo.precoVendaAtual : Number(variante?.preco);
+          const margemAtual = Number.isFinite(custo.margemAtual)
+            ? custo.margemAtual
+            : Number.isFinite(precoVendaAtual)
+              ? precoVendaAtual - (custoAtual > 0 ? custoAtual : custo.precoCusto)
+              : null;
+          comparativo.push({
+            tipo: 'produto_existente',
+            marca: escrita.brand,
+            produto: produtoCatalogo?.nome || produtoFonte?.nome || '',
+            produtoFonte: produtoFonte?.nome || '',
+            sourceProductId: escrita.sourceProductId,
+            produtoId: String(escrita.produtoId),
+            variante: variante ? {
+              cor: variante.cor || '',
+              capacidade: variante.capacidade || ''
+            } : null,
+            custoAtual,
+            custoProposto: custo.precoCusto,
+            precoVendaAtual,
+            precoVendaProposto: margemAtual === null
+              ? null : Number((custo.precoCusto + margemAtual).toFixed(2)),
+            imagemAtual: null,
+            imagemProposta: null
+          });
+        }
         if (!dryRun) {
           await repository.atualizarProdutoParaRascunho(escrita);
         }
@@ -356,6 +372,26 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
         if (criado !== false) {
           item.resumo.drafts++;
           item.resumo.new++;
+          for (const variante of item.draft.variants) {
+            comparativo.push({
+              tipo: 'novo_rascunho',
+              marca: item.draft.marca,
+              produto: item.draft.nome,
+              produtoFonte: item.draft.nome,
+              sourceProductId: item.sourceProductId,
+              produtoId: null,
+              variante: {
+                cor: variante.cor,
+                capacidade: variante.capacidade
+              },
+              custoAtual: null,
+              custoProposto: variante.precoCusto,
+              precoVendaAtual: null,
+              precoVendaProposto: variante.preco,
+              imagemAtual: null,
+              imagemProposta: item.draft.imagem
+            });
+          }
         }
       }
 
@@ -378,7 +414,7 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
         })) : []
       };
       if (repository.registrarExecucao) await repository.registrarExecucao(execucao);
-      return execucao;
+      return { ...execucao, comparativo };
     }
   };
 }
@@ -391,9 +427,6 @@ function validarProdutoManualIfonte(produto) {
       produto.nome !== produto.nome.trim() ||
       !MARCAS.includes(produto.marca) || classificarMarca(produto.nome) !== produto.marca) {
     return 'Identidade ou marca do produto inválida.';
-  }
-  if (typeof produto.imagem !== 'string' || !validarImagemIfonte(produto.imagem)) {
-    return 'Imagem pública inválida.';
   }
   if (!Number.isFinite(Number(produto.precoMinimo)) || Number(produto.precoMinimo) <= 0) {
     return 'Preço mínimo inválido.';
@@ -674,10 +707,17 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
               }
               throw erro;
             }
+            const imagemFonte = detalhe.produto?.imagem ?? produtoFonte.imagem;
+            const imagemValida = validarImagemIfonte(imagemFonte);
             produtosColetados.push({
               ...produtoFonte,
               ...detalhe.produto,
               sourceProductId: produtoFonte.sourceProductId,
+              imagem: imagemValida ? imagemFonte : '',
+              ...(detalhe.produto?.avisoImagem || !imagemValida ? {
+                avisoImagem: detalhe.produto?.avisoImagem ||
+                  'Imagem pública inválida ou ausente; produto seguirá sem imagem para revisão.'
+              } : {}),
               ofertas: detalhe.ofertas
             });
           }
@@ -723,6 +763,14 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
         execucao.status = 'partial';
       } else {
         try {
+          const avisosImagem = produtosColetados
+            .filter(produto => produto.avisoImagem)
+            .map(produto => ({
+              sourceProductId: produto.sourceProductId,
+              nome: produto.nome,
+              marca: produto.marca,
+              mensagem: produto.avisoImagem
+            }));
           const aplicado = await criarAplicadorSnapshot({ repository, clock }).executar({
             snapshot,
             cobertura,
@@ -742,6 +790,13 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
           }));
           execucao.completedAt = aplicado.completedAt;
           execucao.falhas = aplicado.falhas;
+          execucao.comparativo = aplicado.comparativo;
+          execucao.avisosImagem = avisosImagem;
+          const avisosPorFonte = new Map(avisosImagem.map(aviso => [aviso.sourceProductId, aviso.mensagem]));
+          for (const candidato of execucao.comparativo) {
+            const aviso = avisosPorFonte.get(candidato.sourceProductId);
+            if (aviso) candidato.avisoImagem = aviso;
+          }
           return execucao;
         } catch (erro) {
           execucao.status = 'partial';

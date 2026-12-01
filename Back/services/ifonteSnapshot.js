@@ -28,11 +28,12 @@ function normalizarSnapshot(produtos) {
   if (!Array.isArray(produtos)) throw new TypeError('A lista de produtos deve ser um array.');
 
   const products = produtos.map(produto => {
+    const imagemFonte = String(produto?.imagem || '').trim();
     const normalizado = {
       sourceProductId: String(produto?.sourceProductId || '').trim(),
       nome: String(produto?.nome || '').trim(),
       marca: String(produto?.marca || '').trim(),
-      imagem: String(produto?.imagem || '').trim(),
+      imagem: validarImagemIfonte(imagemFonte) ? imagemFonte : '',
       precoMinimo: Number.isFinite(Number(produto?.precoMinimo)) && Number(produto.precoMinimo) > 0
         ? Number(produto.precoMinimo) : null,
       ofertas: (Array.isArray(produto?.ofertas) ? produto.ofertas : []).map(oferta => {
@@ -70,6 +71,7 @@ function compararSnapshots(anterior, atual) {
     const anteriorProduto = antigos.get(id);
     const alteracoes = {};
     for (const campo of CAMPOS_PRODUTO) {
+      if (campo === 'imagem' && !produto[campo]) continue;
       if (anteriorProduto[campo] !== produto[campo]) {
         alteracoes[campo] = { de: anteriorProduto[campo], para: produto[campo] };
       }
@@ -170,10 +172,7 @@ function validarSnapshot(snapshot, cobertura) {
     if (!MARCAS.includes(produto.marca)) throw new Error(`Marca não suportada para ${id}.`);
     if (classificarMarca(produto.nome) !== produto.marca) throw new Error(`Nome não corresponde à marca para ${id}.`);
     quantidadesPorMarca[produto.marca]++;
-    if (typeof produto.imagem !== 'string' ||
-        (produto.imagem !== '' && !validarImagemIfonte(produto.imagem))) {
-      throw new Error(`Imagem pública inválida para ${id}.`);
-    }
+    if (typeof produto.imagem !== 'string') throw new Error(`Imagem pública inválida para ${id}.`);
     if (produto.precoMinimo !== null &&
         (!Number.isFinite(produto.precoMinimo) || produto.precoMinimo <= 0)) {
       throw new Error(`Preço mínimo inválido para ${id}.`);

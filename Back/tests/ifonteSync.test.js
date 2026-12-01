@@ -196,6 +196,21 @@ test('simulação confirma correspondência individual sem alterar o catálogo',
   assert.equal(resultado.status, 'dry_run');
   assert.equal(resultado.brands[0].brand, 'Apple');
   assert.equal(resultado.brands[0].updated, 1);
+  assert.deepEqual(resultado.comparativo, [{
+    tipo: 'produto_existente',
+    marca: 'Apple',
+    produto: 'iPhone 17 Pro Max',
+    produtoFonte: 'iPhone 17 Pro Max',
+    sourceProductId: 'ifonte-1',
+    produtoId: 'produto-1',
+    variante: { cor: 'Titânio Natural', capacidade: '256GB' },
+    custoAtual: 7000,
+    custoProposto: 7600,
+    precoVendaAtual: 9000,
+    precoVendaProposto: 9600,
+    imagemAtual: null,
+    imagemProposta: null
+  }]);
   assert.deepEqual(dependencias.chamadasDeMarca, ['Apple', 'Xiaomi', 'Garmin']);
   assert.deepEqual(dependencias.escritas, []);
 });
@@ -584,6 +599,9 @@ test('produto novo com imagem pública válida vira rascunho indisponível', asy
   const resultado = await criarSincronizador(dependencias).executar({ dryRun: false });
 
   assert.equal(resultado.brands[0].drafts, 1);
+  assert.equal(resultado.comparativo[0].tipo, 'novo_rascunho');
+  assert.equal(resultado.comparativo[0].custoAtual, null);
+  assert.equal(resultado.comparativo[0].custoProposto, 7600);
   assert.equal(dependencias.escritas[0].tipo, 'rascunho');
   assert.equal(dependencias.escritas[0].dados.catalogoStatus, 'rascunho');
   assert.equal(dependencias.escritas[0].dados.disponivel, false);
@@ -591,6 +609,48 @@ test('produto novo com imagem pública válida vira rascunho indisponível', asy
   assert.equal(dependencias.escritas[0].dados.variants[0].margem, 1032);
   assert.equal(dependencias.escritas[0].dados.variants[0].preco, 8632);
   assert.equal(dependencias.escritas[0].dados.variants[0].disponivel, false);
+});
+
+test('imagem inconsistente gera rascunho novo com aviso sem importar a imagem', async () => {
+  const produtoNovo = {
+    ...produtoFonte,
+    sourceProductId: 'ifonte-sem-imagem',
+    nome: 'iPhone 18 Pro',
+    imagem: 'https://example.com/imagem-inconsistente.jpg'
+  };
+  const dependencias = criarDependencias({
+    crawler: {
+      async listarMarca(marca) {
+        return {
+          completa: true,
+          paginas: 1,
+          produtos: marca === 'Apple' ? [produtoNovo] : [],
+          cobertura: {
+            consultaMarcaCompleta: true,
+            catalogoPublicoCompleto: true,
+            resultadosBuscaMarca: marca === 'Apple' ? 1 : 0,
+            resultadosPublicosDaMarca: marca === 'Apple' ? 1 : 0,
+            itensForaDaBuscaMarca: 0,
+            itensDaBuscaForaDoCatalogo: 0
+          }
+        };
+      },
+      async detalharProduto() {
+        return { completa: true, encontrado: true, produto: produtoNovo, ofertas: [ofertaFonte] };
+      }
+    },
+    repositorio: {
+      async listarCatalogo() { return []; }
+    }
+  });
+
+  const resultado = await criarSincronizador(dependencias).executar({ dryRun: false });
+
+  assert.equal(resultado.brands[0].drafts, 1);
+  assert.equal(dependencias.escritas[0].dados.imagem, '');
+  assert.deepEqual(dependencias.escritas[0].dados.variants[0].imagens, []);
+  assert.match(resultado.avisosImagem[0].mensagem, /inválida ou ausente/);
+  assert.match(resultado.comparativo[0].avisoImagem, /inválida ou ausente/);
 });
 
 test('coletor público classifica marcas e extrai dados da interface DOM', () => {
@@ -617,7 +677,7 @@ test('CLI sincroniza usando resultados completos do coletor simulado', async () 
   assert.deepEqual(dependencias.chamadasDeMarca, ['Apple', 'Xiaomi', 'Garmin']);
 });
 
-test('produto existente só vira rascunho quando custo ou imagem muda', async () => {
+test('produto existente atualiza somente o preço e preserva a imagem do catálogo', async () => {
   const snapshot = criarSnapshot([produtoSnapshot({ imagem: imagemAlternativa })]);
   const chamadas = [];
   const repository = {
@@ -631,7 +691,7 @@ test('produto existente só vira rascunho quando custo ou imagem muda', async ()
   assert.equal(chamadas.length, 1);
   assert.equal(chamadas[0].produtoId, 'produto-1');
   assert.equal(chamadas[0].sourceProductId, 'ifonte-1');
-  assert.equal(chamadas[0].imagem, imagemAlternativa);
+  assert.equal(chamadas[0].imagem, null);
   assert.deepEqual(chamadas[0].custosAtualizados, [{
     tipo: 'variante',
     varianteId: 'variante-1',
@@ -639,7 +699,7 @@ test('produto existente só vira rascunho quando custo ou imagem muda', async ()
     margemAtual: 2000
   }]);
 
-  const semMudanca = produtoSnapshot();
+  const semMudanca = produtoSnapshot({ imagem: imagemAlternativa });
   const snapshotSemMudanca = criarSnapshot([semMudanca]);
   const catalogoSemMudanca = produtoCatalogo({
     variants: [{
@@ -795,22 +855,51 @@ test('rascunho existente é reutilizado em nova execução', async () => {
   assert.equal(chamadas[0].produtoId, 'produto-1');
 });
 
-test('produto novo sem imagem ou oferta válida não cria rascunho', async () => {
-  for (const produto of [
-    produtoSnapshot({ sourceProductId: 'new-no-image', imagem: '' }),
+test('produto novo sem imagem confiável vira rascunho sem sobrescrever imagem', async () => {
+  const criados = [];
+  const snapshot = criarSnapshot([
+    produtoSnapshot({ sourceProductId: 'new-no-image', imagem: '' })
+  ]);
+  const resultado = await criarAplicadorSnapshot({
+    repository: {
+      async listarCatalogo() { return []; },
+      async criarRascunho(dados) { criados.push(dados); }
+    }
+  }).executar({ snapshot, cobertura: coberturaDoSnapshot(snapshot) });
+
+  assert.equal(resultado.brands[0].drafts, 1);
+  assert.equal(criados.length, 1);
+  assert.equal(criados[0].imagem, '');
+  assert.deepEqual(criados[0].variants[0].imagens, []);
+
+  const snapshotSemOferta = criarSnapshot([
     produtoSnapshot({ sourceProductId: 'new-no-offer', ofertas: [] })
-  ]) {
-    const snapshot = criarSnapshot([produto]);
-    const criados = [];
-    const resultado = await criarAplicadorSnapshot({
-      repository: {
-        async listarCatalogo() { return []; },
-        async criarRascunho(dados) { criados.push(dados); }
-      }
-    }).executar({ snapshot, cobertura: coberturaDoSnapshot(snapshot) });
-    assert.equal(resultado.brands[0].drafts, 0);
-    assert.deepEqual(criados, []);
-  }
+  ]);
+  const semOferta = await criarAplicadorSnapshot({
+    repository: {
+      async listarCatalogo() { return []; },
+      async criarRascunho() { assert.fail('não deve criar rascunho sem oferta'); }
+    }
+  }).executar({ snapshot: snapshotSemOferta, cobertura: coberturaDoSnapshot(snapshotSemOferta) });
+  assert.equal(semOferta.brands[0].drafts, 0);
+});
+
+test('produto existente atualiza preço mesmo com imagem pública inválida e mantém a imagem atual', async () => {
+  const chamadas = [];
+  const snapshot = criarSnapshot([
+    produtoSnapshot({ imagem: 'https://example.com/imagem-inconsistente.jpg' })
+  ]);
+  const resultado = await criarAplicadorSnapshot({
+    repository: {
+      async listarCatalogo() { return [produtoCatalogo()]; },
+      async atualizarProdutoParaRascunho(dados) { chamadas.push(dados); }
+    }
+  }).executar({ snapshot, cobertura: coberturaDoSnapshot(snapshot) });
+
+  assert.equal(resultado.brands[0].updated, 1);
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0].imagem, null);
+  assert.equal(chamadas[0].custosAtualizados[0].precoCusto, 7600);
 });
 
 test('produto removido do snapshot não é apagado nem desativado', async () => {
@@ -958,7 +1047,7 @@ test('manual sync writes nothing for an incomplete or ambiguous scope', async ()
   }
 });
 
-test('manual sync validates every candidate before inserting the first draft', async () => {
+test('manual sync creates drafts without importing inconsistent source images', async () => {
   const products = [
     produtoManual({ sourceProductId: 'valid-first' }),
     produtoManual({ sourceProductId: 'invalid-second', imagem: 'https://example.com/image.jpg' })
@@ -972,9 +1061,11 @@ test('manual sync validates every candidate before inserting the first draft', a
     }
   }).sync({ scope: escopoManual(products), products });
 
-  assert.equal(resultado.status, 'blocked');
-  assert.deepEqual(resultado.candidates.map(item => item.status), ['missing', 'invalid']);
-  assert.deepEqual(escritas, []);
+  assert.equal(resultado.status, 'completed');
+  assert.deepEqual(resultado.candidates.map(item => item.status), ['missing', 'missing']);
+  assert.equal(escritas.length, 2);
+  assert.equal(escritas[1].imagem, '');
+  assert.deepEqual(escritas[1].variants[0].imagens, []);
 });
 
 test('manual sync blocks missing IDs invalid prices and invalid offers', async () => {
@@ -1061,16 +1152,15 @@ test('snapshot incompleto não grava produtos', async () => {
   assert.deepEqual(chamadas, []);
 });
 
-test('aplicação parcial valida todos os produtos antes de acessar o catálogo', async () => {
+test('imagem inválida não bloqueia a validação de produto na aplicação parcial', async () => {
   const snapshot = criarSnapshot([
     produtoSnapshot({ imagem: 'https://example.com/untrusted.jpg' })
   ]);
-  let leiturasCatalogo = 0;
   const chamadas = [];
 
-  await assert.rejects(criarAplicadorSnapshot({
+  const resultado = await criarAplicadorSnapshot({
     repository: {
-      async listarCatalogo() { leiturasCatalogo++; return [produtoCatalogo()]; },
+      async listarCatalogo() { return [produtoCatalogo()]; },
       async atualizarProdutoParaRascunho(dados) { chamadas.push(dados); }
     }
   }).executar({
@@ -1081,8 +1171,9 @@ test('aplicação parcial valida todos os produtos antes de acessar o catálogo'
       failureCode: 'INVALID_PRODUCT',
       message: 'Outro produto não pôde ser validado.'
     }]
-  }), /Imagem pública inválida/);
+  });
 
-  assert.equal(leiturasCatalogo, 0);
-  assert.deepEqual(chamadas, []);
+  assert.equal(resultado.brands[0].updated, 1);
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0].imagem, null);
 });

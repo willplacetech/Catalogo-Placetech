@@ -86,6 +86,13 @@ test('compara adições remoções preços e imagens', () => {
     para: 'https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/new.jpg'
   });
   assert.deepEqual(diff.alterados[0].alteracoes.ofertas[0].alteracoes.preco, { de: 100, para: 120 });
+
+  const imagemValida = 'https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/old.jpg';
+  const imagemAusente = normalizarSnapshot([produto('keep', { imagem: 'https://example.com/image.jpg' })]);
+  assert.equal(compararSnapshots(
+    normalizarSnapshot([produto('keep', { imagem: imagemValida })]),
+    imagemAusente
+  ).mudou, false);
 });
 
 test('rejeita marcas e coberturas inválidas', () => {
@@ -107,10 +114,14 @@ test('rejeita marcas e coberturas inválidas', () => {
     { ...valid, products: [produto('a'), produto('a')] },
     coberturaCompleta
   ));
-  assert.throws(() => validarSnapshot(
+  assert.equal(validarSnapshot(
     { ...valid, products: [produto('a', { imagem: 'https://example.com/image.jpg' })] },
     coberturaCompleta
-  ));
+  ), true);
+  assert.equal(
+    normalizarSnapshot([produto('a', { imagem: 'https://example.com/image.jpg' })]).products[0].imagem,
+    ''
+  );
   assert.throws(() => validarSnapshot(
     valid,
     { ...coberturaCompleta, Apple: { ...coberturaCompleta.Apple, resultadosPublicosDaMarca: 2 } }

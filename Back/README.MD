@@ -28,10 +28,15 @@ A coleta usa Playwright para navegar pela interface pública da iFonte, sem logi
 npm run ifonte:sync
 npm run ifonte:sync -- --max-products=1
 npm run ifonte:sync -- --allow-partial
+npm run ifonte:sync -- --allow-partial --comparison=ifonte-comparativo.json
 npm run ifonte:sync:apply -- --allow-partial
 ```
 
-`--allow-partial` é opt-in e a primeira execução permanece em prévia. Ela só permite aplicar produtos individualmente validados; dados inválidos, cartões incompatíveis isolados em buscas por alias e cartões que não reaparecem após navegação são ignorados e registrados no histórico. Falhas globais de navegação, cobertura, conflito de IDs ou HTTP 429 continuam bloqueando todas as gravações. A aplicação usa o MongoDB do catálogo, mantendo alterações em rascunhos para revisão; não chama API da iFonte nem altera `produtos.json`. Confira a prévia antes de usar `ifonte:sync:apply`.
+`--comparison=CAMINHO` gera um JSON somente de prévia com alterações candidatas por produto/variante, incluindo custo atual versus custo da oferta pública, novos rascunhos e seus dados de imagem. O resumo da coleta acompanha o arquivo; falhas, avisos de imagem e correspondências ambíguas devem ser revisados antes de decidir o que aplicar.
+
+Produtos existentes com correspondência exata de modelo/variante recebem somente a atualização de custo/preço em rascunho; a imagem do catálogo não é alterada. Imagem ausente, inválida ou divergente entre filtros não bloqueia essa atualização nem a criação de um novo rascunho. Nesses casos a imagem de origem é omitida e o aviso aparece no comparativo; novos rascunhos sem imagem usam o fallback visual da aplicação.
+
+`--allow-partial` é opt-in e a primeira execução permanece em prévia. Ela só permite aplicar produtos individualmente validados; problemas de identidade, preço/oferta, cartões incompatíveis isolados em buscas por alias e cartões que não reaparecem após navegação são ignorados e registrados no histórico. Falhas globais de navegação, cobertura, conflito de IDs ou HTTP 429 continuam bloqueando todas as gravações. A aplicação usa o MongoDB do catálogo, mantendo alterações em rascunhos para revisão; não chama API da iFonte nem altera `produtos.json`. Confira a prévia antes de usar `ifonte:sync:apply`.
 
 O monitoramento agendado roda pelo GitHub Actions de segunda a sábado às 11h de São Paulo (14h UTC), e também pode ser iniciado manualmente. Configure na API `IFONTE_SYNC_TOKEN`, no GitHub Secret o mesmo nome `IFONTE_SYNC_TOKEN` e no GitHub Variable `IFONTE_API_URL` com a URL HTTPS completa de `POST /api/ifonte/snapshot`.
 

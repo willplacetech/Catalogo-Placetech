@@ -137,6 +137,25 @@ function chaveCartao(produto) {
   return `${normalizarBusca(produto.nome)}|${texto(produto.imagem)}`;
 }
 
+function mesclarDetalhesProduto(anterior, atual) {
+  const { imagem: imagemAnterior, avisoImagem: avisoAnterior, ...dadosAnteriores } = anterior;
+  const { imagem: imagemAtual, avisoImagem: avisoAtual, ...dadosAtuais } = atual;
+  if (JSON.stringify(dadosAnteriores) !== JSON.stringify(dadosAtuais)) return null;
+
+  const imagens = [imagemAnterior, imagemAtual].filter(validarImagemIfonte);
+  const imagensUnicas = [...new Set(imagens)];
+  const avisos = [...new Set([avisoAnterior, avisoAtual].filter(Boolean))];
+  if (imagensUnicas.length > 1) {
+    avisos.push('Imagens públicas divergentes; imagem omitida para revisão.');
+  }
+  const imagem = imagensUnicas.length === 1 ? imagensUnicas[0] : '';
+  return {
+    ...dadosAtuais,
+    imagem,
+    ...(avisos.length ? { avisoImagem: avisos.join(' ') } : {})
+  };
+}
+
 function chaveOferta(oferta) {
   return oferta.sourceOfferId
     ? `id:${oferta.sourceOfferId}`
@@ -436,9 +455,19 @@ class IfontePublicCrawler {
         throw new Error(`O detalhe público não apresentou ofertas para "${dados.nome}".`);
       }
 
-      const imagem = cartaoAtual.imagem || dados.imagem;
-      if (imagem && !validarImagemIfonte(imagem)) {
-        throw new Error(`Imagem pública inválida para "${dados.nome}".`);
+      const imagensInformadas = [cartaoAtual.imagem, dados.imagem].map(texto).filter(Boolean);
+      const imagensValidas = imagensInformadas.filter(validarImagemIfonte);
+      const imagensValidasUnicas = [...new Set(imagensValidas)];
+      const imagem = imagensValidasUnicas.length === 1 ? imagensValidasUnicas[0] : '';
+      const avisosImagem = [];
+      if (imagensValidas.length !== imagensInformadas.length) {
+        avisosImagem.push('URL de imagem pública inválida; imagem descartada para revisão.');
+      }
+      if (imagensValidasUnicas.length > 1) {
+        avisosImagem.push('Imagens públicas divergentes; imagem omitida para revisão.');
+      }
+      if (!imagensInformadas.length) {
+        avisosImagem.push('Imagem pública ausente; produto seguirá sem imagem para revisão.');
       }
       const precoMinimo = parsePrecoBRL(cartaoAtual.precoTexto);
       const menorOferta = Math.min(...[...ofertasPorIdentidade.values()].map(oferta => oferta.preco));
@@ -447,6 +476,7 @@ class IfontePublicCrawler {
         nome: dados.nome,
         marca: classificarMarca(dados.nome),
         imagem,
+        ...(avisosImagem.length ? { avisoImagem: avisosImagem.join(' ') } : {}),
         precoMinimo: precoMinimo || menorOferta,
         ofertas: [...ofertasPorIdentidade.values()]
           .sort((a, b) => chaveOferta(a).localeCompare(chaveOferta(b)))
@@ -565,6 +595,14 @@ class IfontePublicCrawler {
             normalizarBusca(detalhe.nome) !== normalizarBusca(cartao.nome)) {
           throw new Error(`ID ou marca do detalhe público inválido para "${cartao.nome}".`);
         }
+        if (typeof detalhe.imagem !== 'string' || !validarImagemIfonte(detalhe.imagem)) {
+          detalhe = {
+            ...detalhe,
+            imagem: '',
+            avisoImagem: detalhe.avisoImagem ||
+              'Imagem pública inválida ou ausente; produto seguirá sem imagem para revisão.'
+          };
+        }
         if (parsePrecoBRL(cartao.precoTexto) === null || !Array.isArray(detalhe.ofertas) ||
             !detalhe.ofertas.length || !Number.isFinite(detalhe.precoMinimo) || detalhe.precoMinimo <= 0) {
           throw new Error(`Dados públicos incompletos para "${cartao.nome}".`);
@@ -589,8 +627,12 @@ class IfontePublicCrawler {
       }
 
       const produtoAnterior = this.detalhesPorId.get(detalhe.sourceProductId);
-      if (produtoAnterior && JSON.stringify(produtoAnterior) !== JSON.stringify(detalhe)) {
-        throw new Error(`O ID público ${detalhe.sourceProductId} possui dados divergentes entre filtros.`);
+      if (produtoAnterior) {
+        const mesclado = mesclarDetalhesProduto(produtoAnterior, detalhe);
+        if (!mesclado) {
+          throw new Error(`O ID público ${detalhe.sourceProductId} possui dados divergentes entre filtros.`);
+        }
+        detalhe = mesclado;
       }
       this.cartoesPorChave.set(chave, { cartao, detalhe });
       this.detalhesPorId.set(detalhe.sourceProductId, detalhe);

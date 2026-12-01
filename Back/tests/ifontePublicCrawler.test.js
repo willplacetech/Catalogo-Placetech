@@ -357,6 +357,31 @@ test('reutiliza o detalhe de um cartão estável se o preço da listagem divergi
   assert.deepEqual([...idsSegundoFiltro], ['redmi-public-id']);
 });
 
+test('imagem inválida ou divergente não bloqueia a extração do produto', async () => {
+  const imagemDivergente = 'https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/outra-imagem.webp';
+  const crawler = new IfontePublicCrawler({ chromium: {} });
+  crawler._detalharCartao = async produto => detalhe(produto, 'apple-image-warning');
+
+  await crawler._processarCartoes('Apple', 'iPhone', 'Celulares', 'Novo', [
+    card('iPhone 17 Pro', 'R$ 5.200,00', 'https://example.com/invalida.jpg')
+  ]);
+  const semImagem = crawler.detalhesPorId.get('apple-image-warning');
+  assert.equal(semImagem.imagem, '');
+  assert.match(semImagem.avisoImagem, /inválida ou ausente/);
+  assert.deepEqual(crawler.falhasDeProduto, []);
+
+  const crawlerDivergente = new IfontePublicCrawler({ chromium: {} });
+  crawlerDivergente._detalharCartao = async produto => detalhe(produto, 'apple-image-mismatch');
+  await crawlerDivergente._processarCartoes('Apple', 'iPhone', 'Celulares', 'Novo', [
+    card('iPhone 17 Pro', 'R$ 5.200,00', IMAGEM),
+    card('iPhone 17 Pro', 'R$ 5.200,00', imagemDivergente)
+  ]);
+  const divergente = crawlerDivergente.detalhesPorId.get('apple-image-mismatch');
+  assert.equal(divergente.imagem, '');
+  assert.match(divergente.avisoImagem, /divergentes/);
+  assert.deepEqual(crawlerDivergente.falhasDeProduto, []);
+});
+
 test('modo parcial ignora somente o produto inválido e mantém o erro explícito', async () => {
   const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
   const cartaoInvalido = card('AirPods Max 1 USB-C');
@@ -364,7 +389,7 @@ test('modo parcial ignora somente o produto inválido e mantém o erro explícit
   const cartaoValido = card('iPhone 17 Pro');
   crawler._detalharCartao = async produto => {
     if (produto.nome === cartaoInvalido.nome) {
-      throw new Error('Imagem pública inválida para "AirPods Max 1 USB-C".');
+      throw new Error('Preço público inválido para "AirPods Max 1 USB-C".');
     }
     if (produto.nome === cartaoNaoReapareceu.nome) {
       throw new Error(`O cartão "${produto.nome}" não reapareceu na lista pública após a navegação.`);
@@ -384,7 +409,7 @@ test('modo parcial ignora somente o produto inválido e mantém o erro explícit
       brand: 'Apple',
       name: 'AirPods Max 1 USB-C',
       failureCode: 'INVALID_PRODUCT',
-      message: 'Imagem pública inválida para "AirPods Max 1 USB-C".'
+      message: 'Preço público inválido para "AirPods Max 1 USB-C".'
     },
     {
       brand: 'Apple',

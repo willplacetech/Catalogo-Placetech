@@ -1,0 +1,2246 @@
+{
+  "generatedAt": "2026-12-01T20:23:53.051Z",
+  "mode": "dry_run",
+  "status": "partial",
+  "brands": [
+    {
+      "brand": "Apple",
+      "status": "partial",
+      "pages": 35,
+      "publicProducts": 103,
+      "processed": 103,
+      "existing": 92,
+      "new": 11,
+      "unchanged": 31,
+      "updated": 21,
+      "drafts": 30,
+      "ambiguous": 106,
+      "notFound": 54,
+      "coverage": {
+        "consultaMarcaCompleta": false,
+        "catalogoPublicoCompleto": false,
+        "resultadosBuscaMarca": 103,
+        "resultadosPublicosDaMarca": 103,
+        "itensForaDaBuscaMarca": 0,
+        "itensDaBuscaForaDoCatalogo": 0
+      },
+      "falhas": [
+        "A busca \"iPad\" retornou \"Magic Keyboard iPad Air 13\"\" sem identidade confirmada da marca Apple.",
+        "A busca \"iPad\" retornou \"Magic Keyboard para iPad Pro de 13 polegadas (M5)\" sem identidade confirmada da marca Apple.",
+        "A busca \"iPad\" retornou \"Magic Keyboard para iPad Pro de 11 polegadas (M5)\" sem identidade confirmada da marca Apple.",
+        "A busca \"iPad\" retornou \"Magic Keyboard iPad Air 11\"\" sem identidade confirmada da marca Apple.",
+        "A busca \"iPad\" retornou \"Magic Keyboard iPad 7ª/8ª/9ª/Air 3/Pro 3\" sem identidade confirmada da marca Apple.",
+        "A busca \"iPad\" retornou \"Magic Keyboard iPad Pro 12,9 (2021) A2480\" sem identidade confirmada da marca Apple."
+      ]
+    },
+    {
+      "brand": "Xiaomi",
+      "status": "partial",
+      "pages": 15,
+      "publicProducts": 107,
+      "processed": 107,
+      "existing": 100,
+      "new": 7,
+      "unchanged": 30,
+      "updated": 63,
+      "drafts": 52,
+      "ambiguous": 32,
+      "notFound": 29,
+      "coverage": {
+        "consultaMarcaCompleta": false,
+        "catalogoPublicoCompleto": false,
+        "resultadosBuscaMarca": 107,
+        "resultadosPublicosDaMarca": 107,
+        "itensForaDaBuscaMarca": 0,
+        "itensDaBuscaForaDoCatalogo": 0
+      },
+      "falhas": [
+        "A busca \"Xiaomi\" retornou \"Tablet Xiaomi Poco Pad M1 8RAM\" sem identidade confirmada da marca Xiaomi.",
+        "A busca \"Xiaomi\" retornou \"Tablet Xiaomi Poco Pad Wifi 8RAM\" sem identidade confirmada da marca Xiaomi."
+      ]
+    },
+    {
+      "brand": "Garmin",
+      "status": "complete",
+      "pages": 13,
+      "publicProducts": 28,
+      "processed": 28,
+      "existing": 26,
+      "new": 2,
+      "unchanged": 5,
+      "updated": 7,
+      "drafts": 9,
+      "ambiguous": 21,
+      "notFound": 15,
+      "coverage": {
+        "consultaMarcaCompleta": true,
+        "catalogoPublicoCompleto": true,
+        "resultadosBuscaMarca": 28,
+        "resultadosPublicosDaMarca": 28,
+        "itensForaDaBuscaMarca": 0,
+        "itensDaBuscaForaDoCatalogo": 0
+      },
+      "falhas": []
+    }
+  ],
+  "failures": [
+    {
+      "marca": "Apple",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"iPad\" retornou \"Magic Keyboard iPad Air 13\"\" sem identidade confirmada da marca Apple."
+    },
+    {
+      "marca": "Apple",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"iPad\" retornou \"Magic Keyboard para iPad Pro de 13 polegadas (M5)\" sem identidade confirmada da marca Apple."
+    },
+    {
+      "marca": "Apple",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"iPad\" retornou \"Magic Keyboard para iPad Pro de 11 polegadas (M5)\" sem identidade confirmada da marca Apple."
+    },
+    {
+      "marca": "Apple",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"iPad\" retornou \"Magic Keyboard iPad Air 11\"\" sem identidade confirmada da marca Apple."
+    },
+    {
+      "marca": "Apple",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"iPad\" retornou \"Magic Keyboard iPad 7ª/8ª/9ª/Air 3/Pro 3\" sem identidade confirmada da marca Apple."
+    },
+    {
+      "marca": "Apple",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"iPad\" retornou \"Magic Keyboard iPad Pro 12,9 (2021) A2480\" sem identidade confirmada da marca Apple."
+    },
+    {
+      "marca": "Xiaomi",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"Xiaomi\" retornou \"Tablet Xiaomi Poco Pad M1 8RAM\" sem identidade confirmada da marca Xiaomi."
+    },
+    {
+      "marca": "Xiaomi",
+      "failureCode": "INVALID_PRODUCT",
+      "mensagem": "A busca \"Xiaomi\" retornou \"Tablet Xiaomi Poco Pad Wifi 8RAM\" sem identidade confirmada da marca Xiaomi."
+    }
+  ],
+  "avisosImagem": [
+    {
+      "sourceProductId": "ifonte-airpodsmax1-usbc-a3184",
+      "nome": "AirPods Max 1 USB-C",
+      "marca": "Apple",
+      "mensagem": "URL de imagem pública inválida; imagem descartada para revisão."
+    }
+  ],
+  "candidates": [
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 17 Pro Max",
+      "produtoFonte": "iPhone 17 Pro Max",
+      "sourceProductId": "1769093612000x276992106855923700",
+      "produtoId": "6b09880c825d3f337006cf80",
+      "variante": {
+        "cor": "Laranja-cósmico",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 6600,
+      "custoProposto": 6350,
+      "precoVendaAtual": 7562,
+      "precoVendaProposto": 7312,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 17",
+      "produtoFonte": "iPhone 17",
+      "sourceProductId": "1769095899995x329356698337673200",
+      "produtoId": "6b09880f825d3f337006cf87",
+      "variante": {
+        "cor": "Azul-névoa",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 4349,
+      "custoProposto": 4400,
+      "precoVendaAtual": 5153.43,
+      "precoVendaProposto": 5204.43,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 16 Plus",
+      "produtoFonte": "iPhone 16 Plus",
+      "sourceProductId": "1769096752993x916297700086120400",
+      "produtoId": "6b0989c36f6b2afe1e6c33a7",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 3600,
+      "custoProposto": 3550,
+      "precoVendaAtual": 4352,
+      "precoVendaProposto": 4302,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 16 Plus",
+      "produtoFonte": "iPhone 16 Plus",
+      "sourceProductId": "1769096752993x916297700086120400",
+      "produtoId": "6b0989c36f6b2afe1e6c33a7",
+      "variante": {
+        "cor": "Verde-acinzentado",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 3590,
+      "custoProposto": 3250,
+      "precoVendaAtual": 4341.3,
+      "precoVendaProposto": 4001.3,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPad Pro M4 13\" (WIFI + Cellular)",
+      "produtoFonte": "iPad Pro M4 13\" (WIFI + Cellular)",
+      "sourceProductId": "1769104289214x887228692829306900",
+      "produtoId": "6b0989aa6f6b2afe1e6c3398",
+      "variante": {
+        "cor": "Prateado",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 8650,
+      "custoProposto": 8550,
+      "precoVendaAtual": 9755.5,
+      "precoVendaProposto": 9655.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "Apple Watch Ultra 3",
+      "produtoFonte": "Apple Watch Ultra 3 49mm",
+      "sourceProductId": "1769129960264x787477077199421400",
+      "produtoId": "6b0989c06f6b2afe1e6c33a2",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "49mm"
+      },
+      "custoAtual": 4250,
+      "custoProposto": 4400,
+      "precoVendaAtual": 5047.5,
+      "precoVendaProposto": 5197.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "MacBook Pro M4 Pro 16\"",
+      "produtoFonte": "MacBook Pro M4 Pro 16\" 24GB",
+      "sourceProductId": "1769292595990x430639085143195650",
+      "produtoId": "6b0987ec825d3f337006cf39",
+      "variante": {
+        "cor": "Preto-espacial",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 18999,
+      "custoProposto": 15550,
+      "precoVendaAtual": 20828.93,
+      "precoVendaProposto": 17379.93,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 12 Pro Max",
+      "produtoFonte": "iPhone 12 Pro Max",
+      "sourceProductId": "1769447181090x639513772621824000",
+      "produtoId": "6b0989d16f6b2afe1e6c33d0",
+      "variante": {
+        "cor": "Grafite",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 2000,
+      "custoProposto": 1850,
+      "precoVendaAtual": 2640,
+      "precoVendaProposto": 2490,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 14 Pro",
+      "produtoFonte": "iPhone 14 Pro",
+      "sourceProductId": "1769457584662x704816729232769000",
+      "produtoId": "6b0989cc6f6b2afe1e6c33bf",
+      "variante": {
+        "cor": "Roxo-profundo",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 2450,
+      "custoProposto": 2470,
+      "precoVendaAtual": 3121.5,
+      "precoVendaProposto": 3141.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 14 Pro Max",
+      "produtoFonte": "iPhone 14 Pro Max",
+      "sourceProductId": "1769458665312x776193991116587000",
+      "produtoId": "6b0989c86f6b2afe1e6c33b1",
+      "variante": {
+        "cor": "Dourado",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 2900,
+      "custoProposto": 2840,
+      "precoVendaAtual": 3603,
+      "precoVendaProposto": 3543,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 15 Plus",
+      "produtoFonte": "iPhone 15 Plus",
+      "sourceProductId": "1769461507266x983616748708429800",
+      "produtoId": "6b0989cd6f6b2afe1e6c33c2",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 2650,
+      "custoProposto": 2600,
+      "precoVendaAtual": 3335.5,
+      "precoVendaProposto": 3285.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPhone 15 Pro",
+      "produtoFonte": "iPhone 15 Pro",
+      "sourceProductId": "1769462040685x754837576341782500",
+      "produtoId": "6b0989c66f6b2afe1e6c33aa",
+      "variante": {
+        "cor": "Titânio azul",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 3180,
+      "custoProposto": 3000,
+      "precoVendaAtual": 3902.6,
+      "precoVendaProposto": 3722.6,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPad 11 Chip A16 (WIFI)",
+      "produtoFonte": "iPad 11 Chip A16 (WIFI)",
+      "sourceProductId": "1770140947496x536498518893002750",
+      "produtoId": "6b0989c76f6b2afe1e6c33ae",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 2850,
+      "custoProposto": 2950,
+      "precoVendaAtual": 3549.5,
+      "precoVendaProposto": 3649.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPad 11 Chip A16 (WIFI)",
+      "produtoFonte": "iPad 11 Chip A16 (WIFI)",
+      "sourceProductId": "1770140947496x536498518893002750",
+      "produtoId": "6b0989c76f6b2afe1e6c33ae",
+      "variante": {
+        "cor": "Rosa",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 2850,
+      "custoProposto": 2900,
+      "precoVendaAtual": 3549.5,
+      "precoVendaProposto": 3599.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPad mini 7 Chip A17 Pro (WIFI)",
+      "produtoFonte": "iPad mini 7 Chip A17 Pro (WIFI)",
+      "sourceProductId": "1770160198890x670755786079600600",
+      "produtoId": "6b0989bf6f6b2afe1e6c339e",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 4400,
+      "custoProposto": 4340,
+      "precoVendaAtual": 5208,
+      "precoVendaProposto": 5148,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "MacBook Air M1 13\"",
+      "produtoFonte": "MacBook Air M1 13\" 8GB",
+      "sourceProductId": "1770210302057x100666128811687940",
+      "produtoId": "6b09ebbe026582b7179d0549",
+      "variante": {
+        "cor": "Cinza-espacial",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 4800,
+      "custoProposto": 3850,
+      "precoVendaAtual": 5636,
+      "precoVendaProposto": 4686,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "Apple Watch S11 (42mm, WIFI)",
+      "produtoFonte": "Apple Watch S11 (42mm, WIFI)",
+      "sourceProductId": "1770218432577x207342395295006700",
+      "produtoId": "6b0989c86f6b2afe1e6c33b5",
+      "variante": {
+        "cor": "Preto brilhante",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": 2599,
+      "custoProposto": 2699,
+      "precoVendaAtual": 3280.93,
+      "precoVendaProposto": 3380.93,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "Apple Watch S11 (WIFI)",
+      "produtoFonte": "Apple Watch S11 46mm (WIFI)",
+      "sourceProductId": "1770218942525x869649524873494500",
+      "produtoId": "6b0989cd6f6b2afe1e6c33c5",
+      "variante": {
+        "cor": "Ouro rosa",
+        "capacidade": "46mm"
+      },
+      "custoAtual": 2400,
+      "custoProposto": 2350,
+      "precoVendaAtual": 3068,
+      "precoVendaProposto": 3018,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 15 6RAM",
+      "produtoFonte": "Redmi note 15 6RAM",
+      "sourceProductId": "1770231116330x503531986570444800",
+      "produtoId": "6b09883d825d3f337006d028",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1270,
+      "custoProposto": 1230,
+      "precoVendaAtual": 1858.9,
+      "precoVendaProposto": 1818.9,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 15 8RAM",
+      "produtoFonte": "Redmi note 15 8RAM",
+      "sourceProductId": "1770247007659x930083671721115600",
+      "produtoId": "6b098838825d3f337006d016",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1450,
+      "custoProposto": 1400,
+      "precoVendaAtual": 2051.5,
+      "precoVendaProposto": 2001.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi a5 3RAM",
+      "produtoFonte": "Redmi a5 3RAM",
+      "sourceProductId": "1770314447976x199141572175986700",
+      "produtoId": "6b098853825d3f337006d06e",
+      "variante": {
+        "cor": "Dourado Areia",
+        "capacidade": "64GB"
+      },
+      "custoAtual": 785,
+      "custoProposto": 720,
+      "precoVendaAtual": 1339.95,
+      "precoVendaProposto": 1274.95,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi a5 4RAM",
+      "produtoFonte": "Redmi a5 4RAM",
+      "sourceProductId": "1770314562333x784759634819809300",
+      "produtoId": "6b098850825d3f337006d062",
+      "variante": {
+        "cor": "Dourado Areia",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 870,
+      "custoProposto": 850,
+      "precoVendaAtual": 1430.9,
+      "precoVendaProposto": 1410.9,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco X7 Pro 12RAM",
+      "produtoFonte": "Xiaomi Poco X7 Pro 12RAM",
+      "sourceProductId": "1770338703236x804435111431897100",
+      "produtoId": "6b098824825d3f337006cfc1",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 2440,
+      "custoProposto": 2360,
+      "precoVendaAtual": 3110.8,
+      "precoVendaProposto": 3030.8,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco c75 8RAM",
+      "produtoFonte": "Xiaomi Poco c75 8RAM",
+      "sourceProductId": "1770343109511x907834132670709800",
+      "produtoId": "6b098844825d3f337006d048",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1110,
+      "custoProposto": 1030,
+      "precoVendaAtual": 1687.7,
+      "precoVendaProposto": 1607.7,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco c71 3RAM",
+      "produtoFonte": "Xiaomi Poco c71 3RAM",
+      "sourceProductId": "1770343552645x923643880065728500",
+      "produtoId": "6b098854825d3f337006d071",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "64GB"
+      },
+      "custoAtual": 730,
+      "custoProposto": 710,
+      "precoVendaAtual": 1281.1,
+      "precoVendaProposto": 1261.1,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco c71 4RAM",
+      "produtoFonte": "Xiaomi Poco c71 4RAM",
+      "sourceProductId": "1770343630557x169405309914185730",
+      "produtoId": "6b098855825d3f337006d073",
+      "variante": {
+        "cor": "Azul / verde",
+        "capacidade": "64GB"
+      },
+      "custoAtual": 710,
+      "custoProposto": 690,
+      "precoVendaAtual": 1259.7,
+      "precoVendaProposto": 1239.7,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco c71 4RAM",
+      "produtoFonte": "Xiaomi Poco c71 4RAM",
+      "sourceProductId": "1770343630557x169405309914185730",
+      "produtoId": "6b098855825d3f337006d073",
+      "variante": {
+        "cor": "Ouro",
+        "capacidade": "64GB"
+      },
+      "custoAtual": 720,
+      "custoProposto": 675,
+      "precoVendaAtual": 1270.4,
+      "precoVendaProposto": 1225.4,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi 15 8RAM",
+      "produtoFonte": "Redmi 15 8RAM",
+      "sourceProductId": "1770686812709x232694841741672450",
+      "produtoId": "6b098842825d3f337006d03e",
+      "variante": {
+        "cor": "Cinza Titanium",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1110,
+      "custoProposto": 1100,
+      "precoVendaAtual": 1687.7,
+      "precoVendaProposto": 1677.7,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi 15 8RAM",
+      "produtoFonte": "Redmi 15 8RAM",
+      "sourceProductId": "1770686812709x232694841741672450",
+      "produtoId": "6b098842825d3f337006d03e",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1090,
+      "custoProposto": 1070,
+      "precoVendaAtual": 1666.3,
+      "precoVendaProposto": 1646.3,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 12 4RAM",
+      "produtoFonte": "Redmi note 12 4RAM",
+      "sourceProductId": "1770736165543x798707208001159200",
+      "produtoId": "6b098852825d3f337006d06a",
+      "variante": {
+        "cor": "Cinza",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 960,
+      "custoProposto": 815,
+      "precoVendaAtual": 1527.2,
+      "precoVendaProposto": 1382.2,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco m8 8RAM",
+      "produtoFonte": "Xiaomi Poco m8 8RAM",
+      "sourceProductId": "1770830332474x247856080069066750",
+      "produtoId": "6b098834825d3f337006d005",
+      "variante": {
+        "cor": "Prata",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1600,
+      "custoProposto": 1670,
+      "precoVendaAtual": 2212,
+      "precoVendaProposto": 2282,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco m8 8RAM",
+      "produtoFonte": "Xiaomi Poco m8 8RAM",
+      "sourceProductId": "1770830332474x247856080069066750",
+      "produtoId": "6b098834825d3f337006d005",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1660,
+      "custoProposto": 1680,
+      "precoVendaAtual": 2276.2,
+      "precoVendaProposto": 2296.2,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco m8 8RAM",
+      "produtoFonte": "Xiaomi Poco m8 8RAM",
+      "sourceProductId": "1770830332474x247856080069066750",
+      "produtoId": "6b098834825d3f337006d005",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1590,
+      "custoProposto": 1530,
+      "precoVendaAtual": 2201.3,
+      "precoVendaProposto": 2141.3,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco m8 Pro 8RAM",
+      "produtoFonte": "Xiaomi Poco m8 Pro 8RAM",
+      "sourceProductId": "1770830597103x863186404729684000",
+      "produtoId": "6b09882d825d3f337006cfec",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1950,
+      "custoProposto": 2050,
+      "precoVendaAtual": 2586.5,
+      "precoVendaProposto": 2686.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Garmin",
+      "produto": "Garmin Forerunner 55",
+      "produtoFonte": "Garmin Forerunner 55 42 mm",
+      "sourceProductId": "1774895380145x651466369887371300",
+      "produtoId": "6b0989fc6f6b2afe1e6c3430",
+      "variante": {
+        "cor": "preto",
+        "capacidade": "42mm"
+      },
+      "custoAtual": 920,
+      "custoProposto": 899,
+      "precoVendaAtual": 1484.4,
+      "precoVendaProposto": 1463.4,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "iPad Air M4 11\" (WIFI)",
+      "produtoFonte": "iPad Air M4 11\" (WIFI)",
+      "sourceProductId": "1774976129996x921167320724275200",
+      "produtoId": "6b09880b825d3f337006cf79",
+      "variante": {
+        "cor": "cinza espacial",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 5000,
+      "custoProposto": 4900,
+      "precoVendaAtual": 5850,
+      "precoVendaProposto": 5750,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 Pro 8RAM",
+      "produtoFonte": "Xiaomi Poco x8 Pro 8RAM",
+      "sourceProductId": "1776978786833x932009363197919200",
+      "produtoId": "6b098822825d3f337006cfbb",
+      "variante": {
+        "cor": "Amarelo",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2550,
+      "custoProposto": 2500,
+      "precoVendaAtual": 3228.5,
+      "precoVendaProposto": 3178.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 Pro 8RAM",
+      "produtoFonte": "Xiaomi Poco x8 Pro 8RAM",
+      "sourceProductId": "1776978786833x932009363197919200",
+      "produtoId": "6b098822825d3f337006cfbb",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2570,
+      "custoProposto": 2550,
+      "precoVendaAtual": 3249.9,
+      "precoVendaProposto": 3229.9,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 Pro 12RAM",
+      "produtoFonte": "Xiaomi Poco x8 Pro 12RAM",
+      "sourceProductId": "1776979274453x436241801143386100",
+      "produtoId": "6b098821825d3f337006cfb3",
+      "variante": {
+        "cor": "Amarelo",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 2780,
+      "custoProposto": 2700,
+      "precoVendaAtual": 3474.6,
+      "precoVendaProposto": 3394.6,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 Pro Max 12RAM",
+      "produtoFonte": "Xiaomi Poco x8 Pro Max 12RAM",
+      "sourceProductId": "1776979896540x481950831395471360",
+      "produtoId": "6b09881e825d3f337006cfa5",
+      "variante": {
+        "cor": "Azúl",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 3200,
+      "custoProposto": 3100,
+      "precoVendaAtual": 3924,
+      "precoVendaProposto": 3824,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 Pro Max 12RAM",
+      "produtoFonte": "Xiaomi Poco x8 Pro Max 12RAM",
+      "sourceProductId": "1776979896540x481950831395471360",
+      "produtoId": "6b09881e825d3f337006cfa5",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 3170,
+      "custoProposto": 3100,
+      "precoVendaAtual": 3891.9,
+      "precoVendaProposto": 3821.9,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Pad 2 11\" 4RAM",
+      "produtoFonte": "Redmi Pad 2 11\" 4RAM",
+      "sourceProductId": "1777121580489x688384784282419200",
+      "produtoId": "6b09883e825d3f337006d02e",
+      "variante": {
+        "cor": "Preto Gray",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1220,
+      "custoProposto": 1180,
+      "precoVendaAtual": 1805.4,
+      "precoVendaProposto": 1765.4,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Pad 2 Pro 12\" 6RAM",
+      "produtoFonte": "Redmi Pad 2 Pro 12\" 6RAM",
+      "sourceProductId": "1777121852721x661848019527794700",
+      "produtoId": "6b098833825d3f337006cfff",
+      "variante": {
+        "cor": "Roxo",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1780,
+      "custoProposto": 1770,
+      "precoVendaAtual": 2404.6,
+      "precoVendaProposto": 2394.6,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Garmin",
+      "produto": "Garmin Venu 3s",
+      "produtoFonte": "Garmin Venu 3s",
+      "sourceProductId": "1777933823154x580343081346793500",
+      "produtoId": "6b0989f36f6b2afe1e6c3419",
+      "variante": {
+        "cor": "Branco",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": 2350,
+      "custoProposto": 2200,
+      "precoVendaAtual": 3014.5,
+      "precoVendaProposto": 2864.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Garmin",
+      "produto": "Garmin Venu 3",
+      "produtoFonte": "Garmin Venu 3 45mm",
+      "sourceProductId": "1778531048924x783414062680375300",
+      "produtoId": "6b0989f36f6b2afe1e6c3417",
+      "variante": {
+        "cor": "WHITESTONE",
+        "capacidade": "45mm"
+      },
+      "custoAtual": 2400,
+      "custoProposto": 2200,
+      "precoVendaAtual": 3068,
+      "precoVendaProposto": 2868,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Pad 7 8RAM",
+      "produtoFonte": "Xiaomi Pad 7 8RAM",
+      "sourceProductId": "1778601321805x618039535607742500",
+      "produtoId": "6b098825825d3f337006cfc7",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2250,
+      "custoProposto": 2180,
+      "precoVendaAtual": 2907.5,
+      "precoVendaProposto": 2837.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco M8 12RAM",
+      "produtoFonte": "Xiaomi Poco M8 12RAM",
+      "sourceProductId": "1778669159710x894286629178441700",
+      "produtoId": "6b098832825d3f337006cffd",
+      "variante": {
+        "cor": "Prata",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 1830,
+      "custoProposto": 1730,
+      "precoVendaAtual": 2458.1,
+      "precoVendaProposto": 2358.1,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco M7 8RAM",
+      "produtoFonte": "Xiaomi Poco M7 8RAM",
+      "sourceProductId": "1778671387361x734951292246687700",
+      "produtoId": "6b09883c825d3f337006d026",
+      "variante": {
+        "cor": "Prata",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1310,
+      "custoProposto": 1230,
+      "precoVendaAtual": 1901.7,
+      "precoVendaProposto": 1821.7,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco C85 8RAM",
+      "produtoFonte": "Xiaomi Poco C85 8RAM",
+      "sourceProductId": "1778673230244x303527108390158340",
+      "produtoId": "6b098841825d3f337006d03b",
+      "variante": {
+        "cor": "MYSTIC PURPLE",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1160,
+      "custoProposto": 1130,
+      "precoVendaAtual": 1741.2,
+      "precoVendaProposto": 1711.2,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco C85 8RAM",
+      "produtoFonte": "Xiaomi Poco C85 8RAM",
+      "sourceProductId": "1778673230244x303527108390158340",
+      "produtoId": "6b098841825d3f337006d03b",
+      "variante": {
+        "cor": "POWER BLACK",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1160,
+      "custoProposto": 1130,
+      "precoVendaAtual": 1741.2,
+      "precoVendaProposto": 1711.2,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Garmin",
+      "produto": "Garmin Instinct 3 Solar",
+      "produtoFonte": "Garmin Instinct 3 Solar 45mm",
+      "sourceProductId": "1778683930820x811179305928491000",
+      "produtoId": "6b0989f16f6b2afe1e6c3411",
+      "variante": {
+        "cor": "PRETO",
+        "capacidade": "45mm"
+      },
+      "custoAtual": 2450,
+      "custoProposto": 2430,
+      "precoVendaAtual": 3121.5,
+      "precoVendaProposto": 3101.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Note 14S 8RAM",
+      "produtoFonte": "Redmi Note 14S 8RAM",
+      "sourceProductId": "1779195228759x580557467612610600",
+      "produtoId": "6b098835825d3f337006d00c",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1505,
+      "custoProposto": 1495,
+      "precoVendaAtual": 2110.35,
+      "precoVendaProposto": 2100.35,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Pad 2 Pro 12\" 8RAM",
+      "produtoFonte": "Redmi Pad 2 Pro 12\" 8RAM",
+      "sourceProductId": "1779215154287x685364677394825200",
+      "produtoId": "6b09882c825d3f337006cfea",
+      "variante": {
+        "cor": "Prateado",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2000,
+      "custoProposto": 1870,
+      "precoVendaAtual": 2640,
+      "precoVendaProposto": 2510,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco M7 Pro 6RAM",
+      "produtoFonte": "Xiaomi Poco M7 Pro 6RAM",
+      "sourceProductId": "1779887049819x615882802836799500",
+      "produtoId": "6b09884b825d3f337006d057",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 920,
+      "custoProposto": 900,
+      "precoVendaAtual": 1484.4,
+      "precoVendaProposto": 1464.4,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Poco Pad X1 8RAM",
+      "produtoFonte": "Poco Pad X1 8RAM",
+      "sourceProductId": "1780747974211x503788088214421500",
+      "produtoId": "6b098825825d3f337006cfca",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 2350,
+      "custoProposto": 2170,
+      "precoVendaAtual": 3014.5,
+      "precoVendaProposto": 2834.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Garmin",
+      "produto": "Garmin Forerunner 265",
+      "produtoFonte": "Garmin Forerunner 265 46 mm",
+      "sourceProductId": "1780753160291x525685777210015740",
+      "produtoId": "6b0989f26f6b2afe1e6c3413",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "46mm"
+      },
+      "custoAtual": 2350,
+      "custoProposto": 2570,
+      "precoVendaAtual": 3014.5,
+      "precoVendaProposto": 3234.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi 17t Pro 12RAM",
+      "produtoFonte": "Xiaomi 17t Pro 12RAM",
+      "sourceProductId": "1781625333133x299080858914521100",
+      "produtoId": "6b098818825d3f337006cf92",
+      "variante": {
+        "cor": "Roxo profundo",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 4700,
+      "custoProposto": 4590,
+      "precoVendaAtual": 5529,
+      "precoVendaProposto": 5419,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Pad 8 8RAM",
+      "produtoFonte": "Xiaomi Pad 8 8RAM",
+      "sourceProductId": "1781798797744x928456834946957300",
+      "produtoId": "6b09881f825d3f337006cfac",
+      "variante": {
+        "cor": "Cinza",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2890,
+      "custoProposto": 2850,
+      "precoVendaAtual": 3592.3,
+      "precoVendaProposto": 3552.3,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Pad 8 8RAM",
+      "produtoFonte": "Xiaomi Pad 8 8RAM",
+      "sourceProductId": "1781798797744x928456834946957300",
+      "produtoId": "6b09881f825d3f337006cfac",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2880,
+      "custoProposto": 2620,
+      "precoVendaAtual": 3581.6,
+      "precoVendaProposto": 3321.6,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Garmin",
+      "produto": "Garmin Forerunner 70",
+      "produtoFonte": "Garmin Forerunner 70",
+      "sourceProductId": "1781970363440x521634566222643200",
+      "produtoId": "6b0989fa6f6b2afe1e6c3429",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": 1350,
+      "custoProposto": 1300,
+      "precoVendaAtual": 1944.5,
+      "precoVendaProposto": 1894.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Garmin",
+      "produto": "Garmin Forerunner 170 Music",
+      "produtoFonte": "Garmin Forerunner 170 Music",
+      "sourceProductId": "1782319483790x193179275982274560",
+      "produtoId": "6b0989f46f6b2afe1e6c341e",
+      "variante": {
+        "cor": "Preto e amarelo",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": 2280,
+      "custoProposto": 1800,
+      "precoVendaAtual": 2939.6,
+      "precoVendaProposto": 2459.6,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Note 15 Pro+ 8RAM",
+      "produtoFonte": "Redmi Note 15 Pro+ 8RAM",
+      "sourceProductId": "1783434174118x549158028539854850",
+      "produtoId": "6b098828825d3f337006cfd9",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2080,
+      "custoProposto": 2300,
+      "precoVendaAtual": 2725.6,
+      "precoVendaProposto": 2945.6,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Note 15 Pro+ 8RAM",
+      "produtoFonte": "Redmi Note 15 Pro+ 8RAM",
+      "sourceProductId": "1783434174118x549158028539854850",
+      "produtoId": "6b098828825d3f337006cfd9",
+      "variante": {
+        "cor": "Marrom",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2210,
+      "custoProposto": 2170,
+      "precoVendaAtual": 2864.7,
+      "precoVendaProposto": 2824.7,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Note 15 Pro+ 12RAM",
+      "produtoFonte": "Redmi Note 15 Pro+ 12RAM",
+      "sourceProductId": "1783434346017x666857415456325600",
+      "produtoId": "6b098824825d3f337006cfc3",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 2300,
+      "custoProposto": 2520,
+      "precoVendaAtual": 2961,
+      "precoVendaProposto": 3181,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi Pad 2 9\" 4RAM",
+      "produtoFonte": "Redmi Pad 2 9\" 4RAM",
+      "sourceProductId": "1783774808423x975438695829340200",
+      "produtoId": "6b098845825d3f337006d04a",
+      "variante": {
+        "cor": "Branco",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1340,
+      "custoProposto": 1300,
+      "precoVendaAtual": 1933.8,
+      "precoVendaProposto": 1893.8,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "MacBook Neo 13\"",
+      "produtoFonte": "MacBook Neo 13\" 8GB",
+      "sourceProductId": "1784030649433x373555331664445440",
+      "produtoId": "6b09880b825d3f337006cf7c",
+      "variante": {
+        "cor": "Citrico",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 4900,
+      "custoProposto": 5199,
+      "precoVendaAtual": 5743,
+      "precoVendaProposto": 6042,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Apple",
+      "produto": "Iphone 15",
+      "produtoFonte": "Iphone 15",
+      "sourceProductId": "1784038938558x191114666510123000",
+      "produtoId": "6b0989cf6f6b2afe1e6c33cc",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 2450,
+      "custoProposto": 2380,
+      "precoVendaAtual": 3121.5,
+      "precoVendaProposto": 3051.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi A7 Pro 4RAM",
+      "produtoFonte": "Redmi A7 Pro 4RAM",
+      "sourceProductId": "1784119383270x752162992206643200",
+      "produtoId": "6b098856825d3f337006d07b",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "64GB"
+      },
+      "custoAtual": 740,
+      "custoProposto": 730,
+      "precoVendaAtual": 1291.8,
+      "precoVendaProposto": 1281.8,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi 17 4RAM",
+      "produtoFonte": "Redmi 17 4RAM",
+      "sourceProductId": "1786111314838x326611203339059200",
+      "produtoId": "6b098843825d3f337006d045",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1040,
+      "custoProposto": 1015,
+      "precoVendaAtual": 1612.8,
+      "precoVendaProposto": 1587.8,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi 17 6RAM",
+      "produtoFonte": "Redmi 17 6RAM",
+      "sourceProductId": "1786112076175x658713700699734000",
+      "produtoId": "6b09883a825d3f337006d01d",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1340,
+      "custoProposto": 1320,
+      "precoVendaAtual": 1933.8,
+      "precoVendaProposto": 1913.8,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi 17 6RAM",
+      "produtoFonte": "Redmi 17 6RAM",
+      "sourceProductId": "1786112076175x658713700699734000",
+      "produtoId": "6b09883a825d3f337006d01d",
+      "variante": {
+        "cor": "Roxo",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1360,
+      "custoProposto": 1320,
+      "precoVendaAtual": 1955.2,
+      "precoVendaProposto": 1915.2,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 17 6RAM",
+      "produtoFonte": "Redmi note 17 6RAM",
+      "sourceProductId": "1788283389152x381512593623744500",
+      "produtoId": "6b09883c825d3f337006d023",
+      "variante": {
+        "cor": "Roxo",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1300,
+      "custoProposto": 1220,
+      "precoVendaAtual": 1891,
+      "precoVendaProposto": 1811,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 17 6RAM",
+      "produtoFonte": "Redmi note 17 6RAM",
+      "sourceProductId": "1788283389152x381512593623744500",
+      "produtoId": "6b09883c825d3f337006d023",
+      "variante": {
+        "cor": "Verde-azulado",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1275,
+      "custoProposto": 1270,
+      "precoVendaAtual": 1864.25,
+      "precoVendaProposto": 1859.25,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 8RAM",
+      "produtoFonte": "Xiaomi Poco x8 8RAM",
+      "sourceProductId": "1788887473205x817923211752374300",
+      "produtoId": "6b09882b825d3f337006cfe3",
+      "variante": {
+        "cor": "Branco",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1980,
+      "custoProposto": 1950,
+      "precoVendaAtual": 2618.6,
+      "precoVendaProposto": 2588.6,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 8RAM",
+      "produtoFonte": "Xiaomi Poco x8 8RAM",
+      "sourceProductId": "1788887473205x817923211752374300",
+      "produtoId": "6b09882b825d3f337006cfe3",
+      "variante": {
+        "cor": "Laranja",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2030,
+      "custoProposto": 1960,
+      "precoVendaAtual": 2672.1,
+      "precoVendaProposto": 2602.1,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 12RAM",
+      "produtoFonte": "Xiaomi Poco x8 12RAM",
+      "sourceProductId": "1788887494606x500120626563121150",
+      "produtoId": "6b09882a825d3f337006cfe0",
+      "variante": {
+        "cor": "Laranja",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2100,
+      "custoProposto": 2000,
+      "precoVendaAtual": 2747,
+      "precoVendaProposto": 2647,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco x8 12RAM",
+      "produtoFonte": "Xiaomi Poco x8 12RAM",
+      "sourceProductId": "1788887494606x500120626563121150",
+      "produtoId": "6b09882a825d3f337006cfe0",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2000,
+      "custoProposto": 2050,
+      "precoVendaAtual": 2640,
+      "precoVendaProposto": 2690,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "POCO C95 Pro 6RAM",
+      "produtoFonte": "POCO C95 Pro 6RAM",
+      "sourceProductId": "ifonte-00c3879baf574e8ca7c78c9bd5af6a5b",
+      "produtoId": "6b098840825d3f337006d035",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1220,
+      "custoProposto": 1200,
+      "precoVendaAtual": 1805.4,
+      "precoVendaProposto": 1785.4,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "POCO C95 Pro 6RAM",
+      "produtoFonte": "POCO C95 Pro 6RAM",
+      "sourceProductId": "ifonte-00c3879baf574e8ca7c78c9bd5af6a5b",
+      "produtoId": "6b098840825d3f337006d035",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1200,
+      "custoProposto": 1150,
+      "precoVendaAtual": 1784,
+      "precoVendaProposto": 1734,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 17 Pro 6RAM",
+      "produtoFonte": "Redmi note 17 Pro 6RAM",
+      "sourceProductId": "ifonte-20c5a0eec6d242a1bdbae94cab3c0579",
+      "produtoId": "6b09882f825d3f337006cff4",
+      "variante": {
+        "cor": "Roxo",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1875,
+      "custoProposto": 1800,
+      "precoVendaAtual": 2506.25,
+      "precoVendaProposto": 2431.25,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 17 Pro 8RAM",
+      "produtoFonte": "Redmi note 17 Pro 8RAM",
+      "sourceProductId": "ifonte-3f767fd27ad9450389bc09ccca176a7c",
+      "produtoId": "6b098827825d3f337006cfd2",
+      "variante": {
+        "cor": "Azul-céu",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2140,
+      "custoProposto": 2050,
+      "precoVendaAtual": 2789.8,
+      "precoVendaProposto": 2699.8,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 17 Pro 8RAM",
+      "produtoFonte": "Redmi note 17 Pro 8RAM",
+      "sourceProductId": "ifonte-3f767fd27ad9450389bc09ccca176a7c",
+      "produtoId": "6b098827825d3f337006cfd2",
+      "variante": {
+        "cor": "Roxo",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2150,
+      "custoProposto": 2000,
+      "precoVendaAtual": 2800.5,
+      "precoVendaProposto": 2650.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "POCO C95 Pro 8RAM",
+      "produtoFonte": "POCO C95 Pro 8RAM",
+      "sourceProductId": "ifonte-433ebd1781e84784860120b29b15658f",
+      "produtoId": "6b09883b825d3f337006d020",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1350,
+      "custoProposto": 1320,
+      "precoVendaAtual": 1944.5,
+      "precoVendaProposto": 1914.5,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "POCO C95 Pro 8RAM",
+      "produtoFonte": "POCO C95 Pro 8RAM",
+      "sourceProductId": "ifonte-433ebd1781e84784860120b29b15658f",
+      "produtoId": "6b09883b825d3f337006d020",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 1330,
+      "custoProposto": 1300,
+      "precoVendaAtual": 1923.1,
+      "precoVendaProposto": 1893.1,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 17 Pro Max 8RAM",
+      "produtoFonte": "Redmi note 17 Pro Max 8RAM",
+      "sourceProductId": "ifonte-4f6c9553b64d48a09ee210c0ef0a78da",
+      "produtoId": "6b098822825d3f337006cfb8",
+      "variante": {
+        "cor": "Verde",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2620,
+      "custoProposto": 2520,
+      "precoVendaAtual": 3303.4,
+      "precoVendaProposto": 3203.4,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco X8s 8RAM",
+      "produtoFonte": "Xiaomi Poco X8s 8RAM",
+      "sourceProductId": "ifonte-8d87c3be10ca485ba7eca4510a3b4bf4",
+      "produtoId": "6b098823825d3f337006cfbe",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2600,
+      "custoProposto": 2470,
+      "precoVendaAtual": 3282,
+      "precoVendaProposto": 3152,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco X8s 8RAM",
+      "produtoFonte": "Xiaomi Poco X8s 8RAM",
+      "sourceProductId": "ifonte-8d87c3be10ca485ba7eca4510a3b4bf4",
+      "produtoId": "6b098823825d3f337006cfbe",
+      "variante": {
+        "cor": "Branco",
+        "capacidade": "256GB"
+      },
+      "custoAtual": 2570,
+      "custoProposto": 2520,
+      "precoVendaAtual": 3249.9,
+      "precoVendaProposto": 3199.9,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "POCO F9 Ultra 16RAM",
+      "produtoFonte": "POCO F9 Ultra 16RAM",
+      "sourceProductId": "ifonte-9eacd14e47144646805857b3eb24502c",
+      "produtoId": "6b098816825d3f337006cf8e",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 5860,
+      "custoProposto": 5640,
+      "precoVendaAtual": 6770.2,
+      "precoVendaProposto": 6550.2,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Redmi note 17 4RAM",
+      "produtoFonte": "Redmi note 17 4RAM",
+      "sourceProductId": "ifonte-a4eea7422dd0409e87e63394a5ea07ca",
+      "produtoId": "6b09883e825d3f337006d02b",
+      "variante": {
+        "cor": "Roxo",
+        "capacidade": "128GB"
+      },
+      "custoAtual": 1200,
+      "custoProposto": 1175,
+      "precoVendaAtual": 1784,
+      "precoVendaProposto": 1759,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco X8s 12RAM",
+      "produtoFonte": "Xiaomi Poco X8s 12RAM",
+      "sourceProductId": "ifonte-a728a4e2b41c402d8861282d68d504a8",
+      "produtoId": "6b09881e825d3f337006cfa9",
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 3030,
+      "custoProposto": 2980,
+      "precoVendaAtual": 3742.1,
+      "precoVendaProposto": 3692.1,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "produto_existente",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Poco X8s 12RAM",
+      "produtoFonte": "Xiaomi Poco X8s 12RAM",
+      "sourceProductId": "ifonte-a728a4e2b41c402d8861282d68d504a8",
+      "produtoId": "6b09881e825d3f337006cfa9",
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "512GB"
+      },
+      "custoAtual": 3100,
+      "custoProposto": 3005,
+      "precoVendaAtual": 3817,
+      "precoVendaProposto": 3722,
+      "imagemAtual": null,
+      "imagemProposta": null
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "iPhone SE 2022",
+      "produtoFonte": "iPhone SE 2022",
+      "sourceProductId": "1769450523415x158795145752608770",
+      "produtoId": null,
+      "variante": {
+        "cor": "Vermelho",
+        "capacidade": "64GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 700,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1249,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f38e2dffdd96c36d867a6ec9.webp"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "iPhone 17e",
+      "produtoFonte": "iPhone 17e",
+      "sourceProductId": "1774046961998x366127681032159200",
+      "produtoId": null,
+      "variante": {
+        "cor": "Branco",
+        "capacidade": "256GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 3500,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 4245,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e9bcd1c135ae5b5609642701.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "iPhone 17e",
+      "produtoFonte": "iPhone 17e",
+      "sourceProductId": "1774046961998x366127681032159200",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "256GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 3600,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 4352,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e9bcd1c135ae5b5609642701.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Garmin",
+      "produto": "Garmin Lily 2",
+      "produtoFonte": "Garmin Lily 2",
+      "sourceProductId": "1778696809658x739297762220179500",
+      "produtoId": null,
+      "variante": {
+        "cor": "DOURADO",
+        "capacidade": "34mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 1699,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 2317.93,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/15ee0078a559c19818c37480.jpg"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Watch S4",
+      "produtoFonte": "Xiaomi Watch S4",
+      "sourceProductId": "1781616120495x876749159040286700",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "41mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 810,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1366.7,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ed0fe5fa5211b197037a3e82.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Mi Box",
+      "produtoFonte": "Xiaomi Mi Box",
+      "sourceProductId": "1781616663599x191672124853452800",
+      "produtoId": null,
+      "variante": {
+        "cor": "Padrão",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 270,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 788.9,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ef0d59533d6513a061fb180f.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Smart Band 10",
+      "produtoFonte": "Xiaomi Smart Band 10",
+      "sourceProductId": "1781720400776x736896872860876800",
+      "produtoId": null,
+      "variante": {
+        "cor": "Rosa",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 295,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 815.65,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fa8c59313549951388a99ff7.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Smart Pen P/ Redmi Pad Pro",
+      "produtoFonte": "Xiaomi Smart Pen P/ Redmi Pad Pro",
+      "sourceProductId": "1781971034956x653587562980966400",
+      "produtoId": null,
+      "variante": {
+        "cor": "Padrão",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 530,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1067.1,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/7ce6c8e2910d2edaa32b2791.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Smart Pen P/ Redmi Pad SE",
+      "produtoFonte": "Xiaomi Smart Pen P/ Redmi Pad SE",
+      "sourceProductId": "1781971278731x195707021400473600",
+      "produtoId": null,
+      "variante": {
+        "cor": "Padrão",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 540,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1077.8,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c60126a53013cc10fd49be90.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Watch S4",
+      "produtoFonte": "Xiaomi Watch S4",
+      "sourceProductId": "1783002218579x893164171828396000",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto arco - íris",
+        "capacidade": "47mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 880,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1441.6,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/2a39cc859cbf033db681a677.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Xiaomi",
+      "produto": "Xiaomi Sound Party MDZ-39-DB",
+      "produtoFonte": "Xiaomi Sound Party MDZ-39-DB",
+      "sourceProductId": "1783425651789x973111212916080600",
+      "produtoId": null,
+      "variante": {
+        "cor": "Padrão",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 550,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1088.5,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/92c1939eb89f9f710a12ae49.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Garmin",
+      "produto": "Garmin CIRQA Smart Band",
+      "produtoFonte": "Garmin CIRQA Smart Band",
+      "sourceProductId": "1788369395113x622597009999396900",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 1590,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 2201.3,
+      "imagemAtual": null,
+      "imagemProposta": "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b5d2a50f531b29b6a316fe4f.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "iPhone 18 Pro",
+      "produtoFonte": "iPhone 18 Pro",
+      "sourceProductId": "1789660027247x170921434189398000",
+      "produtoId": null,
+      "variante": {
+        "cor": "Azul",
+        "capacidade": "256GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 8300,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 9381,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/e92304161abec4f5ddf0be04.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "iPhone 18 Pro",
+      "produtoFonte": "iPhone 18 Pro",
+      "sourceProductId": "1789660027247x170921434189398000",
+      "produtoId": null,
+      "variante": {
+        "cor": "Vermelho",
+        "capacidade": "256GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 7980,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 9038.6,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/e92304161abec4f5ddf0be04.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "Apple Watch S12 Aluminio (WIFI)",
+      "produtoFonte": "Apple Watch S12 Aluminio (WIFI)",
+      "sourceProductId": "1789660111987x892109848032051200",
+      "produtoId": null,
+      "variante": {
+        "cor": "Dourado",
+        "capacidade": "42mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 2650,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 3335.5,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/1f033c9a43c8e90fc4012026.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "Apple Watch S12 Aluminio (WIFI)",
+      "produtoFonte": "Apple Watch S12 Aluminio (WIFI)",
+      "sourceProductId": "1789660111987x892109848032051200",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "42mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 2700,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 3389,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/1f033c9a43c8e90fc4012026.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "iPhone Duo",
+      "produtoFonte": "iPhone Duo",
+      "sourceProductId": "1789660839757x945787328399409200",
+      "produtoId": null,
+      "variante": {
+        "cor": "Céu noturno",
+        "capacidade": "256GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 14350,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 15854.5,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/32b4706be8aedc77896d3b34.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "iPhone 18 Pro Max",
+      "produtoFonte": "iPhone 18 Pro Max",
+      "sourceProductId": "1789662131576x781817663489048600",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "256GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 8350,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 9434.5,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/e92304161abec4f5ddf0be04.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "Apple Watch Ultra 4",
+      "produtoFonte": "Apple Watch Ultra 4",
+      "sourceProductId": "1789666402616x128558151185727490",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto Titanium Pulseira Oceano Preto Translúcido",
+        "capacidade": "49mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 5400,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 6278,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/b33f3d42b7a5e3defa46c1a3.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "AirPods 5",
+      "produtoFonte": "AirPods 5",
+      "sourceProductId": "1789666682972x121526423155638270",
+      "produtoId": null,
+      "variante": {
+        "cor": "Padrão",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 900,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1463,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/147dc3c2bc3a96c3acb288b5.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "AirPods 5",
+      "produtoFonte": "AirPods 5",
+      "sourceProductId": "1789666682972x121526423155638270",
+      "produtoId": null,
+      "variante": {
+        "cor": "Branco",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 910,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 1473.7,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/147dc3c2bc3a96c3acb288b5.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "Mac Mini M6 16RAM",
+      "produtoFonte": "Mac Mini M6 16RAM",
+      "sourceProductId": "1789666983937x165816287772278800",
+      "produtoId": null,
+      "variante": {
+        "cor": "Padrão",
+        "capacidade": "256GB"
+      },
+      "custoAtual": null,
+      "custoProposto": 6600,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 7562,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/25253073b98c26938993f026.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "Apple Watch S12 Aluminio (WIFI)",
+      "produtoFonte": "Apple Watch S12 Aluminio (WIFI)",
+      "sourceProductId": "1789668605270x382283564944719900",
+      "produtoId": null,
+      "variante": {
+        "cor": "Bronze Escuro",
+        "capacidade": "46mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 2850,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 3549.5,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/1e1fef8f859f97184de44ea2.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "Apple Watch S12 Aluminio (WIFI)",
+      "produtoFonte": "Apple Watch S12 Aluminio (WIFI)",
+      "sourceProductId": "1789668605270x382283564944719900",
+      "produtoId": null,
+      "variante": {
+        "cor": "Preto",
+        "capacidade": "46mm"
+      },
+      "custoAtual": null,
+      "custoProposto": 2700,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 3389,
+      "imagemAtual": null,
+      "imagemProposta": "https://ifonte.com/imagens/migradas/1e1fef8f859f97184de44ea2.png"
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "AirPods Max 1 USB-C",
+      "produtoFonte": "AirPods Max 1 USB-C",
+      "sourceProductId": "ifonte-airpodsmax1-usbc-a3184",
+      "produtoId": null,
+      "variante": {
+        "cor": "Estelar",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 3199,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 3922.93,
+      "imagemAtual": null,
+      "imagemProposta": "",
+      "avisoImagem": "URL de imagem pública inválida; imagem descartada para revisão."
+    },
+    {
+      "tipo": "novo_rascunho",
+      "marca": "Apple",
+      "produto": "AirPods Max 1 USB-C",
+      "produtoFonte": "AirPods Max 1 USB-C",
+      "sourceProductId": "ifonte-airpodsmax1-usbc-a3184",
+      "produtoId": null,
+      "variante": {
+        "cor": "Meia - noite",
+        "capacidade": "Padrão"
+      },
+      "custoAtual": null,
+      "custoProposto": 2950,
+      "precoVendaAtual": null,
+      "precoVendaProposto": 3656.5,
+      "imagemAtual": null,
+      "imagemProposta": "",
+      "avisoImagem": "URL de imagem pública inválida; imagem descartada para revisão."
+    }
+  ]
+}
