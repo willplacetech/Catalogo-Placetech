@@ -27,7 +27,11 @@ A coleta usa Playwright para navegar pela interface pública da iFonte, sem logi
 ```powershell
 npm run ifonte:sync
 npm run ifonte:sync -- --max-products=1
+npm run ifonte:sync -- --allow-partial
+npm run ifonte:sync:apply -- --allow-partial
 ```
+
+`--allow-partial` é opt-in e a primeira execução permanece em prévia. Ela só permite aplicar produtos individualmente validados; dados inválidos, cartões incompatíveis isolados em buscas por alias e cartões que não reaparecem após navegação são ignorados e registrados no histórico. Falhas globais de navegação, cobertura, conflito de IDs ou HTTP 429 continuam bloqueando todas as gravações. A aplicação usa o MongoDB do catálogo, mantendo alterações em rascunhos para revisão; não chama API da iFonte nem altera `produtos.json`. Confira a prévia antes de usar `ifonte:sync:apply`.
 
 O monitoramento agendado roda pelo GitHub Actions de segunda a sábado às 11h de São Paulo (14h UTC), e também pode ser iniciado manualmente. Configure na API `IFONTE_SYNC_TOKEN`, no GitHub Secret o mesmo nome `IFONTE_SYNC_TOKEN` e no GitHub Variable `IFONTE_API_URL` com a URL HTTPS completa de `POST /api/ifonte/snapshot`.
 
@@ -45,6 +49,6 @@ O escopo manual precisa ser completo e retornar menos de 20 resultados; atingir 
 
 Falhas de coleta ficam no histórico iFonte do painel administrativo com o escopo, motivo e quantidade observada/limite. O link **Recuperar produtos ausentes** abre o workflow; a prévia é a opção inicial. Configure `IFONTE_API_URL` como variável do repositório e `IFONTE_SYNC_TOKEN` como secret no GitHub Actions e na API. O token não deve ser colocado no frontend nem em logs.
 
-Para executar localmente, use apenas a simulação `npm run ifonte:sync`; não configure credenciais de produção em testes. Uma resposta HTTP 429, cobertura incompleta, falha da API ou resposta parcial interrompe o monitoramento sem substituir o snapshot.
+Para executar localmente, prefira a simulação e não configure credenciais de produção em testes. O modo padrão continua bloqueando qualquer coleta incompleta; `--allow-partial` é uma exceção explícita e restrita a produtos inválidos, não a falhas de cobertura.
 
 Configure os segredos e variáveis necessários antes de habilitar o workflow. A URI do MongoDB compartilhada anteriormente deve ser rotacionada; ela não faz parte deste workflow e não deve ser colocada no repositório.

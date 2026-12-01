@@ -106,17 +106,62 @@ function custoAtualDaCorrespondencia(produto, resultado) {
   return Number(variante?.precoCusto);
 }
 
+function validarAplicacaoParcial(snapshot, failures) {
+  if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.products)) {
+    throw new Error('Schema do snapshot parcial inválido.');
+  }
+  if (!Array.isArray(failures) || !failures.length) {
+    throw new Error('A aplicação parcial exige falhas explícitas de produto.');
+  }
+
+  const ids = new Set();
+  for (const produto of snapshot.products) {
+    const erro = validarProdutoManualIfonte(produto);
+    if (erro) throw new Error(`${erro} Produto: ${produto?.sourceProductId || 'sem ID'}.`);
+    if (ids.has(produto.sourceProductId)) {
+      throw new Error(`ID público de produto duplicado: ${produto.sourceProductId}.`);
+    }
+    ids.add(produto.sourceProductId);
+  }
+
+  for (const failure of failures) {
+    if (!failure || !MARCAS.includes(failure.brand) ||
+        failure.failureCode !== 'INVALID_PRODUCT' ||
+        typeof failure.message !== 'string' || !failure.message.trim() ||
+        failure.message.length > 500 ||
+        (failure.name !== undefined &&
+          (typeof failure.name !== 'string' || failure.name.length > 200))) {
+      throw new Error('A lista de falhas da aplicação parcial é inválida.');
+    }
+  }
+}
+
 function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
   if (!repository) throw new Error('Repositório é obrigatório.');
   return {
-    async executar({ snapshot, cobertura, dryRun = false }) {
+    async executar({
+      snapshot,
+      cobertura,
+      dryRun = false,
+      allowPartial = false,
+      failures = []
+    }) {
       if (typeof dryRun !== 'boolean') throw new Error('dryRun deve ser booleano.');
-      validarSnapshot(snapshot, cobertura);
+      if (typeof allowPartial !== 'boolean') throw new Error('allowPartial deve ser booleano.');
+      if (allowPartial) validarAplicacaoParcial(snapshot, failures);
+      else validarSnapshot(snapshot, cobertura);
 
       const inicio = clock();
       const catalogo = await repository.listarCatalogo();
       const marcas = resumoPorMarca();
       const resumoPorId = new Map(marcas.map(item => [item.brand, item]));
+      if (allowPartial) {
+        for (const failure of failures) {
+          const resumo = resumoPorId.get(failure.brand);
+          resumo.status = 'partial';
+          resumo.falhas.push(failure.message);
+        }
+      }
       const produtosNovos = [];
       const escritas = [];
       const alvosPorVariante = new Map();
@@ -316,7 +361,7 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
 
       const execucao = {
         mode: dryRun ? 'dry_run' : 'apply',
-        status: dryRun ? 'dry_run' : 'completed',
+        status: allowPartial ? 'partial' : dryRun ? 'dry_run' : 'completed',
         startedAt: inicio,
         completedAt: clock(),
         brands: marcas,
@@ -326,7 +371,11 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
           }
           return totais;
         }, { publicProducts: 0, processed: 0, existing: 0, new: 0, unchanged: 0, updated: 0, drafts: 0, ambiguous: 0, notFound: 0 }),
-        falhas: []
+        falhas: allowPartial ? failures.map(failure => ({
+          marca: failure.brand,
+          failureCode: failure.failureCode,
+          mensagem: failure.message
+        })) : []
       };
       if (repository.registrarExecucao) await repository.registrarExecucao(execucao);
       return execucao;
@@ -542,14 +591,16 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
   if (!crawler || !repository) throw new Error('Coletor e repositório são obrigatórios.');
 
   return {
-    async executar({ dryRun = true, maxProducts = Infinity } = {}) {
+    async executar({ dryRun = true, maxProducts = Infinity, allowPartial = false } = {}) {
       if (typeof dryRun !== 'boolean') throw new Error('dryRun deve ser booleano.');
+      if (typeof allowPartial !== 'boolean') throw new Error('allowPartial deve ser booleano.');
       if (maxProducts !== Infinity && (!Number.isInteger(maxProducts) || maxProducts < 1)) {
         throw new Error('maxProducts inválido.');
       }
       const inicio = clock();
       const resultadosPorMarca = {};
       const produtosColetados = [];
+      const falhasParciais = [];
       const execucao = {
         mode: dryRun ? 'dry_run' : 'apply',
         status: 'partial',
@@ -575,20 +626,53 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
           resumo.publicProducts = Array.isArray(lista?.produtos) ? lista.produtos.length : 0;
           resumo.coverage = lista?.cobertura || null;
           if (lista?.completa !== true || !Array.isArray(lista.produtos)) {
-            throw new Error(lista?.erro || 'Paginação ou cobertura da marca não pôde ser confirmada.');
+            const falhasValidas = allowPartial &&
+              lista?.failureCode === 'INVALID_PRODUCT' &&
+              Array.isArray(lista.falhas) && lista.falhas.length > 0 &&
+              lista.falhas.every(falha => falha?.brand === marca &&
+                falha.failureCode === 'INVALID_PRODUCT' &&
+                typeof falha.message === 'string' && falha.message.trim());
+            if (!falhasValidas) {
+              const erro = new Error(lista?.erro || 'Paginação ou cobertura da marca não pôde ser confirmada.');
+              erro.failureCode = lista?.failureCode;
+              throw erro;
+            }
+            resumo.status = 'partial';
+            for (const falha of lista.falhas) {
+              resumo.falhas.push(falha.message);
+              falhasParciais.push(falha);
+            }
+          } else {
+            resultadosPorMarca[marca] = lista;
           }
-          resultadosPorMarca[marca] = lista;
           const limiteDisponivel = maxProducts === Infinity
             ? lista.produtos.length
             : Math.min(lista.produtos.length, maxProducts - produtosColetados.length);
           if (limiteDisponivel < lista.produtos.length) limitarColeta = true;
           for (const produtoFonte of lista.produtos.slice(0, Math.max(limiteDisponivel, 0))) {
             resumo.processed++;
-            const detalhe = await crawler.detalharProduto(produtoFonte);
-            if (!detalhe?.completa || !detalhe.encontrado || !Array.isArray(detalhe.ofertas) ||
-                (detalhe.produto?.sourceProductId &&
-                  detalhe.produto.sourceProductId !== produtoFonte.sourceProductId)) {
-              throw new Error(`${produtoFonte.nome}: busca individual não confirmada.`);
+            let detalhe;
+            try {
+              detalhe = await crawler.detalharProduto(produtoFonte);
+              if (!detalhe?.completa || !detalhe.encontrado || !Array.isArray(detalhe.ofertas) ||
+                  (detalhe.produto?.sourceProductId &&
+                    detalhe.produto.sourceProductId !== produtoFonte.sourceProductId)) {
+                throw new Error(`${produtoFonte.nome}: busca individual não confirmada.`);
+              }
+            } catch (erro) {
+              if (allowPartial && erro?.failureCode === 'INVALID_PRODUCT') {
+                const falha = {
+                  brand: marca,
+                  name: produtoFonte.nome,
+                  failureCode: 'INVALID_PRODUCT',
+                  message: erro.message
+                };
+                resumo.status = 'partial';
+                resumo.falhas.push(falha.message);
+                falhasParciais.push(falha);
+                continue;
+              }
+              throw erro;
             }
             produtosColetados.push({
               ...produtoFonte,
@@ -619,9 +703,13 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
       let snapshot;
       if (!erroColeta) {
         try {
-          cobertura = consolidarCobertura(resultadosPorMarca);
           snapshot = normalizarSnapshot(produtosColetados);
-          validarSnapshot(snapshot, cobertura);
+          if (falhasParciais.length) {
+            validarAplicacaoParcial(snapshot, falhasParciais);
+          } else {
+            cobertura = consolidarCobertura(resultadosPorMarca);
+            validarSnapshot(snapshot, cobertura);
+          }
         } catch (erro) {
           erroColeta = erro;
         }
@@ -638,18 +726,22 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
           const aplicado = await criarAplicadorSnapshot({ repository, clock }).executar({
             snapshot,
             cobertura,
-            dryRun
+            dryRun,
+            allowPartial: falhasParciais.length > 0,
+            failures: falhasParciais
           });
           execucao.status = aplicado.status;
           execucao.brands = aplicado.brands.map((marca, index) => ({
             ...marca,
+            status: resumos.get(marca.brand)?.status === 'partial' ? 'partial' : marca.status,
             pages: resumos.get(marca.brand)?.pages || 0,
-            publicProducts: resultadosPorMarca[marca.brand].produtos.length,
+            publicProducts: resumos.get(marca.brand)?.publicProducts || 0,
             processed: resumos.get(marca.brand)?.processed || 0,
-            coverage: resultadosPorMarca[marca.brand].cobertura || null,
-            falhas: []
+            coverage: resultadosPorMarca[marca.brand]?.cobertura || resumos.get(marca.brand)?.coverage || null,
+            falhas: resumos.get(marca.brand)?.falhas || []
           }));
           execucao.completedAt = aplicado.completedAt;
+          execucao.falhas = aplicado.falhas;
           return execucao;
         } catch (erro) {
           execucao.status = 'partial';

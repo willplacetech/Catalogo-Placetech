@@ -357,6 +357,111 @@ test('reutiliza o detalhe de um cartão estável se o preço da listagem divergi
   assert.deepEqual([...idsSegundoFiltro], ['redmi-public-id']);
 });
 
+test('modo parcial ignora somente o produto inválido e mantém o erro explícito', async () => {
+  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const cartaoInvalido = card('AirPods Max 1 USB-C');
+  const cartaoNaoReapareceu = card('iPad mini 128GB');
+  const cartaoValido = card('iPhone 17 Pro');
+  crawler._detalharCartao = async produto => {
+    if (produto.nome === cartaoInvalido.nome) {
+      throw new Error('Imagem pública inválida para "AirPods Max 1 USB-C".');
+    }
+    if (produto.nome === cartaoNaoReapareceu.nome) {
+      throw new Error(`O cartão "${produto.nome}" não reapareceu na lista pública após a navegação.`);
+    }
+    return detalhe(produto, 'apple-valid');
+  };
+  const ids = new Set();
+
+  await crawler._processarCartoes(
+    'Apple', 'Apple', 'Fones', 'Novo', [cartaoInvalido, cartaoNaoReapareceu, cartaoValido], ids
+  );
+
+  assert.deepEqual([...ids], ['apple-valid']);
+  assert.equal(crawler.detalhesPorId.has('apple-valid'), true);
+  assert.deepEqual(crawler.falhasDeProduto, [
+    {
+      brand: 'Apple',
+      name: 'AirPods Max 1 USB-C',
+      failureCode: 'INVALID_PRODUCT',
+      message: 'Imagem pública inválida para "AirPods Max 1 USB-C".'
+    },
+    {
+      brand: 'Apple',
+      name: 'iPad mini 128GB',
+      failureCode: 'INVALID_PRODUCT',
+      message: 'O cartão "iPad mini 128GB" não reapareceu na lista pública após a navegação.'
+    }
+  ]);
+
+  const cartaoDeOutraMarca = card('Xiaomi 15');
+  const crawlerIdentidade = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  crawlerIdentidade._detalharCartao = async produto => detalhe(produto, 'apple-valid');
+  const idsIdentidade = new Set();
+  await crawlerIdentidade._processarCartoes(
+    'Apple', 'iPad', 'Celulares', 'Novo', [cartaoDeOutraMarca, cartaoValido], idsIdentidade
+  );
+  assert.deepEqual([...idsIdentidade], ['apple-valid']);
+  assert.deepEqual(crawlerIdentidade.falhasDeProduto.map(falha => ({
+    brand: falha.brand,
+    name: falha.name,
+    failureCode: falha.failureCode
+  })), [{
+    brand: 'Apple',
+    name: 'Xiaomi 15',
+    failureCode: 'INVALID_PRODUCT'
+  }]);
+
+  const crawlerEstrito = new IfontePublicCrawler({ chromium: {} });
+  await assert.rejects(
+    crawlerEstrito._processarCartoes('Apple', 'iPad', 'Celulares', 'Novo', [cartaoDeOutraMarca]),
+    /sem identidade confirmada/
+  );
+
+  const crawler429 = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  crawler429._detalharCartao = async () => {
+    throw Object.assign(new Error('A vitrine respondeu HTTP 429.'), { status: 429 });
+  };
+  await assert.rejects(
+    crawler429._processarCartoes('Apple', 'Apple', 'Fones', 'Novo', [cartaoValido]),
+    error => error.status === 429
+  );
+});
+
+test('listarMarca informa produtos validados e escopo parcial sem declarar cobertura completa', async () => {
+  const produtoValido = detalhe(card('iPhone 17 Pro'), 'apple-valid');
+  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  crawler._abrirPagina = async () => {};
+  crawler._coletarCatalogoPorCategorias = async () => ({
+    paginas: 1,
+    produtos: {
+      Apple: new Map([['apple-valid', produtoValido]]),
+      Xiaomi: new Map(),
+      Garmin: new Map()
+    }
+  });
+  crawler._listarCategorias = async () => ['Celulares'];
+  crawler._listarCondicoes = async () => ['Novo'];
+  crawler._coletarConsulta = async (_consulta, _marca, _categorias, _condicoes, ids) => {
+    ids.add('apple-valid');
+    return 1;
+  };
+  crawler.falhasDeProduto.push({
+    brand: 'Apple',
+    name: 'AirPods Max 1 USB-C',
+    failureCode: 'INVALID_PRODUCT',
+    message: 'Imagem pública inválida.'
+  });
+
+  const resultado = await crawler.listarMarca('Apple');
+
+  assert.equal(resultado.completa, false);
+  assert.equal(resultado.failureCode, 'INVALID_PRODUCT');
+  assert.equal(resultado.produtos.length, 1);
+  assert.equal(resultado.cobertura.catalogoPublicoCompleto, false);
+  assert.equal(resultado.falhas.length, 1);
+});
+
 test('lista uma marca usando aliases, deduplica cartões repetidos e mantém cobertura validada', async () => {
   const produto = card('iPhone 17 Pro');
   let detalhesSolicitados = 0;

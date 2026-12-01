@@ -235,6 +235,88 @@ test('execução confirmada encaminha custo correspondente para revisão e não 
   assert.equal(incompleta.escritas.length, 0);
 });
 
+test('modo parcial atualiza somente produtos validados e mantém falha de produto no histórico', async () => {
+  const chamadasDeMarca = [];
+  const produtoValido = { ...produtoFonte, precoMinimo: 7600 };
+  const dependencias = criarDependencias({
+    crawler: {
+      async listarMarca(marca) {
+        chamadasDeMarca.push(marca);
+        const produtos = marca === 'Apple' ? [produtoValido] : [];
+        return {
+          completa: marca !== 'Apple',
+          paginas: 1,
+          produtos,
+          ...(marca === 'Apple' ? {
+            failureCode: 'INVALID_PRODUCT',
+            falhas: [{
+              brand: 'Apple',
+              name: 'AirPods Max 1 USB-C',
+              failureCode: 'INVALID_PRODUCT',
+              message: 'Imagem pública inválida.'
+            }]
+          } : {}),
+          cobertura: {
+            consultaMarcaCompleta: marca !== 'Apple',
+            catalogoPublicoCompleto: marca !== 'Apple',
+            resultadosBuscaMarca: produtos.length,
+            resultadosPublicosDaMarca: produtos.length,
+            itensForaDaBuscaMarca: 0,
+            itensDaBuscaForaDoCatalogo: 0
+          }
+        };
+      }
+    }
+  });
+
+  const resultado = await criarSincronizador(dependencias).executar({
+    dryRun: false,
+    allowPartial: true
+  });
+
+  assert.equal(resultado.status, 'partial');
+  assert.equal(resultado.brands[0].status, 'partial');
+  assert.equal(resultado.brands[0].updated, 1);
+  assert.deepEqual(chamadasDeMarca, ['Apple', 'Xiaomi', 'Garmin']);
+  assert.deepEqual(resultado.falhas, [{
+    marca: 'Apple',
+    failureCode: 'INVALID_PRODUCT',
+    mensagem: 'Imagem pública inválida.'
+  }]);
+  assert.equal(dependencias.escritas.length, 1);
+  assert.equal(dependencias.escritas[0].tipo, 'rascunhoExistente');
+});
+
+test('modo parcial continua bloqueando alterações quando a falha não é de produto', async () => {
+  const chamadasDeMarca = [];
+  const dependencias = criarDependencias({
+    crawler: {
+      async listarMarca(marca) {
+        chamadasDeMarca.push(marca);
+        return marca === 'Apple'
+          ? {
+            completa: false,
+            paginas: 1,
+            produtos: [produtoFonte],
+            failureCode: 'COVERAGE_INCOMPLETE',
+            erro: 'Cobertura pública incompleta.',
+            falhas: []
+          }
+          : { completa: true, paginas: 1, produtos: [] };
+      }
+    }
+  });
+
+  const resultado = await criarSincronizador(dependencias).executar({
+    dryRun: false,
+    allowPartial: true
+  });
+
+  assert.equal(resultado.status, 'partial');
+  assert.deepEqual(dependencias.escritas, []);
+  assert.deepEqual(chamadasDeMarca, ['Apple']);
+});
+
 test('execução confirmada atualiza o custo de uma variante legada correspondente', async () => {
   const legado = {
     _id: 'legacy-1',
@@ -976,5 +1058,31 @@ test('snapshot incompleto não grava produtos', async () => {
       async atualizarProdutoParaRascunho(dados) { chamadas.push(dados); }
     }
   }).executar({ snapshot, cobertura }), /Cobertura/);
+  assert.deepEqual(chamadas, []);
+});
+
+test('aplicação parcial valida todos os produtos antes de acessar o catálogo', async () => {
+  const snapshot = criarSnapshot([
+    produtoSnapshot({ imagem: 'https://example.com/untrusted.jpg' })
+  ]);
+  let leiturasCatalogo = 0;
+  const chamadas = [];
+
+  await assert.rejects(criarAplicadorSnapshot({
+    repository: {
+      async listarCatalogo() { leiturasCatalogo++; return [produtoCatalogo()]; },
+      async atualizarProdutoParaRascunho(dados) { chamadas.push(dados); }
+    }
+  }).executar({
+    snapshot,
+    allowPartial: true,
+    failures: [{
+      brand: 'Apple',
+      failureCode: 'INVALID_PRODUCT',
+      message: 'Outro produto não pôde ser validado.'
+    }]
+  }), /Imagem pública inválida/);
+
+  assert.equal(leiturasCatalogo, 0);
   assert.deepEqual(chamadas, []);
 });

@@ -163,7 +163,9 @@ function failureCodeFor(error) {
   if (error?.status === 429) return 'RATE_LIMITED';
   if (/limite|resultado/i.test(error?.message || '')) return 'RESULT_LIMIT';
   if (/ambig|duplicad|identidade|id público/i.test(error?.message || '')) return 'AMBIGUOUS_IDENTITY';
-  if (/preço|imagem|incomplet|produto sem marca/i.test(error?.message || '')) return 'INVALID_PRODUCT';
+  if (/preço|imagem|incomplet|produto sem marca|cartão .*não reapareceu/i.test(error?.message || '')) {
+    return 'INVALID_PRODUCT';
+  }
   if (/cobertura|categoria|condição/i.test(error?.message || '')) return 'COVERAGE_INCOMPLETE';
   return 'COLLECTION_FAILED';
 }
@@ -183,13 +185,16 @@ function anotarErroColeta(error, scope) {
 }
 
 class IfontePublicCrawler {
-  constructor({ chromium } = {}) {
+  constructor({ chromium, allowProductFailures = false } = {}) {
     this.chromium = chromium;
+    this.allowProductFailures = allowProductFailures;
     this.browser = null;
     this.context = null;
     this.page = null;
     this.detalhesPorId = new Map();
     this.cartoesPorChave = new Map();
+    this.cartoesFalhosPorChave = new Map();
+    this.falhasDeProduto = [];
     this.catalogoPublicoPorMarca = null;
     this.paginasCatalogo = 0;
   }
@@ -531,10 +536,21 @@ class IfontePublicCrawler {
         throw new Error('A vitrine pública apresentou um cartão sem nome.');
       }
       if (!marca && !MARCAS.includes(marcaCartao)) continue;
-      if (marca && marcaCartao !== marca) {
-        throw new Error(`A busca "${consulta}" retornou um cartão sem identidade confirmada da marca ${marca}.`);
-      }
       const chave = chaveCartao(cartao);
+      if (this.cartoesFalhosPorChave.has(chave)) continue;
+      if (marca && marcaCartao !== marca) {
+        const mensagem = `A busca "${consulta}" retornou "${cartao.nome}" sem identidade confirmada da marca ${marca}.`;
+        if (!this.allowProductFailures) throw new Error(mensagem);
+        const falha = {
+          brand: marca,
+          name: cartao.nome,
+          failureCode: 'INVALID_PRODUCT',
+          message: mensagem
+        };
+        this.cartoesFalhosPorChave.set(chave, falha);
+        this.falhasDeProduto.push(falha);
+        continue;
+      }
       const anterior = this.cartoesPorChave.get(chave);
       if (anterior) {
         // O detalhe reúne as ofertas; o preço agregado do cartão pode variar conforme o filtro.
@@ -542,14 +558,34 @@ class IfontePublicCrawler {
         continue;
       }
 
-      const detalhe = await this._detalharCartao(cartao, consulta, categoria, condicao);
-      if (!detalhe?.sourceProductId || detalhe.marca !== marcaCartao ||
-          normalizarBusca(detalhe.nome) !== normalizarBusca(cartao.nome)) {
-        throw new Error(`ID ou marca do detalhe público inválido para "${cartao.nome}".`);
-      }
-      if (parsePrecoBRL(cartao.precoTexto) === null || !Array.isArray(detalhe.ofertas) ||
-          !detalhe.ofertas.length || !Number.isFinite(detalhe.precoMinimo) || detalhe.precoMinimo <= 0) {
-        throw new Error(`Dados públicos incompletos para "${cartao.nome}".`);
+      let detalhe;
+      try {
+        detalhe = await this._detalharCartao(cartao, consulta, categoria, condicao);
+        if (!detalhe?.sourceProductId || detalhe.marca !== marcaCartao ||
+            normalizarBusca(detalhe.nome) !== normalizarBusca(cartao.nome)) {
+          throw new Error(`ID ou marca do detalhe público inválido para "${cartao.nome}".`);
+        }
+        if (parsePrecoBRL(cartao.precoTexto) === null || !Array.isArray(detalhe.ofertas) ||
+            !detalhe.ofertas.length || !Number.isFinite(detalhe.precoMinimo) || detalhe.precoMinimo <= 0) {
+          throw new Error(`Dados públicos incompletos para "${cartao.nome}".`);
+        }
+      } catch (error) {
+        const erro = anotarErroColeta(error, {
+          query: consulta,
+          category: categoria,
+          condition: condicao,
+          observedResults: cartoes.length
+        });
+        if (!this.allowProductFailures || erro.failureCode !== 'INVALID_PRODUCT') throw erro;
+        const falha = {
+          brand: marcaCartao,
+          name: cartao.nome,
+          failureCode: erro.failureCode,
+          message: erro.message
+        };
+        this.cartoesFalhosPorChave.set(chave, falha);
+        this.falhasDeProduto.push(falha);
+        continue;
       }
 
       const produtoAnterior = this.detalhesPorId.get(detalhe.sourceProductId);
@@ -807,12 +843,21 @@ class IfontePublicCrawler {
 
       const produtos = [...produtosPublicos.values()].sort((a, b) =>
         a.sourceProductId.localeCompare(b.sourceProductId));
+      const falhas = this.falhasDeProduto.filter(falha => falha.brand === marca);
+      if (falhas.length) {
+        cobertura.consultaMarcaCompleta = false;
+        cobertura.catalogoPublicoCompleto = false;
+      }
       return {
-        completa: true,
+        completa: falhas.length === 0,
         paginas,
         produtos,
         cobertura,
-        erro: ''
+        ...(falhas.length ? {
+          failureCode: 'INVALID_PRODUCT',
+          falhas,
+          erro: `${falhas.length} produto(s) público(s) inválido(s) foram ignorados.`
+        } : { erro: '' })
       };
     } catch (erro) {
       const erroColeta = anotarErroColeta(erro, erro.scope || {
@@ -822,14 +867,20 @@ class IfontePublicCrawler {
         observedResults: 0
       });
       if (erro.status === 429) throw erroColeta;
+      const produtosParciais = this.allowProductFailures
+        ? [...this.detalhesPorId.values()]
+          .filter(produto => produto.marca === marca)
+          .sort((a, b) => a.sourceProductId.localeCompare(b.sourceProductId))
+        : [];
       return {
         completa: false,
         paginas,
-        produtos: [],
+        produtos: produtosParciais,
         cobertura: coberturaVazia(),
         erro: erro.message || 'Falha ao extrair os produtos da interface pública.',
         failureCode: erroColeta.failureCode,
-        scope: erroColeta.scope
+        scope: erroColeta.scope,
+        falhas: this.falhasDeProduto.filter(falha => falha.brand === marca)
       };
     }
   }
@@ -860,14 +911,16 @@ class IfontePublicCrawler {
     this.page = null;
     this.detalhesPorId.clear();
     this.cartoesPorChave.clear();
+    this.cartoesFalhosPorChave.clear();
+    this.falhasDeProduto = [];
     this.catalogoPublicoPorMarca = null;
     this.paginasCatalogo = 0;
     if (browser) await browser.close();
   }
 }
 
-async function criarColetorPublico() {
-  return new IfontePublicCrawler();
+async function criarColetorPublico(opcoes) {
+  return new IfontePublicCrawler(opcoes);
 }
 
 module.exports = {
