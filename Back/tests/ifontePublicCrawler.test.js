@@ -383,6 +383,155 @@ test('lista uma marca usando aliases, deduplica cartões repetidos e mantém cob
   assert.equal(detalhesSolicitados, 1);
 });
 
+test('coleta escopo manual por query categoria e condição', async () => {
+  const cartao = card('iPhone 17 Pro', 'R$ 5.000,00');
+  const produtoDetalhado = detalhe(cartao, 'apple-manual-1');
+  const crawler = new IfontePublicCrawler({ chromium: {} });
+  let filtrosUsados;
+  crawler._abrirPagina = async () => {};
+  crawler._listarCategorias = async () => ['Celulares', 'Fones'];
+  crawler._listarCondicoes = async () => ['Novo', 'Seminovo'];
+  crawler._buscarNaInterface = async (...filtros) => {
+    filtrosUsados = filtros;
+    return { completa: true, produtos: [cartao] };
+  };
+  crawler._detalharCartao = async () => produtoDetalhado;
+
+  const resultado = await crawler.coletarEscopoManual({
+    query: '  iPhone 17 ',
+    category: 'Celulares',
+    condition: 'Novo'
+  });
+
+  assert.deepEqual(filtrosUsados, ['iPhone 17', 'Celulares', 'Novo']);
+  assert.deepEqual(resultado, {
+    query: 'iPhone 17',
+    category: 'Celulares',
+    condition: 'Novo',
+    pages: 1,
+    observedResults: 1,
+    products: [produtoDetalhado]
+  });
+});
+
+test('recusa query vazia e filtros fora da interface', async () => {
+  const crawler = new IfontePublicCrawler({ chromium: {} });
+  let buscas = 0;
+  crawler._abrirPagina = async () => {};
+  crawler._listarCategorias = async () => ['Celulares'];
+  crawler._listarCondicoes = async () => ['Novo'];
+  crawler._buscarNaInterface = async () => {
+    buscas++;
+    return { completa: true, produtos: [] };
+  };
+
+  for (const scope of [
+    { query: '  ', category: 'Celulares', condition: 'Novo' },
+    { query: 'iPhone', category: 'Fones', condition: 'Novo' },
+    { query: 'iPhone', category: 'Celulares', condition: 'Seminovo' }
+  ]) {
+    await assert.rejects(crawler.coletarEscopoManual(scope), error => {
+      assert.equal(typeof error.failureCode, 'string');
+      assert.deepEqual(error.scope, {
+        query: scope.query.trim(),
+        category: scope.category,
+        condition: scope.condition,
+        observedResults: 0,
+        resultLimit: 20
+      });
+      return true;
+    });
+  }
+  assert.equal(buscas, 0);
+});
+
+test('recusa escopo manual no limite de 20 resultados', async () => {
+  const crawler = new IfontePublicCrawler({ chromium: {} });
+  crawler._abrirPagina = async () => {};
+  crawler._listarCategorias = async () => ['Celulares'];
+  crawler._listarCondicoes = async () => ['Novo'];
+  crawler._buscarNaInterface = async () => ({
+    completa: true,
+    produtos: Array.from({ length: 20 }, (_, indice) =>
+      card(`iPhone modelo ${indice}`, 'R$ 1.000,00'))
+  });
+
+  await assert.rejects(
+    crawler.coletarEscopoManual({ query: 'iPhone', category: 'Celulares', condition: 'Novo' }),
+    error => {
+      assert.equal(error.failureCode, 'RESULT_LIMIT');
+      assert.deepEqual(error.scope, {
+        query: 'iPhone',
+        category: 'Celulares',
+        condition: 'Novo',
+        observedResults: 20,
+        resultLimit: 20
+      });
+      return true;
+    }
+  );
+});
+
+test('interrompe escopo manual em 429 ou dados públicos inválidos', async () => {
+  const criarCrawlerManual = () => {
+    const crawler = new IfontePublicCrawler({ chromium: {} });
+    crawler._abrirPagina = async () => {};
+    crawler._listarCategorias = async () => ['Celulares'];
+    crawler._listarCondicoes = async () => ['Novo'];
+    return crawler;
+  };
+  const escopo = { query: 'iPhone', category: 'Celulares', condition: 'Novo' };
+
+  const crawler429 = criarCrawlerManual();
+  const limite = Object.assign(new Error('HTTP 429'), { status: 429 });
+  crawler429._buscarNaInterface = async () => { throw limite; };
+  await assert.rejects(crawler429.coletarEscopoManual(escopo), error => {
+    assert.equal(error.status, 429);
+    assert.equal(error.failureCode, 'RATE_LIMITED');
+    assert.deepEqual(error.scope, {
+      ...escopo,
+      observedResults: 0,
+      resultLimit: 20
+    });
+    return true;
+  });
+
+  const crawlerInvalido = criarCrawlerManual();
+  crawlerInvalido._buscarNaInterface = async () => ({
+    completa: true,
+    produtos: [card('Produto sem marca permitida', 'R$ 100,00')]
+  });
+  await assert.rejects(crawlerInvalido.coletarEscopoManual(escopo), error => {
+    assert.equal(error.failureCode, 'INVALID_PRODUCT');
+    assert.equal(error.scope.observedResults, 1);
+    assert.equal(error.scope.resultLimit, 20);
+    return true;
+  });
+});
+
+test('listarMarca preserva escopo estruturado quando a coleta automática falha', async () => {
+  const crawler = new IfontePublicCrawler({ chromium: {} });
+  crawler._abrirPagina = async () => {};
+  const erro = Object.assign(new Error('A combinação Fones/Novo atingiu o limite.'), {
+    failureCode: 'RESULT_LIMIT',
+    scope: {
+      query: '',
+      category: 'Fones',
+      condition: 'Novo',
+      observedResults: 20,
+      resultLimit: 20
+    }
+  });
+  crawler._coletarCatalogoPorCategorias = async () => { throw erro; };
+
+  const resultado = await crawler.listarMarca('Apple');
+
+  assert.equal(resultado.completa, false);
+  assert.equal(resultado.failureCode, 'RESULT_LIMIT');
+  assert.deepEqual(resultado.scope, erro.scope);
+  assert.equal(resultado.erro, erro.message);
+});
+
 test('exige igualdade entre o catálogo por categorias e a união das buscas por aliases', async () => {
   const produtoCatalogo = card('iPhone 17 Pro');
   const produtoFora = card('iPhone 17 Pro Max', 'R$ 6.000,00', IMAGEM.replace('teste', 'outro'));

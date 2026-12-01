@@ -158,6 +158,30 @@ function coberturaVazia() {
   };
 }
 
+function failureCodeFor(error) {
+  if (error?.failureCode) return error.failureCode;
+  if (error?.status === 429) return 'RATE_LIMITED';
+  if (/limite|resultado/i.test(error?.message || '')) return 'RESULT_LIMIT';
+  if (/ambig|duplicad|identidade|id público/i.test(error?.message || '')) return 'AMBIGUOUS_IDENTITY';
+  if (/preço|imagem|incomplet|produto sem marca/i.test(error?.message || '')) return 'INVALID_PRODUCT';
+  if (/cobertura|categoria|condição/i.test(error?.message || '')) return 'COVERAGE_INCOMPLETE';
+  return 'COLLECTION_FAILED';
+}
+
+function anotarErroColeta(error, scope) {
+  const erro = error instanceof Error ? error : new Error(String(error));
+  erro.failureCode = failureCodeFor(erro);
+  erro.scope = {
+    query: texto(scope?.query),
+    category: texto(scope?.category),
+    condition: texto(scope?.condition),
+    observedResults: Number.isInteger(scope?.observedResults) && scope.observedResults >= 0
+      ? scope.observedResults : 0,
+    resultLimit: LIMITE_RESULTADOS_VITRINE
+  };
+  return erro;
+}
+
 class IfontePublicCrawler {
   constructor({ chromium } = {}) {
     this.chromium = chromium;
@@ -279,6 +303,32 @@ class IfontePublicCrawler {
 
   async _lerEstadoLista() {
     return this.page.locator('main').evaluate(extrairEstadoListaDOM);
+  }
+
+  async _buscarEscopo(consulta, categoria, condicao) {
+    try {
+      return await this._buscarNaInterface(consulta, categoria, condicao);
+    } catch (error) {
+      throw anotarErroColeta(error, {
+        query: consulta,
+        category: categoria,
+        condition: condicao,
+        observedResults: error?.scope?.observedResults
+      });
+    }
+  }
+
+  async _processarEscopo(marca, consulta, categoria, condicao, cartoes, idsEncontrados = null) {
+    try {
+      return await this._processarCartoes(marca, consulta, categoria, condicao, cartoes, idsEncontrados);
+    } catch (error) {
+      throw anotarErroColeta(error, {
+        query: consulta,
+        category: categoria,
+        condition: condicao,
+        observedResults: cartoes.length
+      });
+    }
   }
 
   async _buscarNaInterface(consulta, categoria = 'Todas', condicao = 'Todos') {
@@ -513,23 +563,42 @@ class IfontePublicCrawler {
   }
 
   async _coletarConsulta(consulta, marca, categorias, condicoes, idsEncontrados) {
-    const base = await this._buscarNaInterface(consulta, 'Todas', 'Todos');
-    if (!base.completa) throw new Error(base.erro || `A busca "${consulta}" não foi concluída.`);
+    const base = await this._buscarEscopo(consulta, 'Todas', 'Todos');
+    if (!base.completa) {
+      throw anotarErroColeta(new Error(base.erro || `A busca "${consulta}" não foi concluída.`), {
+        query: consulta,
+        category: 'Todas',
+        condition: 'Todos',
+        observedResults: base.produtos?.length
+      });
+    }
     if (base.produtos.length !== LIMITE_RESULTADOS_VITRINE) {
-      await this._processarCartoes(marca, consulta, 'Todas', 'Todos', base.produtos, idsEncontrados);
+      await this._processarEscopo(marca, consulta, 'Todas', 'Todos', base.produtos, idsEncontrados);
       return 1;
     }
 
-    if (!categorias.length) throw new Error(`A busca "${consulta}" atingiu o limite sem categorias para particionar.`);
+    if (!categorias.length) {
+      throw anotarErroColeta(new Error(`A busca "${consulta}" atingiu o limite sem categorias para particionar.`), {
+        query: consulta,
+        category: 'Todas',
+        condition: 'Todos',
+        observedResults: base.produtos.length
+      });
+    }
     const idsDaBusca = new Set(base.produtos.map(chaveCartao));
     const idsPorCategoria = new Set();
     let buscas = 1;
 
     for (const categoria of categorias) {
-      const resultadoCategoria = await this._buscarNaInterface(consulta, categoria, 'Todos');
+      const resultadoCategoria = await this._buscarEscopo(consulta, categoria, 'Todos');
       buscas++;
       if (!resultadoCategoria.completa) {
-        throw new Error(`A categoria "${categoria}" não pôde ser validada para a busca "${consulta}".`);
+        throw anotarErroColeta(new Error(`A categoria "${categoria}" não pôde ser validada para a busca "${consulta}".`), {
+          query: consulta,
+          category: categoria,
+          condition: 'Todos',
+          observedResults: resultadoCategoria.produtos?.length
+        });
       }
 
       let grupos = [{ produtos: resultadoCategoria.produtos, condicao: 'Todos' }];
@@ -537,25 +606,35 @@ class IfontePublicCrawler {
         grupos = [];
         const encontradosPorCondicao = new Set();
         for (const condicao of condicoes) {
-          const resultadoCondicao = await this._buscarNaInterface(consulta, categoria, condicao);
+          const resultadoCondicao = await this._buscarEscopo(consulta, categoria, condicao);
           buscas++;
           if (!resultadoCondicao.completa ||
               resultadoCondicao.produtos.length === LIMITE_RESULTADOS_VITRINE) {
-            throw new Error(`A combinação "${categoria}/${condicao}" continua no limite de resultados.`);
+            throw anotarErroColeta(new Error(`A combinação "${categoria}/${condicao}" continua no limite de resultados.`), {
+              query: consulta,
+              category: categoria,
+              condition: condicao,
+              observedResults: resultadoCondicao.produtos?.length
+            });
           }
           grupos.push({ produtos: resultadoCondicao.produtos, condicao });
           for (const produto of resultadoCondicao.produtos) encontradosPorCondicao.add(chaveCartao(produto));
         }
         for (const produto of resultadoCategoria.produtos) {
           if (!encontradosPorCondicao.has(chaveCartao(produto))) {
-            throw new Error(`As condições não cobriram todos os resultados de "${categoria}".`);
+            throw anotarErroColeta(new Error(`As condições não cobriram todos os resultados de "${categoria}".`), {
+              query: consulta,
+              category: categoria,
+              condition: 'Todos',
+              observedResults: resultadoCategoria.produtos.length
+            });
           }
         }
       }
 
       for (const grupo of grupos) {
         for (const produto of grupo.produtos) idsPorCategoria.add(chaveCartao(produto));
-        await this._processarCartoes(
+        await this._processarEscopo(
           marca,
           consulta,
           categoria,
@@ -583,32 +662,49 @@ class IfontePublicCrawler {
     const condicoes = await this._listarCondicoes();
     let paginas = 0;
     for (const categoria of categorias) {
-      const base = await this._buscarNaInterface('', categoria, 'Todos');
+      const base = await this._buscarEscopo('', categoria, 'Todos');
       paginas++;
-      if (!base.completa) throw new Error(`A categoria "${categoria}" não foi coletada completamente.`);
+      if (!base.completa) {
+        throw anotarErroColeta(new Error(`A categoria "${categoria}" não foi coletada completamente.`), {
+          query: '',
+          category: categoria,
+          condition: 'Todos',
+          observedResults: base.produtos?.length
+        });
+      }
 
       let grupos = [{ produtos: base.produtos, condicao: 'Todos' }];
       if (base.produtos.length === LIMITE_RESULTADOS_VITRINE) {
         grupos = [];
         const encontradosPorCondicao = new Set();
         for (const condicao of condicoes) {
-          const resultado = await this._buscarNaInterface('', categoria, condicao);
+          const resultado = await this._buscarEscopo('', categoria, condicao);
           paginas++;
           if (!resultado.completa || resultado.produtos.length === LIMITE_RESULTADOS_VITRINE) {
-            throw new Error(`A combinação "${categoria}/${condicao}" continua no limite de resultados.`);
+            throw anotarErroColeta(new Error(`A combinação "${categoria}/${condicao}" continua no limite de resultados.`), {
+              query: '',
+              category: categoria,
+              condition: condicao,
+              observedResults: resultado.produtos?.length
+            });
           }
           grupos.push({ produtos: resultado.produtos, condicao });
           for (const produto of resultado.produtos) encontradosPorCondicao.add(chaveCartao(produto));
         }
         for (const produto of base.produtos) {
           if (!encontradosPorCondicao.has(chaveCartao(produto))) {
-            throw new Error(`As condições não cobriram todos os resultados de "${categoria}".`);
+            throw anotarErroColeta(new Error(`As condições não cobriram todos os resultados de "${categoria}".`), {
+              query: '',
+              category: categoria,
+              condition: 'Todos',
+              observedResults: base.produtos.length
+            });
           }
         }
       }
 
       for (const grupo of grupos) {
-        await this._processarCartoes(null, '', categoria, grupo.condicao, grupo.produtos);
+        await this._processarEscopo(null, '', categoria, grupo.condicao, grupo.produtos);
       }
     }
 
@@ -618,6 +714,64 @@ class IfontePublicCrawler {
     ]));
     this.paginasCatalogo = paginas;
     return { paginas, produtos: this.catalogoPublicoPorMarca };
+  }
+
+  async coletarEscopoManual({ query, category, condition } = {}) {
+    const consulta = typeof query === 'string' ? query.trim() : '';
+    const escopo = {
+      query: consulta,
+      category: texto(category),
+      condition: texto(condition),
+      observedResults: 0,
+      resultLimit: LIMITE_RESULTADOS_VITRINE
+    };
+
+    try {
+      if (!consulta) throw new Error('A busca manual exige um termo não vazio.');
+      await this._abrirPagina();
+      const categorias = await this._listarCategorias();
+      const condicoes = ['Todos', ...await this._listarCondicoes()];
+      if (!categorias.includes(escopo.category)) {
+        throw new Error(`Categoria pública inválida: "${escopo.category}".`);
+      }
+      if (!condicoes.includes(escopo.condition)) {
+        throw new Error(`Condição pública inválida: "${escopo.condition}".`);
+      }
+
+      const resultado = await this._buscarEscopo(consulta, escopo.category, escopo.condition);
+      escopo.observedResults = Array.isArray(resultado?.produtos) ? resultado.produtos.length : 0;
+      if (resultado?.completa !== true || !Array.isArray(resultado.produtos)) {
+        throw anotarErroColeta(new Error(resultado?.erro || 'A lista pública não foi confirmada como completa.'), escopo);
+      }
+      if (escopo.observedResults >= LIMITE_RESULTADOS_VITRINE) {
+        throw anotarErroColeta(new Error('A busca atingiu o limite visível da vitrine pública.'), escopo);
+      }
+
+      const ids = new Set();
+      for (const cartao of resultado.produtos) {
+        const marca = classificarMarca(cartao.nome);
+        if (!marca) {
+          throw anotarErroColeta(new Error(`Produto sem marca permitida: "${cartao.nome}".`), escopo);
+        }
+        await this._processarEscopo(marca, consulta, escopo.category, escopo.condition, [cartao]);
+        const produto = this.cartoesPorChave.get(chaveCartao(cartao))?.detalhe;
+        if (!produto?.sourceProductId || ids.has(produto.sourceProductId)) {
+          throw anotarErroColeta(new Error(`ID público ausente ou duplicado para "${cartao.nome}".`), escopo);
+        }
+        ids.add(produto.sourceProductId);
+      }
+
+      return {
+        query: consulta,
+        category: escopo.category,
+        condition: escopo.condition,
+        pages: 1,
+        observedResults: escopo.observedResults,
+        products: [...ids].map(id => this.detalhesPorId.get(id))
+      };
+    } catch (error) {
+      throw anotarErroColeta(error, error?.scope || escopo);
+    }
   }
 
   async listarMarca(marca) {
@@ -661,13 +815,21 @@ class IfontePublicCrawler {
         erro: ''
       };
     } catch (erro) {
-      if (erro.status === 429) throw erro;
+      const erroColeta = anotarErroColeta(erro, erro.scope || {
+        query: '',
+        category: '',
+        condition: '',
+        observedResults: 0
+      });
+      if (erro.status === 429) throw erroColeta;
       return {
         completa: false,
         paginas,
         produtos: [],
         cobertura: coberturaVazia(),
-        erro: erro.message || 'Falha ao extrair os produtos da interface pública.'
+        erro: erro.message || 'Falha ao extrair os produtos da interface pública.',
+        failureCode: erroColeta.failureCode,
+        scope: erroColeta.scope
       };
     }
   }
