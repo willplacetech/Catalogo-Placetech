@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const Produto = require('../models/Produto');
+const IfonteSyncExecution = require('../models/IfonteSyncExecution');
 const rotasProdutos = require('../routes/produtos');
 
 let criarRotasIfonte;
@@ -17,7 +18,12 @@ test('histórico iFonte exige admin e limita consulta a 100 execuções', async 
   const segredoAnterior = process.env.JWT_SECRET;
   process.env.JWT_SECRET = 'test-secret';
   let limiteUsado;
-  const execucoes = [{ status: 'completed' }];
+  const execucoes = [{
+    status: 'failed',
+    trigger: 'manual_preview',
+    scope: { query: 'iPhone', category: 'Celulares', condition: 'Novo' },
+    failureCode: 'RESULT_LIMIT'
+  }];
   const modelo = {
     find() {
       return {
@@ -46,6 +52,11 @@ test('histórico iFonte exige admin e limita consulta a 100 execuções', async 
     const tokenAdmin = jwt.sign({ perfil: 'admin' }, process.env.JWT_SECRET);
     const invalido = await fetch(`${base}?limite=101`, { headers: { authorization: `Bearer ${tokenAdmin}` } });
     assert.equal(invalido.status, 400);
+
+    const padrao = await fetch(base, { headers: { authorization: `Bearer ${tokenAdmin}` } });
+    assert.equal(padrao.status, 200);
+    assert.deepEqual(await padrao.json(), { execucoes });
+    assert.equal(limiteUsado, 30);
 
     const autorizado = await fetch(`${base}?limite=100`, { headers: { authorization: `Bearer ${tokenAdmin}` } });
     assert.equal(autorizado.status, 200);
@@ -94,9 +105,9 @@ function criarSnapshotDeTeste(produtosPorMarca = 1) {
   return { snapshot: { version: 1, products }, cobertura };
 }
 
-function criarAppSnapshot(aplicadorSnapshot, modeloExecucao = {}) {
+function criarAppSnapshot(aplicadorSnapshot, modeloExecucao = {}, aplicadorManual = null) {
   const app = express();
-  app.use('/api/ifonte', criarRotasIfonte(modeloExecucao, { aplicadorSnapshot }));
+  app.use('/api/ifonte', criarRotasIfonte(modeloExecucao, { aplicadorSnapshot, aplicadorManual }));
   app.use(express.json({ limit: '2mb' }));
   return app;
 }
@@ -297,6 +308,238 @@ test('endpoint antigo de sincronização retorna 410 sem aplicar', async () => {
   } finally {
     if (segredoAnterior === undefined) delete process.env.JWT_SECRET;
     else process.env.JWT_SECRET = segredoAnterior;
+  }
+});
+
+test('diagnostic endpoint requires token and persists bounded scope', async () => {
+  const segredoAnterior = process.env.IFONTE_SYNC_TOKEN;
+  process.env.IFONTE_SYNC_TOKEN = 'token-de-teste-nao-produção';
+  const registros = [];
+  const modelo = { async create(dados) { registros.push(dados); return dados; } };
+  const app = criarAppSnapshot(null, modelo);
+  const payload = {
+    failureCode: 'RESULT_LIMIT',
+    message: 'A lista excedeu o limite visível.',
+    trigger: 'scheduled',
+    scope: {
+      query: 'Fones',
+      category: 'Fones',
+      condition: 'Novo',
+      observedResults: 20,
+      resultLimit: 20
+    }
+  };
+  try {
+    await comServidor(app, async base => {
+      for (const authorization of [undefined, 'Bearer inválido']) {
+        const resposta = await fetch(`${base}/api/ifonte/diagnostics`, {
+          method: 'POST',
+          headers: authorization ? { authorization } : {},
+          body: JSON.stringify(payload)
+        });
+        assert.equal(resposta.status, 401);
+      }
+
+      const limiteExcedido = await fetch(`${base}/api/ifonte/diagnostics`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer token-de-teste-nao-produção',
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...payload,
+          scope: { ...payload.scope, query: 'q'.repeat(201) }
+        })
+      });
+      assert.equal(limiteExcedido.status, 400);
+
+      const resposta = await fetch(`${base}/api/ifonte/diagnostics`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer token-de-teste-nao-produção',
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      assert.equal(resposta.status, 201);
+      assert.equal(registros.length, 1);
+      assert.equal(registros[0].mode, 'diagnostic');
+      assert.equal(registros[0].failureCode, 'RESULT_LIMIT');
+      assert.equal(registros[0].scope.observedResults, 20);
+      assert.equal(registros[0].falhas[0].mensagem.length <= 500, true);
+    });
+
+    const invalida = new IfonteSyncExecution({
+      mode: 'diagnostic',
+      status: 'failed',
+      startedAt: new Date(),
+      failureCode: 'x'.repeat(41),
+      falhas: [{ mensagem: 'Falha de teste.' }]
+    });
+    await assert.rejects(invalida.validate());
+  } finally {
+    if (segredoAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
+    else process.env.IFONTE_SYNC_TOKEN = segredoAnterior;
+  }
+});
+
+test('manual preview returns classifications without repository writes', async () => {
+  const segredoAnterior = process.env.IFONTE_SYNC_TOKEN;
+  process.env.IFONTE_SYNC_TOKEN = 'token-de-teste-nao-produção';
+  const registros = [];
+  let previewCalls = 0;
+  let syncCalls = 0;
+  const app = criarAppSnapshot(null, {
+    async create(dados) { registros.push(dados); return dados; }
+  }, {
+    async preview(input) {
+      previewCalls++;
+      assert.equal(input.scope.query, 'iPhone 18');
+      return {
+        scope: input.scope,
+        candidates: [{ sourceProductId: 'new-1', status: 'missing' }],
+        totals: { missing: 1 }
+      };
+    },
+    async sync() { syncCalls++; assert.fail('preview não pode sincronizar'); }
+  });
+  const scope = {
+    query: 'iPhone 18',
+    category: 'Celulares',
+    condition: 'Novo',
+    observedResults: 1,
+    resultLimit: 20
+  };
+  try {
+    await comServidor(app, async base => {
+      const resposta = await fetch(`${base}/api/ifonte/manual-preview`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer token-de-teste-nao-produção',
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          scope,
+          products: [{
+            sourceProductId: 'new-1',
+            nome: 'iPhone 18 Pro',
+            marca: 'Apple',
+            imagem: 'https://ifonte.com/imagens/migradas/iphone.webp',
+            precoMinimo: 7600,
+            ofertas: [{ condicao: 'Novo', cor: 'Preto', armazenamento: '256GB', preco: 7600 }]
+          }]
+        })
+      });
+      assert.equal(resposta.status, 200);
+      const body = await resposta.json();
+      assert.deepEqual(body.candidates, [{ sourceProductId: 'new-1', status: 'missing' }]);
+      assert.equal(body.execucao.trigger, 'manual_preview');
+    });
+    assert.equal(previewCalls, 1);
+    assert.equal(syncCalls, 0);
+    assert.equal(registros.length, 1);
+    assert.equal(registros[0].mode, 'dry_run');
+    assert.equal(registros[0].totals.missing, 1);
+  } finally {
+    if (segredoAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
+    else process.env.IFONTE_SYNC_TOKEN = segredoAnterior;
+  }
+});
+
+test('manual sync inserts only missing drafts', async () => {
+  const segredoAnterior = process.env.IFONTE_SYNC_TOKEN;
+  process.env.IFONTE_SYNC_TOKEN = 'token-de-teste-nao-produção';
+  const registros = [];
+  let syncCalls = 0;
+  const app = criarAppSnapshot(null, {
+    async create(dados) { registros.push(dados); return dados; }
+  }, {
+    async preview() { assert.fail('sync não deve chamar preview'); },
+    async sync(input) {
+      syncCalls++;
+      return {
+        status: 'completed',
+        scope: input.scope,
+        candidates: [{ sourceProductId: 'new-1', status: 'missing', created: true }],
+        totals: { missing: 1, created: 1 }
+      };
+    }
+  });
+  const body = {
+    scope: {
+      query: 'iPhone 18',
+      category: 'Celulares',
+      condition: 'Novo',
+      observedResults: 1,
+      resultLimit: 20
+    },
+    products: [{
+      sourceProductId: 'new-1',
+      nome: 'iPhone 18 Pro',
+      marca: 'Apple',
+      imagem: 'https://ifonte.com/imagens/migradas/iphone.webp',
+      precoMinimo: 7600,
+      ofertas: [{ condicao: 'Novo', cor: 'Preto', armazenamento: '256GB', preco: 7600 }]
+    }]
+  };
+  try {
+    await comServidor(app, async base => {
+      const resposta = await fetch(`${base}/api/ifonte/manual-sync`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer token-de-teste-nao-produção',
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      assert.equal(resposta.status, 200);
+      const data = await resposta.json();
+      assert.equal(data.execucao.trigger, 'manual_sync');
+      assert.equal(data.execucao.status, 'completed');
+    });
+    assert.equal(syncCalls, 1);
+    assert.equal(registros[0].mode, 'apply');
+    assert.equal(registros[0].trigger, 'manual_sync');
+  } finally {
+    if (segredoAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
+    else process.env.IFONTE_SYNC_TOKEN = segredoAnterior;
+  }
+});
+
+test('manual routes reject malformed or oversized payloads without writes', async () => {
+  const segredoAnterior = process.env.IFONTE_SYNC_TOKEN;
+  process.env.IFONTE_SYNC_TOKEN = 'token-de-teste-nao-produção';
+  let chamadas = 0;
+  const app = criarAppSnapshot(null, { async create() { chamadas++; } }, {
+    async preview() { chamadas++; return {}; },
+    async sync() { chamadas++; return {}; }
+  });
+  try {
+    await comServidor(app, async base => {
+      const inválida = await fetch(`${base}/api/ifonte/manual-sync`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer token-de-teste-nao-produção',
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ scope: { query: '' }, products: [] })
+      });
+      assert.equal(inválida.status, 400);
+
+      const grande = await fetch(`${base}/api/ifonte/manual-preview`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer token-de-teste-nao-produção',
+          'content-type': 'application/json'
+        },
+        body: `{"payload":"${'x'.repeat(10 * 1024 * 1024)}"}`
+      });
+      assert.equal(grande.status, 413);
+    });
+    assert.equal(chamadas, 0);
+  } finally {
+    if (segredoAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
+    else process.env.IFONTE_SYNC_TOKEN = segredoAnterior;
   }
 });
 

@@ -2,7 +2,16 @@ const mongoose = require('mongoose');
 
 const ErroSchema = new mongoose.Schema({
   marca: { type: String, trim: true },
+  failureCode: { type: String, trim: true, maxlength: 40 },
   mensagem: { type: String, required: true, maxlength: 500 }
+}, { _id: false });
+
+const EscopoSchema = new mongoose.Schema({
+  query: { type: String, trim: true, maxlength: 200, default: '' },
+  category: { type: String, trim: true, maxlength: 120, default: '' },
+  condition: { type: String, trim: true, maxlength: 80, default: '' },
+  observedResults: { type: Number, min: 0, max: 20, default: 0 },
+  resultLimit: { type: Number, min: 1, max: 20, default: 20 }
 }, { _id: false });
 
 const MarcaSchema = new mongoose.Schema({
@@ -31,12 +40,24 @@ const TotaisSchema = new mongoose.Schema({
   updated: { type: Number, min: 0, default: 0 },
   drafts: { type: Number, min: 0, default: 0 },
   ambiguous: { type: Number, min: 0, default: 0 },
-  notFound: { type: Number, min: 0, default: 0 }
+  notFound: { type: Number, min: 0, default: 0 },
+  missing: { type: Number, min: 0, default: 0 },
+  already_tracked: { type: Number, min: 0, default: 0 },
+  catalog_match: { type: Number, min: 0, default: 0 },
+  invalid: { type: Number, min: 0, default: 0 },
+  created: { type: Number, min: 0, default: 0 }
 }, { _id: false });
 
 const IfonteSyncExecutionSchema = new mongoose.Schema({
-  mode: { type: String, enum: ['dry_run', 'apply'], required: true },
-  status: { type: String, enum: ['running', 'dry_run', 'completed', 'partial', 'failed'], required: true },
+  mode: { type: String, enum: ['dry_run', 'apply', 'diagnostic'], required: true },
+  trigger: {
+    type: String,
+    enum: ['scheduled', 'manual_preview', 'manual_sync'],
+    default: 'scheduled'
+  },
+  scope: { type: EscopoSchema, default: undefined },
+  failureCode: { type: String, trim: true, maxlength: 40 },
+  status: { type: String, enum: ['running', 'dry_run', 'completed', 'partial', 'failed', 'blocked'], required: true },
   startedAt: { type: Date, required: true },
   completedAt: Date,
   brands: { type: [MarcaSchema], default: [] },

@@ -15,15 +15,15 @@ const { requireAuth } = require('./middleware/auth');
 const { validarOpenAI, completarOpenAI } = require('./utils/openaiLista');
 const Produto = require('./models/Produto');
 const IfonteSyncExecution = require('./models/IfonteSyncExecution');
-const { criarAplicadorSnapshot } = require('./services/ifonteSync');
+const { criarAplicadorSnapshot, criarAplicadorManualIfonte } = require('./services/ifonteSync');
 const { criarRepositorioIfonte } = require('./services/ifonteRepository');
 const criarRotasIfonte = require('./routes/ifonte');
 
 const app = express();
-const aplicadorSnapshot = criarAplicadorSnapshot({
-  repository: criarRepositorioIfonte({ Produto, Execucao: IfonteSyncExecution })
-});
-const rotasIfonte = criarRotasIfonte(IfonteSyncExecution, { aplicadorSnapshot });
+const repositoryIfonte = criarRepositorioIfonte({ Produto, Execucao: IfonteSyncExecution });
+const aplicadorSnapshot = criarAplicadorSnapshot({ repository: repositoryIfonte });
+const aplicadorManual = criarAplicadorManualIfonte({ repository: repositoryIfonte });
+const rotasIfonte = criarRotasIfonte(IfonteSyncExecution, { aplicadorSnapshot, aplicadorManual });
 
 // 🛡️ Confia no proxy do Render (X-Forwarded-For)
 app.set('trust proxy', 1);
