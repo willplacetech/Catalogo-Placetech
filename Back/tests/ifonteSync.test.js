@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 
 let criarSincronizador;
 let criarAplicadorSnapshot;
+let criarAplicadorManualIfonte;
 try {
-  ({ criarSincronizador, criarAplicadorSnapshot } = require('../services/ifonteSync'));
+  ({ criarSincronizador, criarAplicadorSnapshot, criarAplicadorManualIfonte } = require('../services/ifonteSync'));
 } catch (erro) {
   if (erro.code !== 'MODULE_NOT_FOUND') throw erro;
 }
@@ -116,6 +117,34 @@ function coberturaDoSnapshot(snapshot) {
     itensForaDaBuscaMarca: 0,
     itensDaBuscaForaDoCatalogo: 0
   }]));
+}
+
+function produtoManual(overrides = {}) {
+  const nome = overrides.nome || 'iPhone 18 Pro 256GB';
+  return {
+    sourceProductId: overrides.sourceProductId || 'manual-1',
+    nome,
+    marca: overrides.marca || 'Apple',
+    imagem: overrides.imagem || produtoFonte.imagem,
+    precoMinimo: overrides.precoMinimo ?? 7600,
+    ofertas: overrides.ofertas || [{
+      condicao: 'Novo',
+      cor: 'Titânio Natural',
+      armazenamento: '256GB',
+      preco: 7600
+    }]
+  };
+}
+
+function escopoManual(products, overrides = {}) {
+  return {
+    query: 'iPhone 18',
+    category: 'Celulares',
+    condition: 'Novo',
+    observedResults: products.length,
+    resultLimit: 20,
+    ...overrides
+  };
 }
 
 function produtoSnapshot(overrides = {}) {
@@ -713,6 +742,205 @@ test('produto removido do snapshot não é apagado nem desativado', async () => 
     }
   }).executar({ snapshot, cobertura: coberturaDoSnapshot(snapshot) });
   assert.deepEqual(chamadas, []);
+});
+
+test('manual preview classifies missing tracked matching ambiguous and invalid products', async () => {
+  assert.equal(typeof criarAplicadorManualIfonte, 'function');
+  const produtos = [
+    produtoManual({ sourceProductId: 'missing' }),
+    produtoManual({ sourceProductId: 'tracked', nome: 'iPhone 17 Pro Max 256GB' }),
+    produtoManual({ sourceProductId: 'match', nome: 'Redmi Note 14 256GB', marca: 'Xiaomi' }),
+    produtoManual({
+      sourceProductId: 'ambiguous',
+      nome: 'iPhone 17 Pro Max 256GB',
+      ofertas: [
+        { condicao: 'Novo', cor: 'Titânio Natural', armazenamento: '256GB', preco: 7600 }
+      ]
+    }),
+    produtoManual({ sourceProductId: 'invalid', precoMinimo: 0 })
+  ];
+  const catalogoManual = [
+    catalogo[0],
+    {
+      _id: 'xiaomi-product',
+      nome: 'Redmi Note 14',
+      marca: 'Xiaomi',
+      categoria: 'Lacrado',
+      variants: [{
+        _id: 'xiaomi-variant',
+        cor: 'Titânio Natural',
+        capacidade: '256GB',
+        preco: 1000
+      }]
+    },
+    {
+      ...catalogo[0],
+      _id: 'produto-ambiguous',
+      variants: [
+        { _id: 'variant-a', cor: 'Titânio Natural', capacidade: '256GB', preco: 9000 },
+        { _id: 'variant-b', cor: 'Titânio Natural', capacidade: '256GB', preco: 9100 }
+      ]
+    }
+  ];
+  const escritas = [];
+  const resultado = await criarAplicadorManualIfonte({
+    repository: {
+      async listarCatalogo() { return catalogoManual; },
+      async rascunhoExiste(id) { return id === 'tracked'; },
+      async criarRascunho(draft) { escritas.push(draft); }
+    }
+  }).preview({ scope: escopoManual(produtos), products: produtos });
+
+  assert.deepEqual(resultado.candidates.map(item => item.status), [
+    'missing', 'already_tracked', 'catalog_match', 'ambiguous', 'invalid'
+  ]);
+  assert.deepEqual(escritas, []);
+});
+
+test('manual sync inserts only missing products as unavailable drafts', async () => {
+  const produto = produtoManual({ sourceProductId: 'new-product' });
+  const escritas = [];
+  const resultado = await criarAplicadorManualIfonte({
+    repository: {
+      async listarCatalogo() { return []; },
+      async rascunhoExiste() { return false; },
+      async criarRascunho(draft) { escritas.push(draft); return true; },
+      async atualizarProdutoParaRascunho() { assert.fail('não deve alterar produto existente'); },
+      async atualizarCustoVariante() { assert.fail('não deve alterar custo existente'); },
+      async atualizarCustoLegado() { assert.fail('não deve alterar custo legado'); }
+    }
+  }).sync({ scope: escopoManual([produto]), products: [produto] });
+
+  assert.equal(resultado.status, 'completed');
+  assert.deepEqual(resultado.candidates.map(item => item.status), ['missing']);
+  assert.equal(resultado.candidates[0].created, true);
+  assert.equal(escritas.length, 1);
+  assert.equal(escritas[0].ifonteSync.sourceProductId, 'new-product');
+  assert.equal(escritas[0].catalogoStatus, 'rascunho');
+  assert.equal(escritas[0].disponivel, false);
+  assert.equal(escritas[0].variants[0].estoque, 0);
+  assert.equal(escritas[0].variants[0].disponivel, false);
+});
+
+test('manual sync is idempotent for a tracked source ID', async () => {
+  const produto = produtoManual({ sourceProductId: 'already-synced' });
+  let tentativasDeCriacao = 0;
+  const resultado = await criarAplicadorManualIfonte({
+    repository: {
+      async listarCatalogo() { return []; },
+      async rascunhoExiste() { return true; },
+      async criarRascunho() { tentativasDeCriacao++; }
+    }
+  }).sync({ scope: escopoManual([produto]), products: [produto] });
+
+  assert.equal(tentativasDeCriacao, 0);
+  assert.equal(resultado.status, 'completed');
+  assert.deepEqual(resultado.candidates.map(item => item.status), ['already_tracked']);
+});
+
+test('manual sync writes nothing for an incomplete or ambiguous scope', async () => {
+  const produto = produtoManual({ sourceProductId: 'candidate' });
+  for (const caso of [
+    {
+      scope: escopoManual([produto], { observedResults: 20 }),
+      catalog: []
+    },
+    {
+      scope: escopoManual([produto]),
+      catalog: [{
+        ...catalogo[0],
+        variants: [
+          { _id: 'variant-a', cor: 'Titânio Natural', capacidade: '256GB', preco: 9000 },
+          { _id: 'variant-b', cor: 'Titânio Natural', capacidade: '256GB', preco: 9100 }
+        ]
+      }],
+      product: produtoManual({ sourceProductId: 'candidate', nome: 'iPhone 17 Pro Max 256GB' })
+    },
+    {
+      scope: escopoManual([produto, produto]),
+      catalog: []
+    }
+  ]) {
+    const escritas = [];
+    const products = caso.product ? [caso.product] : caso.scope.observedResults === 20
+      ? [produto] : caso.scope.observedResults === 2 ? [produto, produto] : [produto];
+    const resultado = await criarAplicadorManualIfonte({
+      repository: {
+        async listarCatalogo() { return caso.catalog; },
+        async rascunhoExiste() { return false; },
+        async criarRascunho(draft) { escritas.push(draft); }
+      }
+    }).sync({ scope: caso.scope, products });
+    assert.notEqual(resultado.status, 'completed');
+    assert.deepEqual(escritas, []);
+  }
+});
+
+test('manual sync validates every candidate before inserting the first draft', async () => {
+  const products = [
+    produtoManual({ sourceProductId: 'valid-first' }),
+    produtoManual({ sourceProductId: 'invalid-second', imagem: 'https://example.com/image.jpg' })
+  ];
+  const escritas = [];
+  const resultado = await criarAplicadorManualIfonte({
+    repository: {
+      async listarCatalogo() { return []; },
+      async rascunhoExiste() { return false; },
+      async criarRascunho(draft) { escritas.push(draft); }
+    }
+  }).sync({ scope: escopoManual(products), products });
+
+  assert.equal(resultado.status, 'blocked');
+  assert.deepEqual(resultado.candidates.map(item => item.status), ['missing', 'invalid']);
+  assert.deepEqual(escritas, []);
+});
+
+test('manual sync blocks missing IDs invalid prices and invalid offers', async () => {
+  const invalidProducts = [
+    { ...produtoManual({ sourceProductId: 'ignored' }), sourceProductId: '' },
+    produtoManual({ sourceProductId: 'invalid-minimum', precoMinimo: 0 }),
+    produtoManual({ sourceProductId: 'invalid-offer', ofertas: [] }),
+    produtoManual({
+      sourceProductId: 'invalid-offer-price',
+      ofertas: [{ condicao: 'Novo', cor: 'Natural', armazenamento: '256GB', preco: 0 }]
+    })
+  ];
+  for (const product of invalidProducts) {
+    const escritas = [];
+    const resultado = await criarAplicadorManualIfonte({
+      repository: {
+        async listarCatalogo() { return []; },
+        async rascunhoExiste() { return false; },
+        async criarRascunho(draft) { escritas.push(draft); }
+      }
+    }).sync({ scope: escopoManual([product]), products: [product] });
+    assert.equal(resultado.status, 'blocked');
+    assert.equal(resultado.candidates[0].status, 'invalid');
+    assert.deepEqual(escritas, []);
+  }
+});
+
+test('manual sync reclassifies a candidate immediately before insertion', async () => {
+  const product = produtoManual({
+    sourceProductId: 'catalog-race',
+    nome: 'iPhone 17 Pro Max 256GB'
+  });
+  let catalogReads = 0;
+  let createCalls = 0;
+  const resultado = await criarAplicadorManualIfonte({
+    repository: {
+      async listarCatalogo() {
+        catalogReads++;
+        return catalogReads === 1 ? [] : [catalogo[0]];
+      },
+      async rascunhoExiste() { return false; },
+      async criarRascunho() { createCalls++; }
+    }
+  }).sync({ scope: escopoManual([product]), products: [product] });
+
+  assert.equal(resultado.status, 'completed');
+  assert.equal(resultado.candidates[0].status, 'catalog_match');
+  assert.equal(createCalls, 0);
 });
 
 test('snapshot incompleto não grava produtos', async () => {

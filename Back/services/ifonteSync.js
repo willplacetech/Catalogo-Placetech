@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { corresponderOfertaIfonte, identificarProduto } = require('../utils/variantes');
-const { validarImagemIfonte } = require('./ifontePublicCrawler');
+const { classificarMarca, validarImagemIfonte } = require('./ifontePublicCrawler');
 const {
   normalizarSnapshot,
   consolidarCobertura,
@@ -334,6 +334,197 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
   };
 }
 
+function validarProdutoManualIfonte(produto) {
+  if (!produto || typeof produto !== 'object' || Array.isArray(produto)) return 'Produto inválido.';
+  if (typeof produto.sourceProductId !== 'string' || !produto.sourceProductId.trim()) return 'ID público ausente.';
+  if (typeof produto.nome !== 'string' || !produto.nome.trim() ||
+      !MARCAS.includes(produto.marca) || classificarMarca(produto.nome) !== produto.marca) {
+    return 'Identidade ou marca do produto inválida.';
+  }
+  if (typeof produto.imagem !== 'string' || !validarImagemIfonte(produto.imagem)) {
+    return 'Imagem pública inválida.';
+  }
+  if (!Number.isFinite(Number(produto.precoMinimo)) || Number(produto.precoMinimo) <= 0) {
+    return 'Preço mínimo inválido.';
+  }
+  if (!Array.isArray(produto.ofertas) || produto.ofertas.length === 0 ||
+      produto.ofertas.some(oferta => !oferta || typeof oferta.condicao !== 'string' ||
+        !oferta.condicao.trim() || !Number.isFinite(Number(oferta.preco)) || Number(oferta.preco) <= 0 ||
+        typeof oferta.cor !== 'string' || typeof oferta.armazenamento !== 'string')) {
+    return 'Ofertas públicas inválidas.';
+  }
+  return null;
+}
+
+function validarEscopoManualIfonte(scope, products) {
+  if (!scope || typeof scope !== 'object' || Array.isArray(scope) ||
+      typeof scope.query !== 'string' || !scope.query.trim() ||
+      typeof scope.category !== 'string' || !scope.category.trim() ||
+      typeof scope.condition !== 'string' || !scope.condition.trim() ||
+      scope.resultLimit !== 20 || !Number.isInteger(scope.observedResults) ||
+      scope.observedResults < 0 || scope.observedResults >= scope.resultLimit ||
+      !Array.isArray(products) || products.length !== scope.observedResults) {
+    return 'Escopo manual incompleto ou potencialmente truncado.';
+  }
+  return null;
+}
+
+async function classificarProdutosManuais(repository, catalogo, products) {
+  const quantidadesPorId = new Map();
+  for (const produto of products) {
+    const id = typeof produto?.sourceProductId === 'string' ? produto.sourceProductId.trim() : '';
+    if (id) quantidadesPorId.set(id, (quantidadesPorId.get(id) || 0) + 1);
+  }
+
+  const candidates = [];
+  for (const produto of products) {
+    const id = typeof produto?.sourceProductId === 'string' ? produto.sourceProductId.trim() : '';
+    let reason = validarProdutoManualIfonte(produto);
+    if (!reason && quantidadesPorId.get(id) > 1) reason = 'ID público duplicado no escopo.';
+    if (reason) {
+      candidates.push({ sourceProductId: id || null, name: produto?.nome || null, status: 'invalid', reason });
+      continue;
+    }
+
+    const trackedInCatalog = catalogo.some(item => item.ifonteSync?.sourceProductId === id);
+    const trackedInRepository = repository.rascunhoExiste
+      ? await repository.rascunhoExiste(id)
+      : trackedInCatalog;
+    if (trackedInCatalog || trackedInRepository) {
+      candidates.push({ sourceProductId: id, name: produto.nome, status: 'already_tracked' });
+      continue;
+    }
+
+    const matches = produto.ofertas.map(oferta => corresponderOfertaIfonte({
+      ...oferta,
+      nome: produto.nome,
+      marca: produto.marca
+    }, catalogo));
+    const ambiguous = matches.find(match => match.status === 'ambiguous');
+    if (ambiguous) {
+      candidates.push({ sourceProductId: id, name: produto.nome, status: 'ambiguous', reason: ambiguous.motivo });
+    } else if (matches.some(match => match.modeloEncontrado)) {
+      candidates.push({ sourceProductId: id, name: produto.nome, status: 'catalog_match' });
+    } else {
+      candidates.push({ sourceProductId: id, name: produto.nome, status: 'missing' });
+    }
+  }
+  return candidates;
+}
+
+function totaisCandidatosManuais(candidates) {
+  return candidates.reduce((totals, candidate) => {
+    totals[candidate.status] = (totals[candidate.status] || 0) + 1;
+    if (candidate.created) totals.created = (totals.created || 0) + 1;
+    return totals;
+  }, {});
+}
+
+function criarAplicadorManualIfonte({ repository, clock = () => new Date() }) {
+  if (!repository || typeof repository.listarCatalogo !== 'function' ||
+      typeof repository.criarRascunho !== 'function') {
+    throw new Error('Repositório manual incompleto.');
+  }
+
+  async function analisar(scope, products) {
+    const scopeError = validarEscopoManualIfonte(scope, products);
+    if (scopeError) {
+      const lista = Array.isArray(products) ? products : [];
+      return {
+        scope,
+        candidates: lista.map(produto => ({
+          sourceProductId: produto?.sourceProductId || null,
+          name: produto?.nome || null,
+          status: 'invalid',
+          reason: scopeError
+        })),
+        totals: { invalid: lista.length },
+        blocked: true
+      };
+    }
+    const catalogo = await repository.listarCatalogo();
+    const candidates = await classificarProdutosManuais(repository, catalogo, products);
+    const blocked = candidates.some(candidate =>
+      candidate.status === 'invalid' || candidate.status === 'ambiguous');
+    return { scope, candidates, totals: totaisCandidatosManuais(candidates), blocked };
+  }
+
+  return {
+    async preview({ scope, products } = {}) {
+      const resultado = await analisar(scope, products);
+      return {
+        scope: resultado.scope,
+        candidates: resultado.candidates,
+        totals: resultado.totals,
+        ...(resultado.blocked ? { status: 'blocked' } : {})
+      };
+    },
+
+    async sync({ scope, products } = {}) {
+      const resultado = await analisar(scope, products);
+      if (resultado.blocked) {
+        return {
+          status: 'blocked',
+          scope: resultado.scope,
+          candidates: resultado.candidates,
+          totals: resultado.totals
+        };
+      }
+
+      for (let index = 0; index < resultado.candidates.length; index++) {
+        const candidate = resultado.candidates[index];
+        if (candidate.status !== 'missing') continue;
+
+        const catalogoAtual = await repository.listarCatalogo();
+        const reavaliado = await classificarProdutosManuais(
+          repository,
+          catalogoAtual,
+          [products[index]]
+        );
+        if (reavaliado[0].status !== 'missing') {
+          resultado.candidates[index] = reavaliado[0];
+          if (['invalid', 'ambiguous'].includes(reavaliado[0].status)) {
+            return {
+              status: index === 0 ? 'blocked' : 'partial',
+              scope: resultado.scope,
+              candidates: resultado.candidates,
+              totals: totaisCandidatosManuais(resultado.candidates)
+            };
+          }
+          continue;
+        }
+
+        const draft = criarRascunho(products[index], products[index].ofertas, clock());
+        if (!draft) {
+          resultado.candidates[index] = {
+            ...candidate,
+            status: 'invalid',
+            reason: 'Não foi possível gerar um rascunho válido.'
+          };
+          return {
+            status: index === 0 ? 'blocked' : 'partial',
+            scope: resultado.scope,
+            candidates: resultado.candidates,
+            totals: totaisCandidatosManuais(resultado.candidates)
+          };
+        }
+        const created = await repository.criarRascunho(draft);
+        resultado.candidates[index] = {
+          ...candidate,
+          ...(created === false ? { status: 'already_tracked' } : { created: true })
+        };
+      }
+
+      return {
+        status: 'completed',
+        scope: resultado.scope,
+        candidates: resultado.candidates,
+        totals: totaisCandidatosManuais(resultado.candidates)
+      };
+    }
+  };
+}
+
 function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
   if (!crawler || !repository) throw new Error('Coletor e repositório são obrigatórios.');
 
@@ -459,4 +650,10 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
   };
 }
 
-module.exports = { MARCAS, criarSincronizador, criarAplicadorSnapshot, criarRascunho };
+module.exports = {
+  MARCAS,
+  criarSincronizador,
+  criarAplicadorSnapshot,
+  criarAplicadorManualIfonte,
+  criarRascunho
+};
