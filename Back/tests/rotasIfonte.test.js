@@ -543,6 +543,63 @@ test('manual routes reject malformed or oversized payloads without writes', asyn
   }
 });
 
+test('manual routes return 400 for invalid product classifications', async () => {
+  const segredoAnterior = process.env.IFONTE_SYNC_TOKEN;
+  process.env.IFONTE_SYNC_TOKEN = 'token-de-teste-nao-produção';
+  const execucoes = [];
+  const app = criarAppSnapshot(null, {
+    async create(dados) { execucoes.push(dados); }
+  }, {
+    async preview({ scope }) {
+      return {
+        status: 'blocked',
+        scope,
+        candidates: [{ sourceProductId: 'invalid-1', status: 'invalid' }],
+        totals: { invalid: 1 }
+      };
+    },
+    async sync({ scope }) {
+      return {
+        status: 'blocked',
+        scope,
+        candidates: [{ sourceProductId: 'invalid-1', status: 'invalid' }],
+        totals: { invalid: 1 }
+      };
+    }
+  });
+  const body = {
+    scope: {
+      query: 'iPhone',
+      category: 'Celulares',
+      condition: 'Novo',
+      observedResults: 1,
+      resultLimit: 20
+    },
+    products: [{ sourceProductId: 'invalid-1' }]
+  };
+  try {
+    await comServidor(app, async base => {
+      for (const route of ['manual-preview', 'manual-sync']) {
+        const response = await fetch(`${base}/api/ifonte/${route}`, {
+          method: 'POST',
+          headers: {
+            authorization: 'Bearer token-de-teste-nao-produção',
+            'content-type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        assert.equal(response.status, 400);
+      }
+    });
+    assert.equal(execucoes.length, 2);
+    assert.ok(execucoes.every(execution => execution.status === 'blocked'));
+    assert.ok(execucoes.every(execution => execution.totals.invalid === 1));
+  } finally {
+    if (segredoAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
+    else process.env.IFONTE_SYNC_TOKEN = segredoAnterior;
+  }
+});
+
 test('publicação de rascunho exige admin e mantém indisponível até revisão da variante', async t => {
   const segredoAnterior = process.env.JWT_SECRET;
   process.env.JWT_SECRET = 'test-secret';
