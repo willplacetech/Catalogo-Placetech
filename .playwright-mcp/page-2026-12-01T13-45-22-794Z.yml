@@ -1,0 +1,117 @@
+- generic [ref=e8]:
+  - generic [ref=e9]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=e12]:
+    - button "Recolher o menu" [expanded] [ref=e13] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=e16] [cursor=pointer]:
+      - img "iFonte" [ref=e17]
+    - button "Abrir cotações de moedas" [ref=e28] [cursor=pointer]:
+      - generic [ref=e29]:
+        - generic [aria-hidden] [ref=e628]: ₮
+        - text: US$ 1 =
+      - generic [ref=e31]: 1,0012 USDT
+      - generic [ref=e32]: "-0,01%"
+      - generic [aria-hidden] [ref=e33]: ⌄
+    - generic [ref=e34]:
+      - link "Entrar" [ref=e35] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=e36] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=e40]:
+    - complementary "Navegação" [ref=e41]:
+      - generic [ref=e42]:
+        - navigation "Áreas" [ref=e43]:
+          - link "Início" [ref=e44] [cursor=pointer]:
+            - /url: "#/lojista"
+        - generic [ref=e48]:
+          - button "Como funciona" [ref=e49] [cursor=pointer]
+          - region "Conheça a iFonte" [ref=e52]:
+            - heading "Encontre seu próximo fornecedor" [level=3] [ref=e53]
+            - paragraph [ref=e54]: Crie sua conta para ver mais ofertas, seguir fornecedores e montar sua lista.
+            - generic [ref=e55]:
+              - link "Entrar" [ref=e56] [cursor=pointer]:
+                - /url: "#/conectar"
+              - link "Criar conta" [ref=e62] [cursor=pointer]:
+                - /url: "#/conectar?cadastro=1"
+        - region "Explorar por estado" [ref=e68]:
+          - heading "Explorar por estado" [level=3] [ref=e69]
+          - button "São Paulo" [pressed] [ref=e70] [cursor=pointer]
+    - main [ref=e72]:
+      - generic [ref=e435]:
+        - generic [ref=e436]:
+          - link "Liqd Finance" [ref=e438] [cursor=pointer]:
+            - /url: https://wa.me/5521969124963?text=Oi,%20vim%20do%20iFonte%20e%20quero%20saber%20mais%20sobre%20a%20Liqd%20Finance
+            - img "Liqd Finance"
+          - link "Bidaya Parfums" [ref=e440] [cursor=pointer]:
+            - /url: https://agatres.co/es/marca/bidaya/
+            - img "Bidaya Parfums"
+          - generic [ref=e441]:
+            - 'img "É oficial: agora a iFonte é grátis para todo lojista aprovado. Sem mensalidade, sem cobrança, acesso contínuo."'
+        - button "Banner anterior" [ref=e442] [cursor=pointer]
+        - button "Próximo banner" [ref=e445] [cursor=pointer]
+        - generic "Navegação dos banners" [ref=e448]:
+          - button "Ir para o banner 1" [ref=e449] [cursor=pointer]
+          - button "Ir para o banner 2" [ref=e450] [cursor=pointer]
+          - button "Ir para o banner 3" [ref=e451] [cursor=pointer]
+      - group "Categorias de produtos" [ref=e452]:
+        - generic [ref=e453]:
+          - button "Novo Lançamentos Apple" [ref=e454] [cursor=pointer]:
+            - strong [ref=e457]: Novo
+            - generic [ref=e458]: Lançamentos Apple
+          - button "Celulares" [pressed] [ref=e459] [cursor=pointer]
+          - button "Tablet" [ref=e463] [cursor=pointer]
+          - button "Computadores" [ref=e467] [cursor=pointer]
+          - button "Smartwatches" [ref=e471] [cursor=pointer]
+          - button "Fones" [ref=e475] [cursor=pointer]
+          - button "Console" [ref=e479] [cursor=pointer]
+          - button "Câmeras" [ref=e483] [cursor=pointer]
+          - button "Drones" [ref=e487] [cursor=pointer]
+          - button "Acessórios" [ref=e491] [cursor=pointer]
+          - button "Caixa de som" [ref=e495] [cursor=pointer]
+          - button "Outros" [ref=e499] [cursor=pointer]
+      - generic [ref=e142]:
+        - searchbox "Buscar produtos" [active] [ref=e145]: HomePod
+        - button "Limpar busca" [ref=e292] [cursor=pointer]
+        - button "Filtros" [ref=e146] [cursor=pointer]
+      - generic [ref=e150]:
+        - generic [ref=e503]:
+          - text: Categoria
+          - combobox "Categoria" [ref=e504]:
+            - option "Todas"
+            - option "Lançamentos Apple"
+            - option "Celulares" [selected]
+            - option "Tablet"
+            - option "Computadores"
+            - option "Smartwatches"
+            - option "Fones"
+            - option "Console"
+            - option "Câmeras"
+            - option "Drones"
+            - option "Acessórios"
+            - option "Caixa de som"
+            - option "Outros"
+        - generic [ref=e153]:
+          - text: Condição
+          - combobox "Condição" [ref=e154]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=e155]:
+          - text: Região
+          - combobox "Região" [ref=e156]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=e157] [cursor=pointer]
+      - generic [ref=e160]:
+        - generic [ref=e161]: São Paulo · 01/12
+        - generic [ref=e629]: Atualizado 10:45
+      - generic [ref=e630]:
+        - heading "Nenhum produto encontrado com estes filtros" [level=2] [ref=e631]
+        - paragraph [ref=e632]: Escolha outra região ou volte em breve. As ofertas são atualizadas automaticamente.
+      - generic [ref=e285]:
+        - link "Termos e Condições de Uso" [ref=e286] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=e287]: ·
+        - link "Política de Privacidade" [ref=e288] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=e289]: ·
+        - button "Cookies" [ref=e290] [cursor=pointer]

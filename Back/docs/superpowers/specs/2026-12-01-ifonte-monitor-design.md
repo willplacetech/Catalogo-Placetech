@@ -54,9 +54,12 @@ Uma execução parcial, falha de coleta, resposta inválida ou erro da API não 
 
 ## Coleta e cobertura
 
-- Usar Playwright no runner do GitHub Actions para abrir a vitrine pública, esperar os resultados carregarem e percorrer a paginação/rolagem exposta pela interface.
+- Usar Playwright no runner do GitHub Actions para navegar na vitrine pública, aplicar filtros visíveis e extrair os dados renderizados no DOM. Não interceptar respostas, chamar endpoints da iFonte nem usar sua API.
 - Não usar cookies, armazenamento de sessão, login nem credenciais da iFonte.
-- Para cada marca, confirmar que a lista pública terminou de carregar, que os IDs estão presentes e únicos e que a busca por aliases comerciais corresponde exatamente ao conjunto de IDs daquela marca na lista pública.
+- Percorrer as categorias visíveis e continuar a rolagem até a quantidade de cartões e a altura do documento estabilizarem; um limite de tentativas evita espera infinita e sua exaustão invalida a coleta.
+- Quando uma busca atingir o limite aparente de 20 cartões, particioná-la pelas categorias e, se necessário, pelas condições disponíveis. Cada combinação ainda limitada ou cuja união não cubra os cartões originais invalida a coleta.
+- Para cada marca, confirmar que o catálogo público filtrado por categorias terminou de carregar, que os IDs públicos obtidos nos detalhes estão presentes e únicos e que a união das buscas por aliases comerciais corresponde exatamente ao conjunto de IDs daquela marca.
+- Aceitar somente imagens HTTPS do armazenamento público de produtos observado ou do caminho público `https://ifonte.com/imagens/migradas/`; rejeitar outros hosts e caminhos.
 - A cobertura se refere exclusivamente ao conjunto público visível naquela execução, nunca ao catálogo autenticado completo.
 - Uma marca incompleta, divergência de IDs/contagens, resposta inválida ou HTTP 429 impede a chamada à API, a gravação de produtos e a atualização do snapshot.
 - Antes da chamada à API, coletar e validar as três marcas e preparar todos os candidatos. Falhas durante as gravações devem marcar a execução como parcial/falha e não avançar o snapshot versionado.

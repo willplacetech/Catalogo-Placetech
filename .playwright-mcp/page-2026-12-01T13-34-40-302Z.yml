@@ -1,0 +1,69 @@
+- generic [ref=f3e16]:
+  - generic [ref=f3e17]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=f3e21]:
+    - button "Recolher o menu" [expanded] [ref=f3e22] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=f3e25] [cursor=pointer]:
+      - img "iFonte" [ref=f3e26]
+    - button "Abrir cotações de moedas" [ref=f3e37] [cursor=pointer]:
+      - generic [ref=f3e38]:
+        - generic [aria-hidden] [ref=f3e290]: ₮
+        - text: US$ 1 =
+      - generic [ref=f3e40]: 1,0012 USDT
+      - generic [ref=f3e41]: "-0,01%"
+      - generic [aria-hidden] [ref=f3e42]: ⌄
+    - generic [ref=f3e43]:
+      - link "Entrar" [ref=f3e44] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=f3e45] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=f3e49]:
+    - complementary "Navegação" [ref=f3e50]:
+      - generic [ref=f3e51]:
+        - navigation "Áreas" [ref=f3e52]:
+          - link "Início" [ref=f3e53] [cursor=pointer]:
+            - /url: "#/lojista"
+        - navigation "Atalhos do visitante" [ref=f3e57]:
+          - button [ref=f3e58] [cursor=pointer]:
+            - generic [ref=f3e61]: Comofunciona
+          - link "Entrar" [ref=f3e62] [cursor=pointer]:
+            - /url: "#/conectar"
+          - link [ref=f3e66] [cursor=pointer]:
+            - /url: "#/conectar?cadastro=1"
+            - generic [ref=f3e69]: Criarconta
+    - main [ref=f3e70]:
+      - generic [ref=f3e140]:
+        - searchbox "Buscar produtos" [ref=f3e143]
+        - button "Filtros" [ref=f3e144] [cursor=pointer]
+      - generic [ref=f3e148]:
+        - generic [ref=f3e151]:
+          - text: Condição
+          - combobox "Condição" [ref=f3e152]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=f3e153]:
+          - text: Região
+          - combobox "Região" [ref=f3e154]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=f3e155] [cursor=pointer]
+      - generic [ref=f3e158]:
+        - button "Voltar" [ref=f3e291] [cursor=pointer]
+        - generic [ref=f3e159]: São Paulo · 01/12
+        - generic [ref=f3e294]: Atualizado 10:34
+      - heading "MacBook Pro M5 Max 16\" 48GB" [level=1] [ref=f3e295]
+      - button "🏆 Melhor preço MacBook Pro M5 Max 16\" 48GB - 2TB - preto espacial - Novo BOB•••• Atualizado 08:38 R$ 36.500,00 Chamar" [ref=f3e297] [cursor=pointer]:
+        - generic [ref=f3e298]: 🏆 Melhor preço
+        - heading "MacBook Pro M5 Max 16\" 48GB - 2TB - preto espacial - Novo" [level=3] [ref=f3e300]
+        - paragraph [ref=f3e301]: BOB••••
+        - paragraph [ref=f3e302]: Atualizado 08:38
+        - generic [ref=f3e303]: R$ 36.500,00
+        - button "Chamar" [ref=f3e305]
+      - generic [ref=f3e283]:
+        - link "Termos e Condições de Uso" [ref=f3e284] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=f3e285]: ·
+        - link "Política de Privacidade" [ref=f3e286] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=f3e287]: ·
+        - button "Cookies" [ref=f3e288] [cursor=pointer]

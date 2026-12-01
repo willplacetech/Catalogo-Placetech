@@ -1,0 +1,209 @@
+- generic [ref=f3e16]:
+  - generic [ref=f3e17]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=f3e21]:
+    - button "Recolher o menu" [expanded] [ref=f3e22] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=f3e25] [cursor=pointer]:
+      - img "iFonte" [ref=f3e26]
+    - button "Abrir cotações de moedas" [ref=f3e37] [cursor=pointer]:
+      - generic [ref=f3e38]:
+        - generic [aria-hidden] [ref=f3e289]: ₮
+        - text: US$ 1 =
+      - generic [ref=f3e40]: 1,0012 USDT
+      - generic [ref=f3e41]: "-0,01%"
+      - generic [aria-hidden] [ref=f3e42]: ⌄
+    - generic [ref=f3e43]:
+      - link "Entrar" [ref=f3e44] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=f3e45] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=f3e49]:
+    - complementary "Navegação" [ref=f3e50]:
+      - generic [ref=f3e51]:
+        - navigation "Áreas" [ref=f3e52]:
+          - link "Início" [ref=f3e53] [cursor=pointer]:
+            - /url: "#/lojista"
+        - navigation "Atalhos do visitante" [ref=f3e57]:
+          - button [ref=f3e58] [cursor=pointer]:
+            - generic [ref=f3e61]: Comofunciona
+          - link "Entrar" [ref=f3e62] [cursor=pointer]:
+            - /url: "#/conectar"
+          - link [ref=f3e66] [cursor=pointer]:
+            - /url: "#/conectar?cadastro=1"
+            - generic [ref=f3e69]: Criarconta
+    - main [ref=f3e70]:
+      - generic [ref=f3e71]:
+        - generic [ref=f3e72]:
+          - link "Liqd Finance" [ref=f3e74] [cursor=pointer]:
+            - /url: https://wa.me/5521969124963?text=Oi,%20vim%20do%20iFonte%20e%20quero%20saber%20mais%20sobre%20a%20Liqd%20Finance
+            - img "Liqd Finance"
+          - link "Bidaya Parfums" [ref=f3e76] [cursor=pointer]:
+            - /url: https://agatres.co/es/marca/bidaya/
+            - img "Bidaya Parfums"
+          - generic [ref=f3e77]:
+            - 'img "É oficial: agora a iFonte é grátis para todo lojista aprovado. Sem mensalidade, sem cobrança, acesso contínuo."'
+        - button "Banner anterior" [ref=f3e78] [cursor=pointer]
+        - button "Próximo banner" [ref=f3e81] [cursor=pointer]
+        - generic "Navegação dos banners" [ref=f3e84]:
+          - button "Ir para o banner 1" [ref=f3e85] [cursor=pointer]
+          - button "Ir para o banner 2" [ref=f3e86] [cursor=pointer]
+          - button "Ir para o banner 3" [ref=f3e87] [cursor=pointer]
+      - group "Categorias de produtos" [ref=f3e88]:
+        - generic [ref=f3e89]:
+          - button "Novo Lançamentos Apple" [ref=f3e90] [cursor=pointer]:
+            - strong [ref=f3e93]: Novo
+            - generic [ref=f3e94]: Lançamentos Apple
+          - button "Celulares" [ref=f3e95] [cursor=pointer]
+          - button "Tablet" [ref=f3e99] [cursor=pointer]
+          - button "Computadores" [ref=f3e103] [cursor=pointer]
+          - button "Smartwatches" [ref=f3e107] [cursor=pointer]
+          - button "Fones" [ref=f3e111] [cursor=pointer]
+          - button "Console" [ref=f3e115] [cursor=pointer]
+          - button "Câmeras" [ref=f3e119] [cursor=pointer]
+          - button "Drones" [ref=f3e123] [cursor=pointer]
+          - button "Acessórios" [ref=f3e127] [cursor=pointer]
+          - button "Caixa de som" [ref=f3e131] [cursor=pointer]
+          - button "Outros" [ref=f3e135] [cursor=pointer]
+      - generic [ref=f3e140]:
+        - searchbox "Buscar produtos" [ref=f3e143]
+        - button "Filtros" [ref=f3e144] [cursor=pointer]
+      - generic [ref=f3e148]:
+        - generic [ref=f3e149]:
+          - text: Categoria
+          - combobox "Categoria" [ref=f3e150]:
+            - option "Todas" [selected]
+            - option "Lançamentos Apple"
+            - option "Celulares"
+            - option "Tablet"
+            - option "Computadores"
+            - option "Smartwatches"
+            - option "Fones"
+            - option "Console"
+            - option "Câmeras"
+            - option "Drones"
+            - option "Acessórios"
+            - option "Caixa de som"
+            - option "Outros"
+        - generic [ref=f3e151]:
+          - text: Condição
+          - combobox "Condição" [ref=f3e152]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=f3e153]:
+          - text: Região
+          - combobox "Região" [ref=f3e154]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=f3e155] [cursor=pointer]
+      - generic [ref=f3e158]:
+        - generic [ref=f3e159]: São Paulo · 01/12
+        - generic [ref=f3e160]: Atualizado 10:34
+      - generic [ref=f3e161]:
+        - article [ref=f3e162] [cursor=pointer]:
+          - heading "MacBook Pro M5 Max 16\" 48GB" [level=3] [ref=f3e164]
+          - paragraph [ref=f3e165]: a partir de
+          - paragraph [ref=f3e166]: R$ 36.500,00
+          - button "Ver oferta" [ref=f3e167]
+        - article [ref=f3e168] [cursor=pointer]:
+          - heading "MacBook Pro M5 Max 16\" 36GB" [level=3] [ref=f3e170]
+          - paragraph [ref=f3e171]: a partir de
+          - paragraph [ref=f3e172]: R$ 30.500,00
+          - button "Ver oferta" [ref=f3e173]
+        - article [ref=f3e174] [cursor=pointer]:
+          - heading "MacBook Pro M4 Pro 16\" 48GB" [level=3] [ref=f3e176]
+          - paragraph [ref=f3e177]: a partir de
+          - paragraph [ref=f3e178]: R$ 29.999,00
+          - button "Ver oferta" [ref=f3e179]
+        - article [ref=f3e180] [cursor=pointer]:
+          - heading "MacBook Pro M5 Max 14\" 36GB" [level=3] [ref=f3e182]
+          - paragraph [ref=f3e183]: a partir de
+          - paragraph [ref=f3e184]: R$ 29.999,00
+          - button "Ver oferta" [ref=f3e185]
+        - article [ref=f3e186] [cursor=pointer]:
+          - heading "MacBook Pro M5 14\" 32GB" [level=3] [ref=f3e188]
+          - paragraph [ref=f3e189]: a partir de
+          - paragraph [ref=f3e190]: R$ 19.999,00
+          - button "Ver oferta" [ref=f3e191]
+        - article [ref=f3e192] [cursor=pointer]:
+          - heading "MacBook Pro M5 Pro 16\" 24GB" [level=3] [ref=f3e194]
+          - paragraph [ref=f3e195]: a partir de
+          - paragraph [ref=f3e196]: R$ 19.999,00
+          - button "Ver oferta" [ref=f3e197]
+        - article [ref=f3e198] [cursor=pointer]:
+          - heading "iMac Chip M4 24GB" [level=3] [ref=f3e200]
+          - paragraph [ref=f3e201]: a partir de
+          - paragraph [ref=f3e202]: R$ 19.000,00
+          - button "Ver oferta" [ref=f3e203]
+        - article [ref=f3e204] [cursor=pointer]:
+          - heading "MacBook Pro M4 Pro 16\" 24GB" [level=3] [ref=f3e206]
+          - paragraph [ref=f3e207]: a partir de
+          - paragraph [ref=f3e208]: R$ 18.999,00
+          - button "Ver oferta" [ref=f3e209]
+        - article [ref=f3e210] [cursor=pointer]:
+          - heading "MacBook Pro M5 Pro 14\" 24GB" [level=3] [ref=f3e212]
+          - paragraph [ref=f3e213]: a partir de
+          - paragraph [ref=f3e214]: R$ 17.599,00
+          - button "Ver oferta" [ref=f3e215]
+        - article [ref=f3e216] [cursor=pointer]:
+          - heading "MacBook Pro M5 14\" 24GB" [level=3] [ref=f3e218]
+          - paragraph [ref=f3e219]: a partir de
+          - paragraph [ref=f3e220]: R$ 16.799,00
+          - button "Ver oferta" [ref=f3e221]
+        - article [ref=f3e222] [cursor=pointer]:
+          - heading "MacBook Pro M4 Pro 14\" 24GB" [level=3] [ref=f3e224]
+          - paragraph [ref=f3e225]: a partir de
+          - paragraph [ref=f3e226]: R$ 15.499,00
+          - button "Ver oferta" [ref=f3e227]
+        - article [ref=f3e228] [cursor=pointer]:
+          - heading "iPhone Duo" [level=3] [ref=f3e230]
+          - paragraph [ref=f3e231]: a partir de
+          - paragraph [ref=f3e232]: R$ 15.200,00
+          - button "Ver oferta" [ref=f3e233]
+        - article [ref=f3e234] [cursor=pointer]:
+          - heading "MacBook Air M5 15\" 24GB" [level=3] [ref=f3e236]
+          - paragraph [ref=f3e237]: a partir de
+          - paragraph [ref=f3e238]: R$ 14.499,00
+          - button "Ver oferta" [ref=f3e239]
+        - article [ref=f3e240] [cursor=pointer]:
+          - heading "MacBook Pro M5 14\" 16GB" [level=3] [ref=f3e242]
+          - paragraph [ref=f3e243]: a partir de
+          - paragraph [ref=f3e244]: R$ 14.499,00
+          - button "Ver oferta" [ref=f3e245]
+        - article [ref=f3e246] [cursor=pointer]:
+          - heading "MacBook Air M5 13\" 24GB" [level=3] [ref=f3e248]
+          - paragraph [ref=f3e249]: a partir de
+          - paragraph [ref=f3e250]: R$ 12.999,00
+          - button "Ver oferta" [ref=f3e251]
+        - article [ref=f3e252] [cursor=pointer]:
+          - heading "iMac Chip M4 16 GB" [level=3] [ref=f3e254]
+          - paragraph [ref=f3e255]: a partir de
+          - paragraph [ref=f3e256]: R$ 12.400,00
+          - button "Ver oferta" [ref=f3e257]
+        - article [ref=f3e258] [cursor=pointer]:
+          - heading "MacBook Air M5 15\" 16GB" [level=3] [ref=f3e260]
+          - paragraph [ref=f3e261]: a partir de
+          - paragraph [ref=f3e262]: R$ 10.650,00
+          - button "Ver oferta" [ref=f3e263]
+        - article [ref=f3e264] [cursor=pointer]:
+          - heading "iPad Pro M5 11\" (WIFI + Cellular)" [level=3] [ref=f3e266]
+          - paragraph [ref=f3e267]: a partir de
+          - paragraph [ref=f3e268]: R$ 10.200,00
+          - button "Ver oferta" [ref=f3e269]
+        - article [ref=f3e270] [cursor=pointer]:
+          - heading "iPad Pro M5 13\" (WIFI + Cellular)" [level=3] [ref=f3e272]
+          - paragraph [ref=f3e273]: a partir de
+          - paragraph [ref=f3e274]: R$ 9.699,00
+          - button "Ver oferta" [ref=f3e275]
+        - article [ref=f3e276] [cursor=pointer]:
+          - heading "iPad Pro M5 13\" (WIFI)" [level=3] [ref=f3e278]
+          - paragraph [ref=f3e279]: a partir de
+          - paragraph [ref=f3e280]: R$ 9.699,00
+          - button "Ver oferta" [ref=f3e281]
+      - generic [ref=f3e283]:
+        - link "Termos e Condições de Uso" [ref=f3e284] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=f3e285]: ·
+        - link "Política de Privacidade" [ref=f3e286] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=f3e287]: ·
+        - button "Cookies" [ref=f3e288] [cursor=pointer]

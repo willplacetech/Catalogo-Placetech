@@ -13,8 +13,10 @@
 ## Global Constraints
 
 - Consult only Apple, Xiaomi, and Garmin; do not log in or access authenticated iFonte data.
+- Collect only through visible public UI controls and rendered DOM; do not intercept iFonte responses or call its endpoints/API.
 - Coverage means only the public result set visible in that run, never the authenticated catalog.
 - An incomplete brand, ID/count mismatch, invalid response, or HTTP 429 prevents the API call, product writes, and snapshot update.
+- Scroll until both card count and document height stabilize within a bounded number of attempts; partition apparent 20-item result caps by every visible category and condition, otherwise fail closed.
 - Automated tests use mocked responses/local fixtures only; never fetch the live iFonte catalog in a test.
 - Update cost only for an unambiguous exact variant match; never apply an aggregate minimum price to every variant.
 - A real price or main-image change moves an existing product to `rascunho` and disables it and its variants until review.
@@ -53,7 +55,7 @@
 
 - [ ] **Step 1: Add failing collector tests** named `listaMarca percorre todas as páginas e verifica cobertura`, `429 interrompe a coleta sem declarar cobertura completa`, `página final ausente deixa marca incompleta`, and `ids ausentes duplicados ou fora da marca tornam a marca incompleta`; add `HTTP 429 na listagem interrompe marcas seguintes e impede escritas` to `tests/ifonteSync.test.js`. Use mocked Playwright pages/responses; do not fetch the live source in tests.
 - [ ] **Step 2: Run the tests and verify they fail** from `Back\`: `node --test tests\ifontePublicCrawler.test.js`; run only the new sync regression with `node --test --test-name-pattern="HTTP 429 na listagem interrompe marcas seguintes e impede escritas" tests\ifonteSync.test.js`.
-- [ ] **Step 3: Complete the Playwright collector** in `Back/services/ifontePublicCrawler.js`. Navigate to `https://ifonte.com/#/lojista` without stored state, capture only public catalog data, finish pagination/scrolling, collect individual offer details needed for exact variant matching, and fail closed on 429, timeout, malformed data, duplicate IDs, or uncertain coverage. Reuse the existing brand classifier and image-host validator.
+- [ ] **Step 3: Complete the Playwright collector** in `Back/services/ifontePublicCrawler.js`. Navigate to `https://ifonte.com/#/lojista` without stored state, use visible filters and rendered DOM only, scroll until the list stabilizes, partition apparent 20-item result caps by category/condition, collect individual offer details needed for exact variant matching, and fail closed on 429, timeout, malformed data, duplicate IDs, or uncertain coverage. Reuse the existing brand classifier and allowlisted public image validator.
 - [ ] **Step 4: Add failing snapshot tests** named `normaliza e ordena sem incluir timestamps voláteis`, `prefere ID público de oferta para identidade estável`, `compara adições remoções preços e imagens`, and `rejeita marcas e coberturas inválidas`.
 - [ ] **Step 5: Run the snapshot tests and verify they fail** from `Back\`: `node --test tests\ifonteSnapshot.test.js`.
 - [ ] **Step 6: Implement the snapshot functions** in `Back/services/ifonteSnapshot.js`. Use public offer ID when present; otherwise identify offers by condition, color, and storage. Exclude collection times and `updated_at`.

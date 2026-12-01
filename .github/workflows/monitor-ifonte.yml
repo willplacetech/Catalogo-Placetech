@@ -1,0 +1,56 @@
+name: Monitor iFonte
+
+on:
+  schedule:
+    - cron: '0 14 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monitor-ifonte-public
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Back/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Back
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: Back
+        run: npx playwright install --with-deps chromium
+
+      - name: Scrape public catalog and submit snapshot
+        working-directory: Back
+        env:
+          IFONTE_API_URL: ${{ vars.IFONTE_API_URL }}
+          IFONTE_SYNC_TOKEN: ${{ secrets.IFONTE_SYNC_TOKEN }}
+        run: npm run ifonte:monitor
+
+      - name: Commit changed snapshot
+        if: success()
+        run: |
+          if git diff --quiet -- produtos.json; then
+            echo "Snapshot unchanged; no commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- produtos.json
+          git commit -m "chore: update iFonte product snapshot" \
+            -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+          git push

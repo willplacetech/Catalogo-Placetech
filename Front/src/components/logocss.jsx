@@ -6,7 +6,7 @@ const LARANJA_OFICIAL = "#f47a1f";
 export default function LogoPlacetech({ altura = "42px", tema = "claro" }) {
   return (
     <span
-      className={`pt-wordmark${tema === "escuro" ? " pt-wordmark--escuro" : ""}`}
+      className={`pt-wordmark${tema === "escuro" ? " pt-wordmark--escuro" : " pt-wordmark--claro"}`}
       style={{
         "--pt-wordmark-height": altura,
         "--pt-wordmark-font-size": `calc(${altura} * 0.6)`,

@@ -94,13 +94,6 @@ export default function ProdutosCrud() {
   const [execucoesIfonte, setExecucoesIfonte] = useState([]);
   const [erroHistoricoIfonte, setErroHistoricoIfonte] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
-  const [mostrarBotaoSincronizacao, setMostrarBotaoSincronizacao] = useState(false);
-
-  useEffect(() => {
-    setMostrarBotaoSincronizacao(true);
-  }, []);
-  const [sincronizando, setSincronizando] = useState(false);
-  const [progressoSincronizacao, setProgressoSincronizacao] = useState(0);
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
   const [listaBruta, setListaBruta] = useState('');
@@ -730,53 +723,20 @@ export default function ProdutosCrud() {
             <PlusIcon style={{ width: '18px', height: '18px' }} />
             {mostrarForm ? 'Fechar' : 'Cadastro Manual'}
           </button>
-          {mostrarBotaoSincronizacao && !sincronizando && (
-            <button
-              onClick={async () => {
-                try {
-                  setSincronizando(true);
-                  setProgressoSincronizacao(0);
-                  await api.post('/ifonte/sincronizar');
-                  alert('Sincronização iFonte concluída.');
-                  setSincronizando(false);
-                  setProgressoSincronizacao(100);
-                  carregar();
-                } catch (erro) {
-                  console.error(erro);
-                  alert(erro.response?.data?.error || '❌ Erro ao iniciar sincronização.');
-                  setSincronizando(false);
-                  setProgressoSincronizacao(0);
-                }
-              }}
+          <a
+              href="https://github.com/willplacetech/Catalogo-Placetech/actions/workflows/monitor-ifonte.yml"
+              target="_blank"
+              rel="noopener noreferrer"
               style={{
                 display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 24px',
                 background: 'var(--brand)', color: 'var(--text-on-brand)', border: 'none', borderRadius: '12px',
-                fontSize: '15px', fontWeight: 700, cursor: 'pointer', transition: 'background 0.2s', boxShadow: '0 12px 22px rgba(255,255,255,0.08)'
+                fontSize: '15px', fontWeight: 700, cursor: 'pointer', transition: 'background 0.2s',
+                boxShadow: '0 12px 22px rgba(255,255,255,0.08)', textDecoration: 'none'
               }}
             >
-              🔄 Atualizar Preços iFonte
-            </button>
-          )}
+              🔄 Executar monitoramento iFonte
+          </a>
 
-          {mostrarBotaoSincronizacao && sincronizando && (
-            <div style={{
-              width: '100%', maxWidth: '280px', background: 'var(--bg-surface)', border: '1px solid var(--border)',
-              borderRadius: '12px', padding: '20px', marginTop: '12px', textAlign: 'center'
-            }}>
-              <div style={{
-                width: `${progressoSincronizacao}%`, height: '12px', background: 'var(--brand)', borderRadius: '999px',
-                position: 'relative', transition: 'width 0.3s ease', marginBottom: '12px'
-              }} />
-              <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Sincronizando iFonte...</span>
-              <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{Math.round(progressoSincronizacao)}%</span>
-            </div>
-          )}
-
-          {mostrarBotaoSincronizacao && !sincronizando && (
-            <span style={{ color: 'var(--text-secondary)', fontSize: '13px', marginLeft: '12px' }}>
-              Atualizado há {(new Date().getTime() - new Date(execucoesIfonte[0]?.startedAt || new Date().getTime())).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' })} atrás
-            </span>
-          )}
         </div>
       </div>
 

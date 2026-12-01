@@ -1,0 +1,215 @@
+- generic [ref=e8]:
+  - generic [ref=e9]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=e12]:
+    - button "Recolher o menu" [expanded] [ref=e13] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=e16] [cursor=pointer]:
+      - img "iFonte" [ref=e17]
+    - button "Abrir cotações de moedas" [ref=e28] [cursor=pointer]:
+      - generic [ref=e29]:
+        - generic [aria-hidden] [ref=e291]: ₮
+        - text: US$ 1 =
+      - generic [ref=e31]: 1,0012 USDT
+      - generic [ref=e32]: "-0,01%"
+      - generic [aria-hidden] [ref=e33]: ⌄
+    - generic [ref=e34]:
+      - link "Entrar" [ref=e35] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=e36] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=e40]:
+    - complementary "Navegação" [ref=e41]:
+      - generic [ref=e42]:
+        - navigation "Áreas" [ref=e43]:
+          - link "Início" [ref=e44] [cursor=pointer]:
+            - /url: "#/lojista"
+        - generic [ref=e48]:
+          - button "Como funciona" [ref=e49] [cursor=pointer]
+          - region "Conheça a iFonte" [ref=e52]:
+            - heading "Encontre seu próximo fornecedor" [level=3] [ref=e53]
+            - paragraph [ref=e54]: Crie sua conta para ver mais ofertas, seguir fornecedores e montar sua lista.
+            - generic [ref=e55]:
+              - link "Entrar" [ref=e56] [cursor=pointer]:
+                - /url: "#/conectar"
+              - link "Criar conta" [ref=e62] [cursor=pointer]:
+                - /url: "#/conectar?cadastro=1"
+        - region "Explorar por estado" [ref=e68]:
+          - heading "Explorar por estado" [level=3] [ref=e69]
+          - button "São Paulo" [pressed] [ref=e70] [cursor=pointer]
+    - main [ref=e72]:
+      - generic [ref=e73]:
+        - generic [ref=e74]:
+          - link "Liqd Finance" [ref=e76] [cursor=pointer]:
+            - /url: https://wa.me/5521969124963?text=Oi,%20vim%20do%20iFonte%20e%20quero%20saber%20mais%20sobre%20a%20Liqd%20Finance
+            - img "Liqd Finance"
+          - link "Bidaya Parfums" [ref=e78] [cursor=pointer]:
+            - /url: https://agatres.co/es/marca/bidaya/
+            - img "Bidaya Parfums"
+          - generic [ref=e79]:
+            - 'img "É oficial: agora a iFonte é grátis para todo lojista aprovado. Sem mensalidade, sem cobrança, acesso contínuo."'
+        - button "Banner anterior" [ref=e80] [cursor=pointer]
+        - button "Próximo banner" [ref=e83] [cursor=pointer]
+        - generic "Navegação dos banners" [ref=e86]:
+          - button "Ir para o banner 1" [ref=e87] [cursor=pointer]
+          - button "Ir para o banner 2" [ref=e88] [cursor=pointer]
+          - button "Ir para o banner 3" [ref=e89] [cursor=pointer]
+      - group "Categorias de produtos" [ref=e90]:
+        - generic [ref=e91]:
+          - button "Novo Lançamentos Apple" [ref=e92] [cursor=pointer]:
+            - strong [ref=e95]: Novo
+            - generic [ref=e96]: Lançamentos Apple
+          - button "Celulares" [pressed] [ref=e97] [cursor=pointer]
+          - button "Tablet" [ref=e101] [cursor=pointer]
+          - button "Computadores" [ref=e105] [cursor=pointer]
+          - button "Smartwatches" [ref=e109] [cursor=pointer]
+          - button "Fones" [ref=e113] [cursor=pointer]
+          - button "Console" [ref=e117] [cursor=pointer]
+          - button "Câmeras" [ref=e121] [cursor=pointer]
+          - button "Drones" [ref=e125] [cursor=pointer]
+          - button "Acessórios" [ref=e129] [cursor=pointer]
+          - button "Caixa de som" [ref=e133] [cursor=pointer]
+          - button "Outros" [ref=e137] [cursor=pointer]
+      - generic [ref=e142]:
+        - searchbox "Buscar produtos" [active] [ref=e145]: Xiaomi
+        - button "Limpar busca" [ref=e292] [cursor=pointer]
+        - button "Filtros" [ref=e146] [cursor=pointer]
+      - generic [ref=e150]:
+        - generic [ref=e151]:
+          - text: Categoria
+          - combobox "Categoria" [ref=e152]:
+            - option "Todas"
+            - option "Lançamentos Apple"
+            - option "Celulares" [selected]
+            - option "Tablet"
+            - option "Computadores"
+            - option "Smartwatches"
+            - option "Fones"
+            - option "Console"
+            - option "Câmeras"
+            - option "Drones"
+            - option "Acessórios"
+            - option "Caixa de som"
+            - option "Outros"
+        - generic [ref=e153]:
+          - text: Condição
+          - combobox "Condição" [ref=e154]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=e155]:
+          - text: Região
+          - combobox "Região" [ref=e156]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=e157] [cursor=pointer]
+      - generic [ref=e160]:
+        - generic [ref=e161]: São Paulo · 01/12
+        - generic [ref=e295]: Atualizado 10:43
+      - generic [ref=e163]:
+        - article [ref=e296] [cursor=pointer]:
+          - heading "Xiaomi 17 Ultra 16RAM" [level=3] [ref=e298]
+          - paragraph [ref=e299]: a partir de
+          - paragraph [ref=e300]: R$ 7.400,00
+          - button "Ver oferta" [ref=e301]
+        - article [ref=e302] [cursor=pointer]:
+          - heading "Xiaomi 17 12RAM" [level=3] [ref=e304]
+          - paragraph [ref=e305]: a partir de
+          - paragraph [ref=e306]: R$ 5.750,00
+          - button "Ver oferta" [ref=e307]
+        - article [ref=e308] [cursor=pointer]:
+          - heading "Xiaomi 15 12RAM" [level=3] [ref=e310]
+          - paragraph [ref=e311]: a partir de
+          - paragraph [ref=e312]: R$ 5.050,00
+          - button "Ver oferta" [ref=e313]
+        - article [ref=e314] [cursor=pointer]:
+          - heading "Xiaomi 15t Pro 12RAM" [level=3] [ref=e316]
+          - paragraph [ref=e317]: a partir de
+          - paragraph [ref=e318]: R$ 4.550,00
+          - button "Ver oferta" [ref=e319]
+        - article [ref=e320] [cursor=pointer]:
+          - heading "Xiaomi Poco f8 ultra 12RAM" [level=3] [ref=e322]
+          - paragraph [ref=e323]: a partir de
+          - paragraph [ref=e324]: R$ 4.540,00
+          - button "Ver oferta" [ref=e325]
+        - article [ref=e326] [cursor=pointer]:
+          - heading "Xiaomi 17t 12RAM" [level=3] [ref=e328]
+          - paragraph [ref=e329]: a partir de
+          - paragraph [ref=e330]: R$ 3.630,00
+          - button "Ver oferta" [ref=e331]
+        - article [ref=e332] [cursor=pointer]:
+          - heading "Xiaomi Poco x8 Pro Max 12RAM" [level=3] [ref=e334]
+          - paragraph [ref=e335]: a partir de
+          - paragraph [ref=e336]: R$ 3.100,00
+          - button "Ver oferta" [ref=e337]
+        - article [ref=e338] [cursor=pointer]:
+          - heading "Xiaomi Poco X8s 12RAM" [level=3] [ref=e340]
+          - paragraph [ref=e341]: a partir de
+          - paragraph [ref=e342]: R$ 2.980,00
+          - button "Ver oferta" [ref=e343]
+        - article [ref=e344] [cursor=pointer]:
+          - heading "Xiaomi Poco x8 Pro 12RAM" [level=3] [ref=e346]
+          - paragraph [ref=e347]: a partir de
+          - paragraph [ref=e348]: R$ 2.750,00
+          - button "Ver oferta" [ref=e349]
+        - article [ref=e350] [cursor=pointer]:
+          - heading "Xiaomi Poco X8s 8RAM" [level=3] [ref=e352]
+          - paragraph [ref=e353]: a partir de
+          - paragraph [ref=e354]: R$ 2.520,00
+          - button "Ver oferta" [ref=e355]
+        - article [ref=e356] [cursor=pointer]:
+          - heading "Xiaomi Poco x8 Pro 8RAM" [level=3] [ref=e358]
+          - paragraph [ref=e359]: a partir de
+          - paragraph [ref=e360]: R$ 2.500,00
+          - button "Ver oferta" [ref=e361]
+        - article [ref=e362] [cursor=pointer]:
+          - heading "Xiaomi Poco X7 Pro 12RAM" [level=3] [ref=e364]
+          - paragraph [ref=e365]: a partir de
+          - paragraph [ref=e366]: R$ 2.480,00
+          - button "Ver oferta" [ref=e367]
+        - article [ref=e368] [cursor=pointer]:
+          - heading "Xiaomi Poco m8 Pro 12RAM" [level=3] [ref=e370]
+          - paragraph [ref=e371]: a partir de
+          - paragraph [ref=e372]: R$ 2.170,00
+          - button "Ver oferta" [ref=e373]
+        - article [ref=e374] [cursor=pointer]:
+          - heading "Xiaomi Poco x8 12RAM" [level=3] [ref=e376]
+          - paragraph [ref=e377]: a partir de
+          - paragraph [ref=e378]: R$ 2.000,00
+          - button "Ver oferta" [ref=e379]
+        - article [ref=e380] [cursor=pointer]:
+          - heading "Xiaomi Poco x8 8RAM" [level=3] [ref=e382]
+          - paragraph [ref=e383]: a partir de
+          - paragraph [ref=e384]: R$ 1.950,00
+          - button "Ver oferta" [ref=e385]
+        - article [ref=e386] [cursor=pointer]:
+          - heading "Xiaomi Poco x8 6RAM" [level=3] [ref=e388]
+          - paragraph [ref=e389]: a partir de
+          - paragraph [ref=e390]: R$ 1.800,00
+          - button "Ver oferta" [ref=e391]
+        - article [ref=e392] [cursor=pointer]:
+          - heading "Xiaomi Poco M8 12RAM" [level=3] [ref=e394]
+          - paragraph [ref=e395]: a partir de
+          - paragraph [ref=e396]: R$ 1.730,00
+          - button "Ver oferta" [ref=e397]
+        - article [ref=e398] [cursor=pointer]:
+          - heading "Xiaomi Poco m8 8RAM" [level=3] [ref=e400]
+          - paragraph [ref=e401]: a partir de
+          - paragraph [ref=e402]: R$ 1.530,00
+          - button "Ver oferta" [ref=e403]
+        - article [ref=e404] [cursor=pointer]:
+          - heading "Xiaomi Poco M7 8RAM" [level=3] [ref=e406]
+          - paragraph [ref=e407]: a partir de
+          - paragraph [ref=e408]: R$ 1.310,00
+          - button "Ver oferta" [ref=e409]
+        - article [ref=e410] [cursor=pointer]:
+          - heading "Xiaomi Poco c75 8RAM" [level=3] [ref=e412]
+          - paragraph [ref=e413]: a partir de
+          - paragraph [ref=e414]: R$ 1.110,00
+          - button "Ver oferta" [ref=e415]
+      - generic [ref=e285]:
+        - link "Termos e Condições de Uso" [ref=e286] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=e287]: ·
+        - link "Política de Privacidade" [ref=e288] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=e289]: ·
+        - button "Cookies" [ref=e290] [cursor=pointer]

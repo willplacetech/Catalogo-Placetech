@@ -13,8 +13,17 @@ const authRoutes = require('./routes/auth');
 const SessaoProcessamento = require('./models/SessaoProcessamento');
 const { requireAuth } = require('./middleware/auth');
 const { validarOpenAI, completarOpenAI } = require('./utils/openaiLista');
+const Produto = require('./models/Produto');
+const IfonteSyncExecution = require('./models/IfonteSyncExecution');
+const { criarAplicadorSnapshot } = require('./services/ifonteSync');
+const { criarRepositorioIfonte } = require('./services/ifonteRepository');
+const criarRotasIfonte = require('./routes/ifonte');
 
 const app = express();
+const aplicadorSnapshot = criarAplicadorSnapshot({
+  repository: criarRepositorioIfonte({ Produto, Execucao: IfonteSyncExecution })
+});
+const rotasIfonte = criarRotasIfonte(IfonteSyncExecution, { aplicadorSnapshot });
 
 // 🛡️ Confia no proxy do Render (X-Forwarded-For)
 app.set('trust proxy', 1);
@@ -31,6 +40,7 @@ app.use(cors({
   ],
   credentials: true
 }));
+app.use('/api/ifonte', rotasIfonte);
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -362,7 +372,6 @@ app.use('/api/filtros', require('./routes/filtros'));
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/ml', mlRoutes);
 app.use('/api/troca', require('./routes/tradein'));
-app.use('/api/ifonte', require('./routes/ifonte')());
 
 // 🧪 Rota de teste
 app.get('/api', (req, res) => {

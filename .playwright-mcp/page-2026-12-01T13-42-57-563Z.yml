@@ -1,0 +1,214 @@
+- generic [ref=e8]:
+  - generic [ref=e9]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=e12]:
+    - button "Recolher o menu" [expanded] [ref=e13] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=e16] [cursor=pointer]:
+      - img "iFonte" [ref=e17]
+    - button "Abrir cotações de moedas" [ref=e28] [cursor=pointer]:
+      - generic [ref=e29]:
+        - generic [aria-hidden] [ref=e30]: ₮
+        - text: US$ 1 =
+      - generic [ref=e31]: 1,0012 USDT
+      - generic [ref=e32]: "-0,01%"
+      - generic [aria-hidden] [ref=e33]: ⌄
+    - generic [ref=e34]:
+      - link "Entrar" [ref=e35] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=e36] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=e40]:
+    - complementary "Navegação" [ref=e41]:
+      - generic [ref=e42]:
+        - navigation "Áreas" [ref=e43]:
+          - link "Início" [ref=e44] [cursor=pointer]:
+            - /url: "#/lojista"
+        - generic [ref=e48]:
+          - button "Como funciona" [ref=e49] [cursor=pointer]
+          - region "Conheça a iFonte" [ref=e52]:
+            - heading "Encontre seu próximo fornecedor" [level=3] [ref=e53]
+            - paragraph [ref=e54]: Crie sua conta para ver mais ofertas, seguir fornecedores e montar sua lista.
+            - generic [ref=e55]:
+              - link "Entrar" [ref=e56] [cursor=pointer]:
+                - /url: "#/conectar"
+              - link "Criar conta" [ref=e62] [cursor=pointer]:
+                - /url: "#/conectar?cadastro=1"
+        - region "Explorar por estado" [ref=e68]:
+          - heading "Explorar por estado" [level=3] [ref=e69]
+          - button "São Paulo" [pressed] [ref=e70] [cursor=pointer]
+    - main [ref=e72]:
+      - generic [ref=e73]:
+        - generic [ref=e74]:
+          - link "Liqd Finance" [ref=e76] [cursor=pointer]:
+            - /url: https://wa.me/5521969124963?text=Oi,%20vim%20do%20iFonte%20e%20quero%20saber%20mais%20sobre%20a%20Liqd%20Finance
+            - img "Liqd Finance"
+          - link "Bidaya Parfums" [ref=e78] [cursor=pointer]:
+            - /url: https://agatres.co/es/marca/bidaya/
+            - img "Bidaya Parfums"
+          - generic [ref=e79]:
+            - 'img "É oficial: agora a iFonte é grátis para todo lojista aprovado. Sem mensalidade, sem cobrança, acesso contínuo."'
+        - button "Banner anterior" [ref=e80] [cursor=pointer]
+        - button "Próximo banner" [ref=e83] [cursor=pointer]
+        - generic "Navegação dos banners" [ref=e86]:
+          - button "Ir para o banner 1" [ref=e87] [cursor=pointer]
+          - button "Ir para o banner 2" [ref=e88] [cursor=pointer]
+          - button "Ir para o banner 3" [ref=e89] [cursor=pointer]
+      - group "Categorias de produtos" [ref=e90]:
+        - generic [ref=e91]:
+          - button "Novo Lançamentos Apple" [ref=e92] [cursor=pointer]:
+            - strong [ref=e95]: Novo
+            - generic [ref=e96]: Lançamentos Apple
+          - button "Celulares" [active] [pressed] [ref=e97] [cursor=pointer]
+          - button "Tablet" [ref=e101] [cursor=pointer]
+          - button "Computadores" [ref=e105] [cursor=pointer]
+          - button "Smartwatches" [ref=e109] [cursor=pointer]
+          - button "Fones" [ref=e113] [cursor=pointer]
+          - button "Console" [ref=e117] [cursor=pointer]
+          - button "Câmeras" [ref=e121] [cursor=pointer]
+          - button "Drones" [ref=e125] [cursor=pointer]
+          - button "Acessórios" [ref=e129] [cursor=pointer]
+          - button "Caixa de som" [ref=e133] [cursor=pointer]
+          - button "Outros" [ref=e137] [cursor=pointer]
+      - generic [ref=e142]:
+        - searchbox "Buscar produtos" [ref=e145]
+        - button "Filtros" [ref=e146] [cursor=pointer]
+      - generic [ref=e150]:
+        - generic [ref=e151]:
+          - text: Categoria
+          - combobox "Categoria" [ref=e152]:
+            - option "Todas"
+            - option "Lançamentos Apple"
+            - option "Celulares" [selected]
+            - option "Tablet"
+            - option "Computadores"
+            - option "Smartwatches"
+            - option "Fones"
+            - option "Console"
+            - option "Câmeras"
+            - option "Drones"
+            - option "Acessórios"
+            - option "Caixa de som"
+            - option "Outros"
+        - generic [ref=e153]:
+          - text: Condição
+          - combobox "Condição" [ref=e154]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=e155]:
+          - text: Região
+          - combobox "Região" [ref=e156]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=e157] [cursor=pointer]
+      - generic [ref=e160]:
+        - generic [ref=e161]: São Paulo · 01/12
+        - generic [ref=e162]: Atualizado 10:42
+      - generic [ref=e163]:
+        - article [ref=e164] [cursor=pointer]:
+          - heading "iPhone Duo" [level=3] [ref=e166]
+          - paragraph [ref=e167]: a partir de
+          - paragraph [ref=e168]: R$ 15.200,00
+          - button "Ver oferta" [ref=e169]
+        - article [ref=e170] [cursor=pointer]:
+          - heading "iPhone 18 Pro Max" [level=3] [ref=e172]
+          - paragraph [ref=e173]: a partir de
+          - paragraph [ref=e174]: R$ 8.750,00
+          - button "Ver oferta" [ref=e175]
+        - article [ref=e176] [cursor=pointer]:
+          - heading "iPhone 18 Pro" [level=3] [ref=e178]
+          - paragraph [ref=e179]: a partir de
+          - paragraph [ref=e180]: R$ 8.350,00
+          - button "Ver oferta" [ref=e181]
+        - article [ref=e182] [cursor=pointer]:
+          - heading "Xiaomi 17 Ultra 16RAM" [level=3] [ref=e184]
+          - paragraph [ref=e185]: a partir de
+          - paragraph [ref=e186]: R$ 7.400,00
+          - button "Ver oferta" [ref=e187]
+        - article [ref=e188] [cursor=pointer]:
+          - heading "iPhone 17 Pro Max" [level=3] [ref=e190]
+          - paragraph [ref=e191]: a partir de
+          - paragraph [ref=e192]: R$ 6.850,00
+          - button "Ver oferta" [ref=e193]
+        - article [ref=e194] [cursor=pointer]:
+          - heading "POCO F9 Ultra 16RAM" [level=3] [ref=e196]
+          - paragraph [ref=e197]: a partir de
+          - paragraph [ref=e198]: R$ 5.860,00
+          - button "Ver oferta" [ref=e199]
+        - article [ref=e200] [cursor=pointer]:
+          - heading "Xiaomi 17 12RAM" [level=3] [ref=e202]
+          - paragraph [ref=e203]: a partir de
+          - paragraph [ref=e204]: R$ 5.750,00
+          - button "Ver oferta" [ref=e205]
+        - article [ref=e206] [cursor=pointer]:
+          - heading "iPhone 17 Pro" [level=3] [ref=e208]
+          - paragraph [ref=e209]: a partir de
+          - paragraph [ref=e210]: R$ 5.500,00
+          - button "Ver oferta" [ref=e211]
+        - article [ref=e212] [cursor=pointer]:
+          - heading "Xiaomi 15 12RAM" [level=3] [ref=e214]
+          - paragraph [ref=e215]: a partir de
+          - paragraph [ref=e216]: R$ 5.050,00
+          - button "Ver oferta" [ref=e217]
+        - article [ref=e218] [cursor=pointer]:
+          - heading "POCO F9 Ultra 12RAM" [level=3] [ref=e220]
+          - paragraph [ref=e221]: a partir de
+          - paragraph [ref=e222]: R$ 4.950,00
+          - button "Ver oferta" [ref=e223]
+        - article [ref=e224] [cursor=pointer]:
+          - heading "iPhone 16 Pro Max" [level=3] [ref=e226]
+          - paragraph [ref=e227]: a partir de
+          - paragraph [ref=e228]: R$ 4.900,00
+          - button "Ver oferta" [ref=e229]
+        - article [ref=e230] [cursor=pointer]:
+          - heading "iPhone 17" [level=3] [ref=e232]
+          - paragraph [ref=e233]: a partir de
+          - paragraph [ref=e234]: R$ 4.650,00
+          - button "Ver oferta" [ref=e235]
+        - article [ref=e236] [cursor=pointer]:
+          - heading "iPhone 17e" [level=3] [ref=e238]
+          - paragraph [ref=e239]: a partir de
+          - paragraph [ref=e240]: R$ 4.599,00
+          - button "Ver oferta" [ref=e241]
+        - article [ref=e242] [cursor=pointer]:
+          - heading "iPhone 17 Air" [level=3] [ref=e244]
+          - paragraph [ref=e245]: a partir de
+          - paragraph [ref=e246]: R$ 4.550,00
+          - button "Ver oferta" [ref=e247]
+        - article [ref=e248] [cursor=pointer]:
+          - heading "Xiaomi 15t Pro 12RAM" [level=3] [ref=e250]
+          - paragraph [ref=e251]: a partir de
+          - paragraph [ref=e252]: R$ 4.550,00
+          - button "Ver oferta" [ref=e253]
+        - article [ref=e254] [cursor=pointer]:
+          - heading "Xiaomi Poco f8 ultra 12RAM" [level=3] [ref=e256]
+          - paragraph [ref=e257]: a partir de
+          - paragraph [ref=e258]: R$ 4.540,00
+          - button "Ver oferta" [ref=e259]
+        - article [ref=e260] [cursor=pointer]:
+          - heading "POCO F9 Pro 12RAM" [level=3] [ref=e262]
+          - paragraph [ref=e263]: a partir de
+          - paragraph [ref=e264]: R$ 4.250,00
+          - button "Ver oferta" [ref=e265]
+        - article [ref=e266] [cursor=pointer]:
+          - heading "iPhone 16 Pro" [level=3] [ref=e268]
+          - paragraph [ref=e269]: a partir de
+          - paragraph [ref=e270]: R$ 4.050,00
+          - button "Ver oferta" [ref=e271]
+        - article [ref=e272] [cursor=pointer]:
+          - heading "iPhone 15 Pro Max" [level=3] [ref=e274]
+          - paragraph [ref=e275]: a partir de
+          - paragraph [ref=e276]: R$ 3.880,00
+          - button "Ver oferta" [ref=e277]
+        - article [ref=e278] [cursor=pointer]:
+          - heading "iPhone 16e" [level=3] [ref=e280]
+          - paragraph [ref=e281]: a partir de
+          - paragraph [ref=e282]: R$ 3.650,00
+          - button "Ver oferta" [ref=e283]
+      - generic [ref=e285]:
+        - link "Termos e Condições de Uso" [ref=e286] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=e287]: ·
+        - link "Política de Privacidade" [ref=e288] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=e289]: ·
+        - button "Cookies" [ref=e290] [cursor=pointer]

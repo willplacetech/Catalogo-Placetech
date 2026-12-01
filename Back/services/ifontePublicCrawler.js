@@ -1,13 +1,13 @@
 const URL_BASE = 'https://ifonte.com/';
 const HOST_IMAGENS = 'cbtxozpvwesjbbqeefmb.supabase.co';
-const URL_RPC = `https://${HOST_IMAGENS}/rest/v1/rpc/ifonte_guest_catalog`;
 const MARCAS = ['Apple', 'Xiaomi', 'Garmin'];
 const CONSULTAS_MARCA = {
   Apple: ['Apple', 'iPhone', 'iPad', 'MacBook', 'Mac mini', 'Mac Studio', 'iMac', 'Apple Watch', 'AirPods', 'AirTag', 'HomePod'],
   Xiaomi: ['Xiaomi', 'Redmi', 'POCO'],
   Garmin: ['Garmin']
 };
-const MAX_PAGINAS = 100;
+const LIMITE_RESULTADOS_VITRINE = 20;
+const MAX_ROLAGENS = 30;
 const TIMEOUT_RESPOSTA = 20000;
 
 function classificarMarca(nome) {
@@ -21,8 +21,10 @@ function classificarMarca(nome) {
 function validarImagemIfonte(valor) {
   try {
     const url = new URL(String(valor || ''));
-    return url.protocol === 'https:' && url.hostname === HOST_IMAGENS &&
-      url.pathname.startsWith('/storage/v1/object/public/produtos/');
+    if (url.protocol !== 'https:') return false;
+    return (url.hostname === HOST_IMAGENS &&
+      url.pathname.startsWith('/storage/v1/object/public/produtos/')) ||
+      (url.hostname === 'ifonte.com' && url.pathname.startsWith('/imagens/migradas/'));
   } catch {
     return false;
   }
@@ -32,96 +34,117 @@ function texto(valor) {
   return typeof valor === 'string' || typeof valor === 'number' ? String(valor).trim() : '';
 }
 
+function normalizarBusca(valor) {
+  return texto(valor).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function parsePrecoBRL(valor) {
+  const textoPreco = texto(valor).replace(/\u00a0/g, ' ');
+  const match = textoPreco.match(/-?[\d.]+,\d{2}/);
+  if (!match) return null;
+  const preco = Number(match[0].replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(preco) && preco > 0 ? preco : null;
+}
+
+function extrairCartoesDOM(cartoes) {
+  return cartoes.map(cartao => {
+    const imagem = cartao.querySelector('.vn-foto img');
+    return {
+      nome: cartao.querySelector('h3')?.textContent?.trim() || '',
+      imagem: imagem?.currentSrc || imagem?.src || '',
+      precoTexto: cartao.querySelector('.vn-preco')?.textContent?.trim() || ''
+    };
+  });
+}
+
+function extrairEstadoListaDOM(main) {
+  const categoriaSelect = main.querySelector('.guest-filters select[aria-label="Categoria"]');
+  const condicaoSelect = main.querySelector('.guest-filters select[aria-label="Condição"]');
+  const busca = main.querySelector('.vn-busca-campo');
+  const textoMain = main.innerText || main.textContent || '';
+  const produtos = [...main.querySelectorAll('.vn-grade > article.vn-cartao:not(.vn-oferta)')]
+    .map(cartao => {
+      const imagem = cartao.querySelector('.vn-foto img');
+      return {
+        nome: cartao.querySelector('h3')?.textContent?.trim() || '',
+        imagem: imagem?.currentSrc || imagem?.src || '',
+        precoTexto: cartao.querySelector('.vn-preco')?.textContent?.trim() || ''
+      };
+    });
+  const continuacao = [...main.querySelectorAll('button, a')]
+    .filter(elemento => {
+      const rotulo = `${elemento.innerText || elemento.textContent || ''} ${elemento.getAttribute('aria-label') || ''}`;
+      return elemento.getClientRects().length > 0 &&
+        /carregar mais|ver mais resultados|mostrar mais|próxima página|next page|load more/i.test(rotulo);
+    })
+    .map(elemento => elemento.innerText?.trim() || elemento.getAttribute('aria-label') || '');
+
+  return {
+    consulta: busca?.value || '',
+    categoria: categoriaSelect?.selectedOptions?.[0]?.textContent?.trim() || '',
+    condicao: condicaoSelect?.selectedOptions?.[0]?.textContent?.trim() || '',
+    produtos,
+    semResultados: /nenhum produto encontrado com estes filtros/i.test(textoMain),
+    erro429: /(?:http\s*)?429|muitas solicitações|too many requests/i.test(textoMain),
+    continuacao
+  };
+}
+
+function extrairDetalhesDOM(main) {
+  const ofertas = [...main.querySelectorAll('article.vn-cartao.vn-oferta')].map(oferta => ({
+    descricao: oferta.querySelector('h3')?.textContent?.trim() || '',
+    precoTexto: oferta.querySelector('.vn-oferta-preco b')?.textContent?.trim() || '',
+    sourceOfferId: oferta.getAttribute('data-offer-id') || oferta.getAttribute('data-id') || ''
+  }));
+  const imagem = main.querySelector('.vn-foto img');
+
+  return {
+    nome: main.querySelector('h1')?.textContent?.trim() || '',
+    imagem: imagem?.currentSrc || imagem?.src || '',
+    ofertas
+  };
+}
+
+function parseOfertaIfonte(descricao, precoTexto, nomeProduto) {
+  const textoDescricao = texto(descricao);
+  const nome = texto(nomeProduto);
+  const restante = normalizarBusca(textoDescricao).startsWith(normalizarBusca(nome))
+    ? textoDescricao.slice(nome.length).replace(/^\s*[-–—]\s*/, '')
+    : textoDescricao.split(/\s+[-–—]\s+/).slice(1).join(' - ');
+  const atributos = restante.split(/\s*[-–—]\s*/).map(item => item.trim()).filter(Boolean);
+  const indiceCondicao = atributos.findIndex(item =>
+    /^(novo|seminovo|cpo|usado|recondicionado)$/i.test(item));
+  const indiceArmazenamento = atributos.findIndex(item =>
+    /\b\d+(?:[.,]\d+)?\s?(?:GB|TB)\b|\b\d+\s?RAM\b/i.test(item));
+  const cor = atributos.filter((_, indice) =>
+    indice !== indiceCondicao && indice !== indiceArmazenamento).join(' - ');
+
+  return {
+    condicao: indiceCondicao < 0 ? '' : atributos[indiceCondicao],
+    cor,
+    armazenamento: indiceArmazenamento < 0 ? '' : atributos[indiceArmazenamento],
+    preco: parsePrecoBRL(precoTexto)
+  };
+}
+
 function erroHttp(status, mensagem) {
   const erro = new Error(mensagem || `A iFonte respondeu HTTP ${status}.`);
   erro.status = status;
   return erro;
 }
 
-function parseListaPublica(data, marca) {
-  if (!data || !Array.isArray(data.products) || !Number.isInteger(data.page) ||
-      typeof data.has_next !== 'boolean') {
-    return {
-      completa: false,
-      pagina: null,
-      temProxima: null,
-      produtos: [],
-      erros: ['A resposta pública não contém paginação e produtos válidos.']
-    };
-  }
+function chaveCartao(produto) {
+  return `${normalizarBusca(produto.nome)}|${texto(produto.imagem)}`;
+}
 
-  const produtos = [];
-  const erros = [];
-  const ids = new Set();
-  let itensForaDaMarca = 0;
-
-  for (const produto of data.products) {
-    const nome = texto(produto?.name);
-    const sourceProductId = texto(produto?.id);
-    if (!nome || !sourceProductId) {
-      erros.push('Um produto público não contém nome ou ID.');
-      continue;
-    }
-    if (ids.has(sourceProductId)) {
-      erros.push(`ID de produto duplicado na mesma página: ${sourceProductId}.`);
-      continue;
-    }
-    ids.add(sourceProductId);
-
-    const marcaProduto = classificarMarca(nome);
-    if (marca && marcaProduto !== marca) {
-      itensForaDaMarca++;
-      continue;
-    }
-
-    if (produto.photo !== undefined && produto.photo !== null && produto.photo !== '' &&
-        typeof produto.photo !== 'string') {
-      erros.push(`Imagem pública inválida para o produto ${sourceProductId}.`);
-    }
-    const foto = texto(produto.photo);
-    if (foto && !validarImagemIfonte(foto)) {
-      erros.push(`Imagem pública inválida para o produto ${sourceProductId}.`);
-    }
-    if (produto.offers !== undefined && !Array.isArray(produto.offers)) {
-      erros.push(`Ofertas inválidas para o produto ${sourceProductId}.`);
-    }
-
-    const ofertas = (Array.isArray(produto.offers) ? produto.offers : []).map(oferta => {
-      const resultado = {
-        condicao: texto(oferta?.condition),
-        cor: texto(oferta?.color),
-        armazenamento: texto(oferta?.storage),
-        preco: Number.isFinite(Number(oferta?.price)) && Number(oferta.price) > 0
-          ? Number(oferta.price) : null,
-        atualizadoEm: oferta?.updated_at || null
-      };
-      const sourceOfferId = texto(oferta?.id);
-      if (sourceOfferId) resultado.sourceOfferId = sourceOfferId;
-      if (!sourceOfferId && !resultado.condicao && !resultado.cor && !resultado.armazenamento) {
-        erros.push(`Oferta sem ID ou atributos para o produto ${sourceProductId}.`);
-      }
-      return resultado;
-    });
-
-    produtos.push({
-      sourceProductId,
-      nome,
-      marca: marcaProduto,
-      imagem: foto && validarImagemIfonte(foto) ? foto : '',
-      precoMinimo: Number.isFinite(Number(produto.min_price)) && Number(produto.min_price) > 0
-        ? Number(produto.min_price) : null,
-      ofertas
-    });
-  }
-
-  return {
-    completa: data.has_next === false && erros.length === 0,
-    pagina: data.page,
-    temProxima: data.has_next,
-    produtos,
-    erros,
-    itensForaDaMarca
-  };
+function chaveOferta(oferta) {
+  return oferta.sourceOfferId
+    ? `id:${oferta.sourceOfferId}`
+    : `atributos:${JSON.stringify([
+      normalizarBusca(oferta.condicao),
+      normalizarBusca(oferta.cor),
+      normalizarBusca(oferta.armazenamento)
+    ])}`;
 }
 
 function coberturaVazia() {
@@ -136,304 +159,548 @@ function coberturaVazia() {
 }
 
 class IfontePublicCrawler {
-  constructor({ chromium, requestApi } = {}) {
+  constructor({ chromium } = {}) {
     this.chromium = chromium;
-    this.requestApi = requestApi;
     this.browser = null;
     this.context = null;
     this.page = null;
-    this.apiRequest = null;
-    this.apiKeyPublica = '';
-    this.paginaInicial = null;
-    this.consultaInicial = null;
-    this.erroInicializacao = null;
+    this.detalhesPorId = new Map();
+    this.cartoesPorChave = new Map();
+    this.catalogoPublicoPorMarca = null;
+    this.paginasCatalogo = 0;
   }
 
   async _abrirPagina() {
     if (this.page) return;
 
     try {
-      const playwright = this.chromium && this.requestApi
-        ? null
-        : require('playwright');
+      const playwright = this.chromium ? null : require('playwright');
       const chromium = this.chromium || playwright.chromium;
-      this.requestApi = this.requestApi || playwright.request;
       this.browser = await chromium.launch({ headless: true });
-      this.context = await this.browser.newContext({ storageState: undefined });
+      this.context = await this.browser.newContext();
       this.page = await this.context.newPage();
-      this.apiRequest = await this.requestApi.newContext();
-      this.page.on('response', response => this.capturarResposta(response));
       await this.page.goto(`${URL_BASE}#/lojista`, {
         waitUntil: 'domcontentloaded',
         timeout: TIMEOUT_RESPOSTA
       });
-      await this.page.waitForLoadState('networkidle', { timeout: TIMEOUT_RESPOSTA }).catch(() => {});
-      if (this.erroInicializacao) throw this.erroInicializacao;
-      if (!this.apiKeyPublica) {
-        throw new Error('A vitrine não iniciou uma chamada pública verificável ao catálogo.');
+
+      const consentimento = this.page.getByRole('button', { name: /só o essencial/i });
+      if (await consentimento.count() && await consentimento.isVisible()) {
+        await consentimento.click();
       }
-      if (!Number.isInteger(this.paginaInicial) || this.consultaInicial !== '') {
-        throw new Error('A chamada pública inicial não demonstrou a primeira página do catálogo.');
-      }
-    } catch (erro) {
-      this.erroInicializacao = erro.status === 429
-        ? erro
-        : new Error(erro.message || 'Não foi possível iniciar a vitrine pública.');
-      await this.fechar();
-    }
-  }
 
-  capturarResposta(response) {
-    let url;
-    try { url = new URL(response.url()); } catch { return; }
-    if (url.hostname !== HOST_IMAGENS || !url.pathname.endsWith('/rpc/ifonte_guest_catalog')) return;
-    if (response.status() === 429) {
-      this.erroInicializacao = erroHttp(429, 'A vitrine pública respondeu HTTP 429.');
-      return;
-    }
-
-    let requisicao;
-    let headers;
-    try {
-      requisicao = response.request().postDataJSON();
-      headers = response.request().headers();
-    } catch {
-      this.erroInicializacao = new Error('A chamada pública não expôs parâmetros verificáveis.');
-      return;
-    }
-    if (Number.isInteger(requisicao?.p_page)) this.paginaInicial = requisicao.p_page;
-    if (typeof requisicao?.p_query === 'string') this.consultaInicial = requisicao.p_query;
-    const apiKey = headers.apikey || headers['x-api-key'];
-    const authorization = headers.authorization || '';
-    if (apiKey && (!authorization || authorization === `Bearer ${apiKey}`)) {
-      this.apiKeyPublica = apiKey;
-    }
-    if (response.status() < 200 || response.status() >= 300) {
-      this.erroInicializacao = erroHttp(
-        response.status(),
-        `A vitrine pública respondeu HTTP ${response.status()}.`
-      );
-      return;
-    }
-
-  }
-
-  async _buscarPagina(consulta, pagina, productId) {
-    await this._abrirPagina();
-    if (this.erroInicializacao) {
-      return {
-        status: this.erroInicializacao.status || 0,
-        erro: this.erroInicializacao.message
-      };
-    }
-    if (!this.apiKeyPublica || !this.apiRequest) {
-      return { status: 0, erro: 'Não há transporte público verificável para consultar o catálogo.' };
-    }
-
-    const payload = productId ? { p_product: productId } : { p_query: consulta, p_page: pagina };
-    try {
-      const response = await this.apiRequest.post(URL_RPC, {
-        data: payload,
-        headers: {
-          apikey: this.apiKeyPublica,
-          authorization: `Bearer ${this.apiKeyPublica}`,
-          'content-type': 'application/json'
-        },
+      await this.page.locator('.vn-busca-campo').waitFor({
+        state: 'visible',
         timeout: TIMEOUT_RESPOSTA
       });
-      if (!response) return { status: 0, erro: 'A resposta pública da iFonte está ausente.' };
-      const status = response.status();
-      if (status < 200 || status >= 300) {
-        return { status, erro: `A iFonte respondeu HTTP ${status}.` };
-      }
-      return { status, data: await response.json() };
+      await this.page.locator('.guest-filters select[aria-label="Categoria"]').waitFor({
+        state: 'visible',
+        timeout: TIMEOUT_RESPOSTA
+      });
     } catch (erro) {
-      return { status: 0, erro: erro.message || 'Falha ao consultar o catálogo público.' };
+      await this.fechar();
+      throw erro;
     }
   }
 
-  async _listarTodasPaginas(consulta) {
-    const produtos = [];
-    const ids = new Set();
+  async _listarCategorias() {
+    const categorias = await this.page.locator('main button.cat .cat-nome').allTextContents();
+    const resultado = categorias.map(texto).filter(Boolean);
+    if (!resultado.length) throw new Error('A vitrine pública não apresentou categorias navegáveis.');
+    return resultado;
+  }
+
+  async _listarCondicoes() {
+    const condicoes = await this.page
+      .locator('.guest-filters select[aria-label="Condição"] option')
+      .allTextContents();
+    const resultado = condicoes.map(texto).filter(rotulo => rotulo && rotulo !== 'Todos');
+    if (!resultado.length) throw new Error('A vitrine pública não apresentou filtros de condição.');
+    return resultado;
+  }
+
+  async _selecionarCategoria(categoria) {
+    if (categoria === 'Todas') {
+      await this.page.locator('.guest-filters select[aria-label="Categoria"]')
+        .selectOption({ label: 'Todas' });
+      return;
+    }
+
+    const botao = this.page.locator('main button.cat').filter({ hasText: categoria });
+    if (await botao.count() !== 1) {
+      throw new Error(`Não foi possível localizar a categoria pública "${categoria}".`);
+    }
+    await botao.click();
+  }
+
+  async _aguardarBusca(consulta, categoria, condicao) {
+    await this.page.waitForFunction(({ consultaEsperada, categoriaEsperada, condicaoEsperada }) => {
+      const main = document.querySelector('main');
+      if (!main) return false;
+      const busca = main.querySelector('.vn-busca-campo');
+      const categoria = main.querySelector('.guest-filters select[aria-label="Categoria"]');
+      const condicao = main.querySelector('.guest-filters select[aria-label="Condição"]');
+      const produtos = [...main.querySelectorAll('.vn-grade > article.vn-cartao:not(.vn-oferta)')];
+      const textoMain = main.innerText || main.textContent || '';
+      const semResultados = /nenhum produto encontrado com estes filtros/i.test(textoMain);
+      const correspondeConsulta = produtos.some(produto => {
+        const nome = produto.querySelector('h3')?.textContent || '';
+        const normalizar = valor => String(valor).normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        return normalizar(nome).includes(normalizar(consultaEsperada));
+      });
+      const estadoValido = busca?.value === consultaEsperada &&
+        categoria?.selectedOptions?.[0]?.textContent?.trim() === categoriaEsperada &&
+        condicao?.selectedOptions?.[0]?.textContent?.trim() === condicaoEsperada &&
+        (produtos.length ? (!consultaEsperada || correspondeConsulta) : semResultados);
+      if (!estadoValido) return false;
+
+      const assinatura = JSON.stringify({
+        consultaEsperada,
+        categoriaEsperada,
+        condicaoEsperada,
+        produtos: produtos.map(produto => produto.querySelector('h3')?.textContent?.trim() || ''),
+        semResultados
+      });
+      const estado = window.__ifonteEstadoBusca || { assinatura: '', estavel: 0 };
+      if (estado.assinatura === assinatura) estado.estavel++;
+      else {
+        estado.assinatura = assinatura;
+        estado.estavel = 1;
+      }
+      window.__ifonteEstadoBusca = estado;
+      return estado.estavel >= 2;
+    }, {
+      consultaEsperada: consulta,
+      categoriaEsperada: categoria,
+      condicaoEsperada: condicao
+    }, { timeout: TIMEOUT_RESPOSTA, polling: 250 });
+  }
+
+  async _lerEstadoLista() {
+    return this.page.locator('main').evaluate(extrairEstadoListaDOM);
+  }
+
+  async _buscarNaInterface(consulta, categoria = 'Todas', condicao = 'Todos') {
     await this._abrirPagina();
-    if (this.erroInicializacao) {
-      if (this.erroInicializacao.status === 429) throw this.erroInicializacao;
-      return {
-        completa: false,
-        produtos: [],
-        paginas: 0,
-        erro: this.erroInicializacao.message
-      };
+    await this._selecionarCategoria('Todas');
+    await this.page.locator('.guest-filters select[aria-label="Condição"]')
+      .selectOption({ label: 'Todos' });
+    await this.page.locator('.vn-busca-campo').fill(consulta);
+    await this.page.locator('.vn-busca-campo').press('Enter');
+    if (categoria !== 'Todas') await this._selecionarCategoria(categoria);
+    if (condicao !== 'Todos') {
+      await this.page.locator('.guest-filters select[aria-label="Condição"]')
+        .selectOption({ label: condicao });
     }
-    if (!Number.isInteger(this.paginaInicial)) {
-      return {
-        completa: false,
-        produtos: [],
-        paginas: 0,
-        erro: 'A resposta anônima não informou o número da página inicial.'
-      };
+
+    await this._aguardarBusca(consulta, categoria, condicao);
+    let estado = await this._lerEstadoLista();
+    if (estado.erro429) throw erroHttp(429, 'A vitrine pública sinalizou limite de requisições.');
+    let altura = await this.page.evaluate(() => document.body.scrollHeight);
+    let rolagensEstaveis = 0;
+    for (let tentativa = 0; tentativa < MAX_ROLAGENS; tentativa++) {
+      await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await this.page.waitForTimeout(350);
+      const seguinte = await this._lerEstadoLista();
+      if (seguinte.erro429) throw erroHttp(429, 'A vitrine pública sinalizou limite de requisições.');
+      const novaAltura = await this.page.evaluate(() => document.body.scrollHeight);
+      rolagensEstaveis = seguinte.produtos.length === estado.produtos.length && novaAltura === altura
+        ? rolagensEstaveis + 1
+        : 0;
+      estado = seguinte;
+      altura = novaAltura;
+      if (rolagensEstaveis >= 2) break;
+      if (tentativa === MAX_ROLAGENS - 1) {
+        throw new Error('A rolagem da vitrine não estabilizou dentro do limite seguro.');
+      }
     }
-    let pagina = this.paginaInicial;
-    let paginas = 0;
 
-    while (pagina <= MAX_PAGINAS) {
-      const resposta = await this._buscarPagina(consulta, pagina);
-      if (resposta?.status === 429) {
-        throw erroHttp(429, resposta.erro || 'A iFonte respondeu HTTP 429.');
-      }
-      if (!resposta || resposta.erro) {
-        return {
-          completa: false,
-          produtos: [],
-          paginas,
-          erro: resposta?.erro || 'A resposta pública da iFonte está ausente.'
-        };
-      }
-      if (resposta.status < 200 || resposta.status >= 300) {
-        return {
-          completa: false,
-          produtos: [],
-          paginas,
-          erro: `A iFonte respondeu HTTP ${resposta.status}.`
-        };
+    if (estado.consulta !== consulta || estado.categoria !== categoria || estado.condicao !== condicao) {
+      throw new Error('A interface pública não aplicou os filtros solicitados.');
+    }
+    if (estado.continuacao.length) {
+      throw new Error(`A vitrine indicou continuação não coletada: ${estado.continuacao[0]}.`);
+    }
+    if (!estado.produtos.length && !estado.semResultados) {
+      throw new Error(`A busca "${consulta}" não confirmou resultados nem estado vazio.`);
+    }
+    if (consulta && estado.produtos.length &&
+        !estado.produtos.some(produto => normalizarBusca(produto.nome).includes(normalizarBusca(consulta)))) {
+      throw new Error(`A busca "${consulta}" manteve resultados incompatíveis com o filtro.`);
+    }
+
+    return { completa: true, produtos: estado.produtos };
+  }
+
+  async _detalharCartao(cartao, consulta, categoria, condicao) {
+    const seletorCartao = 'main .vn-grade > article.vn-cartao:not(.vn-oferta)';
+    let detalhe;
+    let erro;
+
+    try {
+      const { locator: cartaoLocator, cartao: cartaoAtual } =
+        await this._garantirCartaoCarregado(cartao, consulta, categoria, condicao);
+      await cartaoLocator.locator('button.vn-cartao-abrir').click();
+      await this.page.waitForFunction(() =>
+        /^#\/lojista\/produtos\/[^/?#]+/.test(window.location.hash),
+      null, { timeout: TIMEOUT_RESPOSTA });
+      await this.page.locator('main h1').waitFor({
+        state: 'visible',
+        timeout: TIMEOUT_RESPOSTA
+      });
+      await this.page.locator('main article.vn-cartao.vn-oferta').first().waitFor({
+        state: 'visible',
+        timeout: TIMEOUT_RESPOSTA
+      });
+
+      const identificador = new URL(this.page.url()).hash.match(/^#\/lojista\/produtos\/([^/?#]+)/);
+      if (!identificador) throw new Error(`ID público ausente para "${cartao.nome}".`);
+      const sourceProductId = decodeURIComponent(identificador[1]).trim();
+      const dados = await this.page.locator('main').evaluate(extrairDetalhesDOM);
+      if (!sourceProductId || !dados.nome || normalizarBusca(dados.nome) !== normalizarBusca(cartao.nome)) {
+        throw new Error(`O detalhe público não corresponde ao cartão "${cartao.nome}".`);
       }
 
-      const parsed = parseListaPublica(resposta.data);
-      if (parsed.erros.length > 0 || parsed.pagina !== pagina) {
-        return {
-          completa: false,
-          produtos: [],
-          paginas,
-          erro: parsed.erros?.[0] || 'A paginação pública não corresponde à página solicitada.'
-        };
-      }
-      for (const produto of parsed.produtos) {
-        if (ids.has(produto.sourceProductId)) {
-          return {
-            completa: false,
-            produtos: [],
-            paginas,
-            erro: `ID de produto repetido entre páginas: ${produto.sourceProductId}.`
-          };
+      const ofertasPorIdentidade = new Map();
+      for (const ofertaFonte of dados.ofertas) {
+        const sourceOfferId = texto(ofertaFonte.sourceOfferId);
+        const oferta = parseOfertaIfonte(ofertaFonte.descricao, ofertaFonte.precoTexto, dados.nome);
+        if (sourceOfferId) oferta.sourceOfferId = sourceOfferId;
+        if (!Number.isFinite(oferta.preco) || oferta.preco <= 0) {
+          throw new Error(`Preço público inválido para "${dados.nome}".`);
         }
-        ids.add(produto.sourceProductId);
-        produtos.push(produto);
+        const identidade = chaveOferta(oferta);
+        if (!sourceOfferId && !oferta.condicao && !oferta.cor && !oferta.armazenamento) {
+          throw new Error(`Oferta pública sem atributos para "${dados.nome}".`);
+        }
+        const anterior = ofertasPorIdentidade.get(identidade);
+        if (!anterior || oferta.preco < anterior.preco) ofertasPorIdentidade.set(identidade, oferta);
       }
-      paginas++;
-      if (parsed.temProxima === false) return { completa: true, produtos, paginas, erro: '' };
-      pagina++;
+      if (!ofertasPorIdentidade.size) {
+        throw new Error(`O detalhe público não apresentou ofertas para "${dados.nome}".`);
+      }
+
+      const imagem = cartaoAtual.imagem || dados.imagem;
+      if (imagem && !validarImagemIfonte(imagem)) {
+        throw new Error(`Imagem pública inválida para "${dados.nome}".`);
+      }
+      const precoMinimo = parsePrecoBRL(cartaoAtual.precoTexto);
+      const menorOferta = Math.min(...[...ofertasPorIdentidade.values()].map(oferta => oferta.preco));
+      detalhe = {
+        sourceProductId,
+        nome: dados.nome,
+        marca: classificarMarca(dados.nome),
+        imagem,
+        precoMinimo: precoMinimo || menorOferta,
+        ofertas: [...ofertasPorIdentidade.values()]
+          .sort((a, b) => chaveOferta(a).localeCompare(chaveOferta(b)))
+      };
+    } catch (falha) {
+      erro = falha;
+    } finally {
+      if (/^#\/lojista\/produtos\//.test(new URL(this.page.url()).hash)) {
+        await this.page.getByRole('button', { name: 'Voltar', exact: true }).click();
+        await this._aguardarBusca(consulta, categoria, condicao);
+      }
     }
 
-    return {
-      completa: false,
-      produtos: [],
-      paginas,
-      erro: `A consulta excedeu o limite de ${MAX_PAGINAS} páginas.`
+    if (erro) throw erro;
+    return detalhe;
+  }
+
+  async _garantirCartaoCarregado(cartaoEsperado, consulta, categoria, condicao) {
+    const cartoes = this.page.locator('main .vn-grade > article.vn-cartao:not(.vn-oferta)');
+    const chaveEsperada = chaveCartao(cartaoEsperado);
+    const nomeEsperado = normalizarBusca(cartaoEsperado.nome);
+    const precoEsperado = parsePrecoBRL(cartaoEsperado.precoTexto);
+
+    const encontrar = async () => {
+      const cartoesRenderizados = await cartoes.evaluateAll(elementos =>
+        elementos.map((elemento, indice) => {
+          const imagem = elemento.querySelector('.vn-foto img');
+          return {
+            indice,
+            nome: elemento.querySelector('h3')?.textContent?.trim() || '',
+            imagem: imagem?.currentSrc || imagem?.src || '',
+            precoTexto: elemento.querySelector('.vn-preco')?.textContent?.trim() || ''
+          };
+        }));
+      const mesmoNome = cartoesRenderizados.filter(atual =>
+        normalizarBusca(atual.nome) === nomeEsperado);
+      const correspondencias = mesmoNome.filter(atual =>
+        parsePrecoBRL(atual.precoTexto) === precoEsperado);
+      if (correspondencias.length > 1) {
+        const exatas = correspondencias.filter(atual => chaveCartao(atual) === chaveEsperada);
+        if (exatas.length !== 1) {
+          throw new Error(`Mais de um cartão corresponde a "${cartaoEsperado.nome}" na lista pública.`);
+        }
+        return exatas[0];
+      }
+      if (correspondencias.length === 1) return correspondencias[0];
+      if (mesmoNome.length === 1) return mesmoNome[0];
+      if (mesmoNome.length > 1) {
+        throw new Error(`Mais de um cartão com o nome "${cartaoEsperado.nome}" apareceu na lista pública.`);
+      }
+      return null;
     };
+
+    for (let tentativa = 0; tentativa <= MAX_ROLAGENS; tentativa++) {
+      const correspondencia = await encontrar();
+      if (correspondencia) {
+        return {
+          locator: cartoes.nth(correspondencia.indice),
+          cartao: correspondencia
+        };
+      }
+      if (tentativa === MAX_ROLAGENS) break;
+
+      await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await this.page.waitForTimeout(350);
+      const estado = await this._lerEstadoLista();
+      if (estado.erro429) throw erroHttp(429, 'A vitrine pública sinalizou limite de requisições.');
+    }
+
+    await this._buscarNaInterface(consulta, categoria, condicao);
+    const correspondenciaRecarregada = await encontrar();
+    if (correspondenciaRecarregada) {
+      return {
+        locator: cartoes.nth(correspondenciaRecarregada.indice),
+        cartao: correspondenciaRecarregada
+      };
+    }
+
+    throw new Error(`O cartão "${cartaoEsperado.nome}" não reapareceu na lista pública após a navegação.`);
+  }
+
+  async _processarCartoes(marca, consulta, categoria, condicao, cartoes, idsEncontrados = null) {
+    for (let indice = 0; indice < cartoes.length; indice++) {
+      const cartao = cartoes[indice];
+      const marcaCartao = classificarMarca(cartao.nome);
+      if (!cartao.nome) {
+        throw new Error('A vitrine pública apresentou um cartão sem nome.');
+      }
+      if (!marca && !MARCAS.includes(marcaCartao)) continue;
+      if (marca && marcaCartao !== marca) {
+        throw new Error(`A busca "${consulta}" retornou um cartão sem identidade confirmada da marca ${marca}.`);
+      }
+      const chave = chaveCartao(cartao);
+      const anterior = this.cartoesPorChave.get(chave);
+      if (anterior) {
+        // O detalhe reúne as ofertas; o preço agregado do cartão pode variar conforme o filtro.
+        if (idsEncontrados) idsEncontrados.add(anterior.detalhe.sourceProductId);
+        continue;
+      }
+
+      const detalhe = await this._detalharCartao(cartao, consulta, categoria, condicao);
+      if (!detalhe?.sourceProductId || detalhe.marca !== marcaCartao ||
+          normalizarBusca(detalhe.nome) !== normalizarBusca(cartao.nome)) {
+        throw new Error(`ID ou marca do detalhe público inválido para "${cartao.nome}".`);
+      }
+      if (parsePrecoBRL(cartao.precoTexto) === null || !Array.isArray(detalhe.ofertas) ||
+          !detalhe.ofertas.length || !Number.isFinite(detalhe.precoMinimo) || detalhe.precoMinimo <= 0) {
+        throw new Error(`Dados públicos incompletos para "${cartao.nome}".`);
+      }
+
+      const produtoAnterior = this.detalhesPorId.get(detalhe.sourceProductId);
+      if (produtoAnterior && JSON.stringify(produtoAnterior) !== JSON.stringify(detalhe)) {
+        throw new Error(`O ID público ${detalhe.sourceProductId} possui dados divergentes entre filtros.`);
+      }
+      this.cartoesPorChave.set(chave, { cartao, detalhe });
+      this.detalhesPorId.set(detalhe.sourceProductId, detalhe);
+      if (idsEncontrados) idsEncontrados.add(detalhe.sourceProductId);
+    }
+  }
+
+  async _coletarConsulta(consulta, marca, categorias, condicoes, idsEncontrados) {
+    const base = await this._buscarNaInterface(consulta, 'Todas', 'Todos');
+    if (!base.completa) throw new Error(base.erro || `A busca "${consulta}" não foi concluída.`);
+    if (base.produtos.length !== LIMITE_RESULTADOS_VITRINE) {
+      await this._processarCartoes(marca, consulta, 'Todas', 'Todos', base.produtos, idsEncontrados);
+      return 1;
+    }
+
+    if (!categorias.length) throw new Error(`A busca "${consulta}" atingiu o limite sem categorias para particionar.`);
+    const idsDaBusca = new Set(base.produtos.map(chaveCartao));
+    const idsPorCategoria = new Set();
+    let buscas = 1;
+
+    for (const categoria of categorias) {
+      const resultadoCategoria = await this._buscarNaInterface(consulta, categoria, 'Todos');
+      buscas++;
+      if (!resultadoCategoria.completa) {
+        throw new Error(`A categoria "${categoria}" não pôde ser validada para a busca "${consulta}".`);
+      }
+
+      let grupos = [{ produtos: resultadoCategoria.produtos, condicao: 'Todos' }];
+      if (resultadoCategoria.produtos.length === LIMITE_RESULTADOS_VITRINE) {
+        grupos = [];
+        const encontradosPorCondicao = new Set();
+        for (const condicao of condicoes) {
+          const resultadoCondicao = await this._buscarNaInterface(consulta, categoria, condicao);
+          buscas++;
+          if (!resultadoCondicao.completa ||
+              resultadoCondicao.produtos.length === LIMITE_RESULTADOS_VITRINE) {
+            throw new Error(`A combinação "${categoria}/${condicao}" continua no limite de resultados.`);
+          }
+          grupos.push({ produtos: resultadoCondicao.produtos, condicao });
+          for (const produto of resultadoCondicao.produtos) encontradosPorCondicao.add(chaveCartao(produto));
+        }
+        for (const produto of resultadoCategoria.produtos) {
+          if (!encontradosPorCondicao.has(chaveCartao(produto))) {
+            throw new Error(`As condições não cobriram todos os resultados de "${categoria}".`);
+          }
+        }
+      }
+
+      for (const grupo of grupos) {
+        for (const produto of grupo.produtos) idsPorCategoria.add(chaveCartao(produto));
+        await this._processarCartoes(
+          marca,
+          consulta,
+          categoria,
+          grupo.condicao,
+          grupo.produtos,
+          idsEncontrados
+        );
+      }
+    }
+
+    for (const identidade of idsDaBusca) {
+      if (!idsPorCategoria.has(identidade)) {
+        throw new Error(`As categorias públicas não cobriram todos os resultados de "${consulta}".`);
+      }
+    }
+    return buscas;
+  }
+
+  async _coletarCatalogoPorCategorias() {
+    if (this.catalogoPublicoPorMarca) {
+      return { paginas: this.paginasCatalogo, produtos: this.catalogoPublicoPorMarca };
+    }
+
+    const categorias = await this._listarCategorias();
+    const condicoes = await this._listarCondicoes();
+    let paginas = 0;
+    for (const categoria of categorias) {
+      const base = await this._buscarNaInterface('', categoria, 'Todos');
+      paginas++;
+      if (!base.completa) throw new Error(`A categoria "${categoria}" não foi coletada completamente.`);
+
+      let grupos = [{ produtos: base.produtos, condicao: 'Todos' }];
+      if (base.produtos.length === LIMITE_RESULTADOS_VITRINE) {
+        grupos = [];
+        const encontradosPorCondicao = new Set();
+        for (const condicao of condicoes) {
+          const resultado = await this._buscarNaInterface('', categoria, condicao);
+          paginas++;
+          if (!resultado.completa || resultado.produtos.length === LIMITE_RESULTADOS_VITRINE) {
+            throw new Error(`A combinação "${categoria}/${condicao}" continua no limite de resultados.`);
+          }
+          grupos.push({ produtos: resultado.produtos, condicao });
+          for (const produto of resultado.produtos) encontradosPorCondicao.add(chaveCartao(produto));
+        }
+        for (const produto of base.produtos) {
+          if (!encontradosPorCondicao.has(chaveCartao(produto))) {
+            throw new Error(`As condições não cobriram todos os resultados de "${categoria}".`);
+          }
+        }
+      }
+
+      for (const grupo of grupos) {
+        await this._processarCartoes(null, '', categoria, grupo.condicao, grupo.produtos);
+      }
+    }
+
+    this.catalogoPublicoPorMarca = Object.fromEntries(MARCAS.map(marca => [
+      marca,
+      new Map([...this.detalhesPorId.entries()].filter(([, produto]) => produto.marca === marca))
+    ]));
+    this.paginasCatalogo = paginas;
+    return { paginas, produtos: this.catalogoPublicoPorMarca };
   }
 
   async listarMarca(marca) {
     if (!MARCAS.includes(marca)) throw new Error('Marca fora do escopo de sincronização.');
 
-    const catalogo = await this._listarTodasPaginas('');
-    if (!catalogo.completa) {
+    let paginas = 0;
+    try {
+      await this._abrirPagina();
+      const catalogo = await this._coletarCatalogoPorCategorias();
+      paginas = catalogo.paginas;
+      const categorias = await this._listarCategorias();
+      const condicoes = await this._listarCondicoes();
+      const idsBusca = new Set();
+      for (const consulta of CONSULTAS_MARCA[marca]) {
+        paginas += await this._coletarConsulta(consulta, marca, categorias, condicoes, idsBusca);
+      }
+
+      const produtosPublicos = catalogo.produtos[marca];
+      const idsPublicos = new Set(produtosPublicos.keys());
+      const itensForaDaBuscaMarca = [...idsPublicos].filter(id => !idsBusca.has(id)).length;
+      const itensDaBuscaForaDoCatalogo = [...idsBusca].filter(id => !idsPublicos.has(id)).length;
+      const cobertura = {
+        consultaMarcaCompleta: true,
+        catalogoPublicoCompleto: true,
+        resultadosBuscaMarca: idsBusca.size,
+        resultadosPublicosDaMarca: idsPublicos.size,
+        itensForaDaBuscaMarca,
+        itensDaBuscaForaDoCatalogo
+      };
+      if (itensForaDaBuscaMarca || itensDaBuscaForaDoCatalogo) {
+        throw new Error('A união das buscas por aliases divergiu do catálogo público filtrado por categorias.');
+      }
+
+      const produtos = [...produtosPublicos.values()].sort((a, b) =>
+        a.sourceProductId.localeCompare(b.sourceProductId));
+      return {
+        completa: true,
+        paginas,
+        produtos,
+        cobertura,
+        erro: ''
+      };
+    } catch (erro) {
+      if (erro.status === 429) throw erro;
       return {
         completa: false,
-        paginas: catalogo.paginas,
+        paginas,
         produtos: [],
         cobertura: coberturaVazia(),
-        erro: catalogo.erro
+        erro: erro.message || 'Falha ao extrair os produtos da interface pública.'
       };
     }
-
-    const resultadosBusca = new Map();
-    let paginas = catalogo.paginas;
-    for (const consulta of CONSULTAS_MARCA[marca]) {
-      const busca = await this._listarTodasPaginas(consulta);
-      paginas += busca.paginas;
-      if (!busca.completa) {
-        return {
-          completa: false,
-          paginas,
-          produtos: [],
-          cobertura: coberturaVazia(),
-          erro: busca.erro
-        };
-      }
-      for (const produto of busca.produtos) {
-        if (produto.marca !== marca) {
-          return {
-            completa: false,
-            paginas,
-            produtos: [],
-            cobertura: coberturaVazia(),
-            erro: `A busca "${consulta}" retornou um produto fora da marca ${marca}.`
-          };
-        }
-        resultadosBusca.set(produto.sourceProductId, produto);
-      }
-    }
-
-    const catalogoDaMarca = catalogo.produtos.filter(produto => produto.marca === marca);
-    const idsCatalogo = new Set(catalogoDaMarca.map(produto => produto.sourceProductId));
-    const idsBusca = new Set(resultadosBusca.keys());
-    const itensForaDaBuscaMarca = [...idsCatalogo].filter(id => !idsBusca.has(id)).length;
-    const itensDaBuscaForaDoCatalogo = [...idsBusca].filter(id => !idsCatalogo.has(id)).length;
-    const cobertura = {
-      consultaMarcaCompleta: true,
-      catalogoPublicoCompleto: true,
-      resultadosBuscaMarca: idsBusca.size,
-      resultadosPublicosDaMarca: idsCatalogo.size,
-      itensForaDaBuscaMarca,
-      itensDaBuscaForaDoCatalogo
-    };
-    const completa = cobertura.resultadosBuscaMarca === cobertura.resultadosPublicosDaMarca &&
-      itensForaDaBuscaMarca === 0 && itensDaBuscaForaDoCatalogo === 0;
-
-    return {
-      completa,
-      paginas,
-      produtos: completa ? catalogoDaMarca : [],
-      cobertura,
-      erro: completa ? '' : 'A lista de buscas não corresponde ao conjunto público da marca.'
-    };
   }
 
   async detalharProduto(produto) {
     const sourceProductId = texto(produto?.sourceProductId);
-    if (!sourceProductId) return { completa: false, encontrado: false, erro: 'ID público do produto ausente.' };
-    const resposta = await this._buscarPagina('', null, sourceProductId);
-    if (resposta?.status === 429) {
-      throw erroHttp(429, resposta.erro || 'A iFonte respondeu HTTP 429.');
-    }
-    if (!resposta || resposta.erro || resposta.status < 200 || resposta.status >= 300) {
+    const detalhe = this.detalhesPorId.get(sourceProductId);
+    if (!detalhe) {
       return {
         completa: false,
         encontrado: false,
-        erro: resposta?.erro || `A iFonte respondeu HTTP ${resposta?.status || 0}.`
+        erro: 'O produto não foi extraído da interface pública nesta execução.'
       };
     }
-    const parsed = parseListaPublica(resposta.data);
-    if (!parsed.completa || parsed.produtos.length !== 1 ||
-        parsed.produtos[0].sourceProductId !== sourceProductId) {
-      return { completa: false, encontrado: false, erro: 'O detalhe público não corresponde ao ID solicitado.' };
-    }
-    return { completa: true, encontrado: true, produto: parsed.produtos[0], ofertas: parsed.produtos[0].ofertas, erro: '' };
+    return {
+      completa: true,
+      encontrado: true,
+      produto: detalhe,
+      ofertas: detalhe.ofertas,
+      erro: ''
+    };
   }
 
   async fechar() {
-    if (this.apiRequest) {
-      const apiRequest = this.apiRequest;
-      this.apiRequest = null;
-      await apiRequest.dispose().catch(() => {});
-    }
-    if (this.browser) {
-      const browser = this.browser;
-      this.browser = null;
-      this.context = null;
-      this.page = null;
-      await browser.close().catch(() => {});
-    }
+    const browser = this.browser;
+    this.browser = null;
+    this.context = null;
+    this.page = null;
+    this.detalhesPorId.clear();
+    this.cartoesPorChave.clear();
+    this.catalogoPublicoPorMarca = null;
+    this.paginasCatalogo = 0;
+    if (browser) await browser.close();
   }
 }
 
@@ -444,7 +711,11 @@ async function criarColetorPublico() {
 module.exports = {
   classificarMarca,
   validarImagemIfonte,
-  parseListaPublica,
+  parsePrecoBRL,
+  extrairCartoesDOM,
+  extrairEstadoListaDOM,
+  extrairDetalhesDOM,
+  parseOfertaIfonte,
   IfontePublicCrawler,
   criarColetorPublico
 };

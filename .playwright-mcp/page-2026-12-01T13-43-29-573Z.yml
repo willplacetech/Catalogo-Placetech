@@ -1,0 +1,75 @@
+- generic [ref=e8]:
+  - generic [ref=e9]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=e12]:
+    - button "Recolher o menu" [expanded] [ref=e13] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=e16] [cursor=pointer]:
+      - img "iFonte" [ref=e17]
+    - button "Abrir cotações de moedas" [ref=e28] [cursor=pointer]:
+      - generic [ref=e29]:
+        - generic [aria-hidden] [ref=e416]: ₮
+        - text: US$ 1 =
+      - generic [ref=e31]: 1,0012 USDT
+      - generic [ref=e32]: "-0,01%"
+      - generic [aria-hidden] [ref=e33]: ⌄
+    - generic [ref=e34]:
+      - link "Entrar" [ref=e35] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=e36] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=e40]:
+    - complementary "Navegação" [ref=e41]:
+      - generic [ref=e42]:
+        - navigation "Áreas" [ref=e43]:
+          - link "Início" [ref=e44] [cursor=pointer]:
+            - /url: "#/lojista"
+        - generic [ref=e48]:
+          - button "Como funciona" [ref=e49] [cursor=pointer]
+          - region "Conheça a iFonte" [ref=e52]:
+            - heading "Encontre seu próximo fornecedor" [level=3] [ref=e53]
+            - paragraph [ref=e54]: Crie sua conta para ver mais ofertas, seguir fornecedores e montar sua lista.
+            - generic [ref=e55]:
+              - link "Entrar" [ref=e56] [cursor=pointer]:
+                - /url: "#/conectar"
+              - link "Criar conta" [ref=e62] [cursor=pointer]:
+                - /url: "#/conectar?cadastro=1"
+        - region "Explorar por estado" [ref=e68]:
+          - heading "Explorar por estado" [level=3] [ref=e69]
+          - button "São Paulo" [pressed] [ref=e70] [cursor=pointer]
+    - main [ref=e72]:
+      - generic [ref=e142]:
+        - searchbox "Buscar produtos" [ref=e145]: Xiaomi
+        - button "Limpar busca" [ref=e292] [cursor=pointer]
+        - button "Filtros" [ref=e146] [cursor=pointer]
+      - generic [ref=e150]:
+        - generic [ref=e153]:
+          - text: Condição
+          - combobox "Condição" [ref=e154]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=e155]:
+          - text: Região
+          - combobox "Região" [ref=e156]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=e157] [cursor=pointer]
+      - generic [ref=e160]:
+        - button "Voltar" [ref=e417] [cursor=pointer]
+        - generic [ref=e161]: São Paulo · 01/12
+        - generic [ref=e420]: Atualizado 10:43
+      - heading "Xiaomi 17 Ultra 16RAM" [level=1] [ref=e421]
+      - button "🏆 Melhor preço Xiaomi 17 Ultra 16RAM - 512GB - Preto - Novo TOP•••• Atualizado 09:14 R$ 7.400,00 Chamar" [ref=e423] [cursor=pointer]:
+        - generic [ref=e424]: 🏆 Melhor preço
+        - heading "Xiaomi 17 Ultra 16RAM - 512GB - Preto - Novo" [level=3] [ref=e426]
+        - paragraph [ref=e427]: TOP••••
+        - paragraph [ref=e428]: Atualizado 09:14
+        - generic [ref=e429]: R$ 7.400,00
+        - button "Chamar" [ref=e431]
+      - generic [ref=e285]:
+        - link "Termos e Condições de Uso" [ref=e286] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=e287]: ·
+        - link "Política de Privacidade" [ref=e288] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=e289]: ·
+        - button "Cookies" [ref=e290] [cursor=pointer]

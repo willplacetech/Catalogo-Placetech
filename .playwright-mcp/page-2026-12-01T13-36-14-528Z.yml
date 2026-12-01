@@ -1,0 +1,185 @@
+- generic [ref=f3e16]:
+  - generic [ref=f3e17]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=f3e21]:
+    - button "Recolher o menu" [expanded] [ref=f3e22] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=f3e25] [cursor=pointer]:
+      - img "iFonte" [ref=f3e26]
+    - button "Abrir cotações de moedas" [ref=f3e37] [cursor=pointer]:
+      - generic [ref=f3e38]:
+        - generic [aria-hidden] [ref=f3e627]: ₮
+        - text: US$ 1 =
+      - generic [ref=f3e40]: 1,0012 USDT
+      - generic [ref=f3e41]: "-0,01%"
+      - generic [aria-hidden] [ref=f3e42]: ⌄
+    - generic [ref=f3e43]:
+      - link "Entrar" [ref=f3e44] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=f3e45] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=f3e49]:
+    - complementary "Navegação" [ref=f3e50]:
+      - generic [ref=f3e51]:
+        - navigation "Áreas" [ref=f3e52]:
+          - link "Início" [ref=f3e53] [cursor=pointer]:
+            - /url: "#/lojista"
+        - navigation "Atalhos do visitante" [ref=f3e57]:
+          - button [ref=f3e58] [cursor=pointer]:
+            - generic [ref=f3e61]: Comofunciona
+          - link "Entrar" [ref=f3e62] [cursor=pointer]:
+            - /url: "#/conectar"
+          - link [ref=f3e66] [cursor=pointer]:
+            - /url: "#/conectar?cadastro=1"
+            - generic [ref=f3e69]: Criarconta
+    - main [ref=f3e70]:
+      - generic [ref=f3e309]:
+        - generic [ref=f3e310]:
+          - link "Liqd Finance" [ref=f3e312] [cursor=pointer]:
+            - /url: https://wa.me/5521969124963?text=Oi,%20vim%20do%20iFonte%20e%20quero%20saber%20mais%20sobre%20a%20Liqd%20Finance
+            - img "Liqd Finance"
+          - link "Bidaya Parfums" [ref=f3e314] [cursor=pointer]:
+            - /url: https://agatres.co/es/marca/bidaya/
+            - img "Bidaya Parfums"
+          - generic [ref=f3e315]:
+            - 'img "É oficial: agora a iFonte é grátis para todo lojista aprovado. Sem mensalidade, sem cobrança, acesso contínuo."'
+        - button "Banner anterior" [ref=f3e316] [cursor=pointer]
+        - button "Próximo banner" [ref=f3e319] [cursor=pointer]
+        - generic "Navegação dos banners" [ref=f3e322]:
+          - button "Ir para o banner 1" [ref=f3e323] [cursor=pointer]
+          - button "Ir para o banner 2" [ref=f3e324] [cursor=pointer]
+          - button "Ir para o banner 3" [ref=f3e325] [cursor=pointer]
+      - group "Categorias de produtos" [ref=f3e326]:
+        - generic [ref=f3e327]:
+          - button "Novo Lançamentos Apple" [ref=f3e328] [cursor=pointer]:
+            - strong [ref=f3e331]: Novo
+            - generic [ref=f3e332]: Lançamentos Apple
+          - button "Celulares" [ref=f3e333] [cursor=pointer]
+          - button "Tablet" [ref=f3e337] [cursor=pointer]
+          - button "Computadores" [ref=f3e341] [cursor=pointer]
+          - button "Smartwatches" [ref=f3e345] [cursor=pointer]
+          - button "Fones" [ref=f3e349] [cursor=pointer]
+          - button "Console" [ref=f3e353] [cursor=pointer]
+          - button "Câmeras" [ref=f3e357] [cursor=pointer]
+          - button "Drones" [ref=f3e361] [cursor=pointer]
+          - button "Acessórios" [ref=f3e365] [cursor=pointer]
+          - button "Caixa de som" [ref=f3e369] [cursor=pointer]
+          - button "Outros" [ref=f3e373] [cursor=pointer]
+      - generic [ref=f3e140]:
+        - searchbox "Buscar produtos" [active] [ref=f3e143]: Apple
+        - button "Limpar busca" [ref=f3e503] [cursor=pointer]
+        - button "Filtros" [ref=f3e144] [cursor=pointer]
+      - generic [ref=f3e148]:
+        - generic [ref=f3e377]:
+          - text: Categoria
+          - combobox "Categoria" [ref=f3e378]:
+            - option "Todas" [selected]
+            - option "Lançamentos Apple"
+            - option "Celulares"
+            - option "Tablet"
+            - option "Computadores"
+            - option "Smartwatches"
+            - option "Fones"
+            - option "Console"
+            - option "Câmeras"
+            - option "Drones"
+            - option "Acessórios"
+            - option "Caixa de som"
+            - option "Outros"
+        - generic [ref=f3e151]:
+          - text: Condição
+          - combobox "Condição" [ref=f3e152]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=f3e153]:
+          - text: Região
+          - combobox "Região" [ref=f3e154]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=f3e155] [cursor=pointer]
+      - generic [ref=f3e158]:
+        - generic [ref=f3e159]: São Paulo · 01/12
+        - generic [ref=f3e628]: Atualizado 10:36
+      - generic [ref=f3e380]:
+        - article [ref=f3e629] [cursor=pointer]:
+          - heading "Apple Watch Ultra 4 49mm" [level=3] [ref=f3e631]
+          - paragraph [ref=f3e632]: a partir de
+          - paragraph [ref=f3e633]: R$ 5.599,00
+          - button "Ver oferta" [ref=f3e634]
+        - article [ref=f3e635] [cursor=pointer]:
+          - heading "Apple Watch Ultra 3 49mm" [level=3] [ref=f3e637]
+          - paragraph [ref=f3e638]: a partir de
+          - paragraph [ref=f3e639]: R$ 4.650,00
+          - button "Ver oferta" [ref=f3e640]
+        - article [ref=f3e641] [cursor=pointer]:
+          - heading "Apple Watch Ultra 2 49mm" [level=3] [ref=f3e643]
+          - paragraph [ref=f3e644]: a partir de
+          - paragraph [ref=f3e645]: R$ 4.399,00
+          - button "Ver oferta" [ref=f3e646]
+        - article [ref=f3e647] [cursor=pointer]:
+          - heading "Apple Watch S12 Aluminio 46mm (WIFI)" [level=3] [ref=f3e649]
+          - paragraph [ref=f3e650]: a partir de
+          - paragraph [ref=f3e651]: R$ 3.150,00
+          - button "Ver oferta" [ref=f3e652]
+        - article [ref=f3e653] [cursor=pointer]:
+          - heading "Apple Watch S12 Aluminio 42mm (WIFI)" [level=3] [ref=f3e655]
+          - paragraph [ref=f3e656]: a partir de
+          - paragraph [ref=f3e657]: R$ 2.850,00
+          - button "Ver oferta" [ref=f3e658]
+        - article [ref=f3e659] [cursor=pointer]:
+          - heading "Apple Watch S11 (42mm, WIFI)" [level=3] [ref=f3e661]
+          - paragraph [ref=f3e662]: a partir de
+          - paragraph [ref=f3e663]: R$ 2.699,00
+          - button "Ver oferta" [ref=f3e664]
+        - article [ref=f3e665] [cursor=pointer]:
+          - heading "Apple Watch S11 46mm (WIFI)" [level=3] [ref=f3e667]
+          - paragraph [ref=f3e668]: a partir de
+          - paragraph [ref=f3e669]: R$ 2.699,00
+          - button "Ver oferta" [ref=f3e670]
+        - article [ref=f3e671] [cursor=pointer]:
+          - heading "Apple Watch SE 3 40mm (WIFI + Cellular)" [level=3] [ref=f3e673]
+          - paragraph [ref=f3e674]: a partir de
+          - paragraph [ref=f3e675]: R$ 2.199,00
+          - button "Ver oferta" [ref=f3e676]
+        - article [ref=f3e677] [cursor=pointer]:
+          - heading "Apple Watch SE 3 44mm (WIFI)" [level=3] [ref=f3e679]
+          - paragraph [ref=f3e680]: a partir de
+          - paragraph [ref=f3e681]: R$ 1.999,00
+          - button "Ver oferta" [ref=f3e682]
+        - article [ref=f3e683] [cursor=pointer]:
+          - heading "Apple Watch SE 2 44mm (WIFI + Cellular)" [level=3] [ref=f3e685]
+          - paragraph [ref=f3e686]: a partir de
+          - paragraph [ref=f3e687]: R$ 1.899,00
+          - button "Ver oferta" [ref=f3e688]
+        - article [ref=f3e689] [cursor=pointer]:
+          - heading "Apple Watch SE 3 40mm (WIFI)" [level=3] [ref=f3e691]
+          - paragraph [ref=f3e692]: a partir de
+          - paragraph [ref=f3e693]: R$ 1.799,00
+          - button "Ver oferta" [ref=f3e694]
+        - article [ref=f3e695] [cursor=pointer]:
+          - heading "Apple Watch SE 2 44mm (WIFI)" [level=3] [ref=f3e697]
+          - paragraph [ref=f3e698]: a partir de
+          - paragraph [ref=f3e699]: R$ 1.599,00
+          - button "Ver oferta" [ref=f3e700]
+        - article [ref=f3e701] [cursor=pointer]:
+          - heading "Apple Pencil Pro" [level=3] [ref=f3e703]
+          - paragraph [ref=f3e704]: a partir de
+          - paragraph [ref=f3e705]: R$ 890,00
+          - button "Ver oferta" [ref=f3e706]
+        - article [ref=f3e707] [cursor=pointer]:
+          - heading "Apple Pencil (USB C)" [level=3] [ref=f3e709]
+          - paragraph [ref=f3e710]: a partir de
+          - paragraph [ref=f3e711]: R$ 790,00
+          - button "Ver oferta" [ref=f3e712]
+        - article [ref=f3e713] [cursor=pointer]:
+          - heading "Apple Pencil (2ª geração)" [level=3] [ref=f3e715]
+          - paragraph [ref=f3e716]: a partir de
+          - paragraph [ref=f3e717]: R$ 650,00
+          - button "Ver oferta" [ref=f3e718]
+      - generic [ref=f3e283]:
+        - link "Termos e Condições de Uso" [ref=f3e284] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=f3e285]: ·
+        - link "Política de Privacidade" [ref=f3e286] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=f3e287]: ·
+        - button "Cookies" [ref=f3e288] [cursor=pointer]

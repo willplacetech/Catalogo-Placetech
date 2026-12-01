@@ -10,10 +10,16 @@ try {
 }
 
 let classificarMarca;
-let parseListaPublica;
 let validarImagemIfonte;
+let extrairCartoesDOM;
+let parsePrecoBRL;
 try {
-  ({ classificarMarca, parseListaPublica, validarImagemIfonte } = require('../services/ifontePublicCrawler'));
+  ({
+    classificarMarca,
+    validarImagemIfonte,
+    extrairCartoesDOM,
+    parsePrecoBRL
+  } = require('../services/ifontePublicCrawler'));
 } catch (erro) {
   if (erro.code !== 'MODULE_NOT_FOUND') throw erro;
 }
@@ -476,31 +482,19 @@ test('produto novo com imagem pública válida vira rascunho indisponível', asy
   assert.equal(dependencias.escritas[0].dados.variants[0].disponivel, false);
 });
 
-test('coletor público classifica somente marcas autorizadas e exige paginação verificável', () => {
+test('coletor público classifica marcas e extrai dados da interface DOM', () => {
   assert.equal(typeof classificarMarca, 'function');
-  assert.equal(typeof parseListaPublica, 'function');
   assert.equal(typeof validarImagemIfonte, 'function');
+  assert.equal(typeof extrairCartoesDOM, 'function');
+  assert.equal(typeof parsePrecoBRL, 'function');
   assert.equal(classificarMarca('iPhone 17 Pro Max'), 'Apple');
   assert.equal(classificarMarca('Redmi Note 14'), 'Xiaomi');
   assert.equal(classificarMarca('GPS Garmin Forerunner 970'), 'Garmin');
   assert.equal(classificarMarca('Google Fitbit Versa'), null);
-
-  const pagina = parseListaPublica({
-    page: 1,
-    has_next: false,
-    products: [{
-      id: 'public-id-1',
-      name: 'iPhone 17 Pro Max',
-      photo: 'https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/phone.jpg',
-      min_price: 7600,
-      offers: [{ color: 'Natural Titanium', price: 7600, storage: '256GB', condition: 'Novo', supplier_alias: 'omitido' }]
-    }]
-  }, 'Apple');
-  assert.equal(pagina.completa, true);
-  assert.equal(pagina.produtos[0].imagem.includes('supabase.co'), true);
-  assert.equal('supplier_alias' in pagina.produtos[0].ofertas[0], false);
-  assert.equal(parseListaPublica({ page: 1, products: [] }, 'Apple').completa, false);
-  assert.equal(validarImagemIfonte(pagina.produtos[0].imagem), true);
+  assert.equal(parsePrecoBRL('R$\u00a07.600,00'), 7600);
+  assert.equal(validarImagemIfonte(
+    'https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/phone.jpg'
+  ), true);
   assert.equal(validarImagemIfonte('http://127.0.0.1/private.jpg'), false);
   assert.equal(validarImagemIfonte('https://example.com/image.jpg'), false);
 });

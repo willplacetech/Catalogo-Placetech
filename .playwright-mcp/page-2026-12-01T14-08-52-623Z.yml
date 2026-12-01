@@ -1,0 +1,109 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - link "PlaceTech, início" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e8]:
+          - generic [ref=e9]: Place
+          - strong [ref=e10]: Tech
+      - navigation "Navegação principal" [ref=e11]:
+        - link "Catálogo" [ref=e12] [cursor=pointer]:
+          - /url: /#catalogo
+        - link "Trocar meu aparelho" [ref=e13] [cursor=pointer]:
+          - /url: /troca
+        - link "Comparar aparelhos" [ref=e14] [cursor=pointer]:
+          - /url: /comparar
+        - button "Meu carrinho" [ref=e15] [cursor=pointer]
+  - main [ref=e16]:
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - generic [ref=e21]: Catálogo Placetech
+          - heading "Encontre seu próximo aparelho." [level=2] [ref=e22]
+        - paragraph [ref=e23]: Explore modelos, relógios e acessórios. Consulte disponibilidade, variantes e data da última atualização.
+      - generic [ref=e24]:
+        - textbox "Buscar aparelho" [ref=e25]:
+          - /placeholder: Buscar por modelo, linha ou memória...
+        - generic "Filtros do catálogo" [ref=e26]:
+          - generic [ref=e27]:
+            - text: Marca
+            - combobox "Marca" [ref=e28]:
+              - option "Todas" [selected]
+          - generic [ref=e29]:
+            - text: Categoria
+            - combobox "Categoria" [ref=e30]:
+              - option "Todas" [selected]
+          - generic [ref=e31]:
+            - text: Modelo
+            - combobox "Modelo" [ref=e32]:
+              - option "Todos" [selected]
+          - generic [ref=e33]:
+            - text: Cor
+            - combobox "Cor" [ref=e34]:
+              - option "Todas" [selected]
+          - generic [ref=e35]:
+            - text: Capacidade
+            - combobox "Capacidade" [ref=e36]:
+              - option "Todas" [selected]
+          - button "Limpar filtros" [ref=e37] [cursor=pointer]
+      - status [ref=e38]: Carregando modelos...
+    - generic [ref=e40]:
+      - generic [ref=e41]:
+        - generic [ref=e42]:
+          - generic [ref=e43]: Compra segura
+          - heading "Mais que um aparelho." [level=2] [ref=e44]
+        - paragraph [ref=e45]: Uma experiência de compra com orientação técnica do primeiro contato ao pós-venda.
+      - generic [ref=e46]:
+        - generic [ref=e47]:
+          - generic [ref=e48]: Procedência
+          - text: Produtos selecionados e informações transparentes.
+        - generic [ref=e49]:
+          - generic [ref=e50]: Garantia
+          - text: Segurança e suporte especializado após a compra.
+        - generic [ref=e51]:
+          - generic [ref=e52]: Atendimento humano
+          - text: Recomendação conforme seu uso e investimento.
+        - generic [ref=e53]:
+          - generic [ref=e54]: Entrega nacional
+          - text: Logística para atender clientes em todo o Brasil.
+    - generic [ref=e57]:
+      - generic [ref=e58]:
+        - heading "Qual modelo combina com você?" [level=2] [ref=e59]
+        - paragraph [ref=e60]: Fale com nossa equipe e receba uma recomendação personalizada, com condição atualizada e disponibilidade em tempo real.
+      - link "Ligar para especialista →" [ref=e61] [cursor=pointer]:
+        - /url: tel:+551938983284
+  - contentinfo [ref=e62]:
+    - generic [ref=e63]:
+      - generic [ref=e64]:
+        - link "PlaceTech, início" [ref=e65] [cursor=pointer]:
+          - /url: "#"
+          - generic [ref=e67]:
+            - generic [ref=e68]: Place
+            - strong [ref=e69]: Tech
+        - generic [ref=e70]: Soluções em Tecnologia · Lindóia — SP
+      - generic [ref=e71]: (19) 3898-3284 · @placetechhcontato@placetech.com.br · www.placetech.com.br
+  - navigation "Navegação do catálogo" [ref=e72]:
+    - button "Expandir menu" [ref=e73] [cursor=pointer]:
+      - generic [aria-hidden] [ref=e74]: ⇥
+    - generic [ref=e76]:
+      - link "Busca e produtos" [ref=e77] [cursor=pointer]:
+        - /url: "#catalogo"
+        - generic [aria-hidden] [ref=e78]: ⌕
+        - generic [ref=e79]: Produtos
+      - button "Abrir carrinho" [ref=e80] [cursor=pointer]:
+        - generic [aria-hidden] [ref=e81]: ▣
+        - generic [ref=e82]: Carrinho
+      - link "Comparar aparelhos" [ref=e83] [cursor=pointer]:
+        - /url: /comparar
+        - generic [aria-hidden] [ref=e84]: ⇄
+        - generic [ref=e85]: Comparar
+      - link "Trocar aparelho" [ref=e86] [cursor=pointer]:
+        - /url: /troca
+        - generic [aria-hidden] [ref=e87]: ↻
+        - generic [ref=e88]: Troca
+      - link "Vantagens" [ref=e89] [cursor=pointer]:
+        - /url: "#vantagens"
+        - generic [aria-hidden] [ref=e90]: ✦
+      - link "Contato" [ref=e92] [cursor=pointer]:
+        - /url: "#contato"
+        - generic [aria-hidden] [ref=e93]: ☎

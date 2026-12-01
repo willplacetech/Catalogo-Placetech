@@ -22,21 +22,17 @@ JWT_SECRET=uma-chave-longa-e-aleatoria
 
 ## Sincronização pública da iFonte
 
-A coleta usa apenas páginas e dados públicos da iFonte, sem login. A simulação não grava custos:
+A coleta usa Playwright para navegar pela interface pública da iFonte, sem login, interceptação de respostas ou chamadas a endpoints da iFonte. A cobertura combina categorias, condições e buscas por aliases; qualquer lista que não estabilize ou cuja cobertura não possa ser comprovada interrompe a execução.
 
 ```powershell
 npm run ifonte:sync
 npm run ifonte:sync -- --max-products=1
 ```
 
-Após revisar o relatório completo, a gravação de custos exige execução explícita:
+O monitoramento agendado roda pelo GitHub Actions de segunda a sábado às 11h de São Paulo (14h UTC), e também pode ser iniciado manualmente. Configure na API `IFONTE_SYNC_TOKEN`, no GitHub Secret o mesmo nome `IFONTE_SYNC_TOKEN` e no GitHub Variable `IFONTE_API_URL` com a URL HTTPS completa de `POST /api/ifonte/snapshot`.
 
-```powershell
-npm run ifonte:sync:apply
-```
+O workflow envia snapshots completos à API do projeto. Alterações de preço/imagem e novos produtos permanecem indisponíveis como rascunhos até revisão administrativa. `produtos.json` e o resumo do job só refletem diferenças reais; o snapshot só é salvo após confirmação da API. O workflow não recebe `MONGODB_URI` nem credenciais da iFonte.
 
-O processo verifica a cobertura do catálogo público combinando as buscas por marca e por linha (iPhone, iPad, Mac, Redmi e POCO, por exemplo) e pesquisa individualmente cada produto antes de alterar o custo. Falhas ou resultados incompletos bloqueiam as gravações da marca afetada; uma resposta HTTP 429 interrompe toda a coleta. Novos produtos ficam como rascunhos indisponíveis para revisão administrativa.
+Para executar localmente, use apenas a simulação `npm run ifonte:sync`; não configure credenciais de produção em testes. Uma resposta HTTP 429, cobertura incompleta, falha da API ou resposta parcial interrompe o monitoramento sem substituir o snapshot.
 
-Para produtos legados sem variantes, a rotina atualiza o custo legado. Se o preço de venda era calculado a partir desse custo, ela preserva exatamente o valor público atual antes da troca, sem alterar o preço efetivamente exibido.
-
-`render.yaml` descreve uma tarefa Cron para segunda a sábado às 11h de São Paulo (14h UTC). Ela só ficará ativa depois de provisionada no Render, com `MONGODB_URI` configurada e Chromium disponível no ambiente de execução.
+Configure os segredos e variáveis necessários antes de habilitar o workflow. A URI do MongoDB compartilhada anteriormente deve ser rotacionada; ela não faz parte deste workflow e não deve ser colocada no repositório.

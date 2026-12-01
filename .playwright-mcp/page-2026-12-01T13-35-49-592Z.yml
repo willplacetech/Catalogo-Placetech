@@ -1,0 +1,210 @@
+- generic [ref=f3e16]:
+  - generic [ref=f3e17]: A iFonte compara preços e conecta você aos melhores fornecedores. Não vendemos produtos. A negociação e a responsabilidade são do cliente e do fornecedor.
+  - banner [ref=f3e21]:
+    - button "Recolher o menu" [expanded] [ref=f3e22] [cursor=pointer]
+    - button "iFonte, voltar para o início" [ref=f3e25] [cursor=pointer]:
+      - img "iFonte" [ref=f3e26]
+    - button "Abrir cotações de moedas" [ref=f3e37] [cursor=pointer]:
+      - generic [ref=f3e38]:
+        - generic [aria-hidden] [ref=f3e502]: ₮
+        - text: US$ 1 =
+      - generic [ref=f3e40]: 1,0012 USDT
+      - generic [ref=f3e41]: "-0,01%"
+      - generic [aria-hidden] [ref=f3e42]: ⌄
+    - generic [ref=f3e43]:
+      - link "Entrar" [ref=f3e44] [cursor=pointer]:
+        - /url: "#/conectar"
+      - link "Criar conta" [ref=f3e45] [cursor=pointer]:
+        - /url: "#/conectar?cadastro=1"
+  - generic [ref=f3e49]:
+    - complementary "Navegação" [ref=f3e50]:
+      - generic [ref=f3e51]:
+        - navigation "Áreas" [ref=f3e52]:
+          - link "Início" [ref=f3e53] [cursor=pointer]:
+            - /url: "#/lojista"
+        - navigation "Atalhos do visitante" [ref=f3e57]:
+          - button [ref=f3e58] [cursor=pointer]:
+            - generic [ref=f3e61]: Comofunciona
+          - link "Entrar" [ref=f3e62] [cursor=pointer]:
+            - /url: "#/conectar"
+          - link [ref=f3e66] [cursor=pointer]:
+            - /url: "#/conectar?cadastro=1"
+            - generic [ref=f3e69]: Criarconta
+    - main [ref=f3e70]:
+      - generic [ref=f3e309]:
+        - generic [ref=f3e310]:
+          - link "Liqd Finance" [ref=f3e312] [cursor=pointer]:
+            - /url: https://wa.me/5521969124963?text=Oi,%20vim%20do%20iFonte%20e%20quero%20saber%20mais%20sobre%20a%20Liqd%20Finance
+            - img "Liqd Finance"
+          - link "Bidaya Parfums" [ref=f3e314] [cursor=pointer]:
+            - /url: https://agatres.co/es/marca/bidaya/
+            - img "Bidaya Parfums"
+          - generic [ref=f3e315]:
+            - 'img "É oficial: agora a iFonte é grátis para todo lojista aprovado. Sem mensalidade, sem cobrança, acesso contínuo."'
+        - button "Banner anterior" [ref=f3e316] [cursor=pointer]
+        - button "Próximo banner" [ref=f3e319] [cursor=pointer]
+        - generic "Navegação dos banners" [ref=f3e322]:
+          - button "Ir para o banner 1" [ref=f3e323] [cursor=pointer]
+          - button "Ir para o banner 2" [ref=f3e324] [cursor=pointer]
+          - button "Ir para o banner 3" [ref=f3e325] [cursor=pointer]
+      - group "Categorias de produtos" [ref=f3e326]:
+        - generic [ref=f3e327]:
+          - button "Novo Lançamentos Apple" [ref=f3e328] [cursor=pointer]:
+            - strong [ref=f3e331]: Novo
+            - generic [ref=f3e332]: Lançamentos Apple
+          - button "Celulares" [ref=f3e333] [cursor=pointer]
+          - button "Tablet" [ref=f3e337] [cursor=pointer]
+          - button "Computadores" [ref=f3e341] [cursor=pointer]
+          - button "Smartwatches" [ref=f3e345] [cursor=pointer]
+          - button "Fones" [ref=f3e349] [cursor=pointer]
+          - button "Console" [ref=f3e353] [cursor=pointer]
+          - button "Câmeras" [ref=f3e357] [cursor=pointer]
+          - button "Drones" [ref=f3e361] [cursor=pointer]
+          - button "Acessórios" [ref=f3e365] [cursor=pointer]
+          - button "Caixa de som" [ref=f3e369] [cursor=pointer]
+          - button "Outros" [ref=f3e373] [cursor=pointer]
+      - generic [ref=f3e140]:
+        - searchbox "Buscar produtos" [active] [ref=f3e143]: Garmin
+        - button "Limpar busca" [ref=f3e503] [cursor=pointer]
+        - button "Filtros" [ref=f3e144] [cursor=pointer]
+      - generic [ref=f3e148]:
+        - generic [ref=f3e377]:
+          - text: Categoria
+          - combobox "Categoria" [ref=f3e378]:
+            - option "Todas" [selected]
+            - option "Lançamentos Apple"
+            - option "Celulares"
+            - option "Tablet"
+            - option "Computadores"
+            - option "Smartwatches"
+            - option "Fones"
+            - option "Console"
+            - option "Câmeras"
+            - option "Drones"
+            - option "Acessórios"
+            - option "Caixa de som"
+            - option "Outros"
+        - generic [ref=f3e151]:
+          - text: Condição
+          - combobox "Condição" [ref=f3e152]:
+            - option "Todos" [selected]
+            - option "Novo"
+            - option "Seminovo"
+            - option "CPO"
+        - generic [ref=f3e153]:
+          - text: Região
+          - combobox "Região" [ref=f3e154]:
+            - option "São Paulo" [selected]
+        - button "Ver em lista" [ref=f3e155] [cursor=pointer]
+      - generic [ref=f3e158]:
+        - generic [ref=f3e159]: São Paulo · 01/12
+        - generic [ref=f3e506]: Atualizado 10:35
+      - generic [ref=f3e380]:
+        - article [ref=f3e507] [cursor=pointer]:
+          - heading "Garmin Forerunner 970 47 mm" [level=3] [ref=f3e509]
+          - paragraph [ref=f3e510]: a partir de
+          - paragraph [ref=f3e511]: R$ 3.899,00
+          - button "Ver oferta" [ref=f3e512]
+        - article [ref=f3e513] [cursor=pointer]:
+          - heading "Garmin Venu 4 45mm" [level=3] [ref=f3e515]
+          - paragraph [ref=f3e516]: a partir de
+          - paragraph [ref=f3e517]: R$ 3.070,00
+          - button "Ver oferta" [ref=f3e518]
+        - article [ref=f3e519] [cursor=pointer]:
+          - heading "Garmin Venu 4 41mm" [level=3] [ref=f3e521]
+          - paragraph [ref=f3e522]: a partir de
+          - paragraph [ref=f3e523]: R$ 3.050,00
+          - button "Ver oferta" [ref=f3e524]
+        - article [ref=f3e525] [cursor=pointer]:
+          - heading "Garmin Forerunner 570 47 mm" [level=3] [ref=f3e527]
+          - paragraph [ref=f3e528]: a partir de
+          - paragraph [ref=f3e529]: R$ 2.850,00
+          - button "Ver oferta" [ref=f3e530]
+        - article [ref=f3e531] [cursor=pointer]:
+          - heading "Garmin GPS Striker Vivid 7cv GT20" [level=3] [ref=f3e533]
+          - paragraph [ref=f3e534]: a partir de
+          - paragraph [ref=f3e535]: R$ 2.540,00
+          - button "Ver oferta" [ref=f3e536]
+        - article [ref=f3e537] [cursor=pointer]:
+          - heading "Garmin Venu 3s" [level=3] [ref=f3e539]
+          - paragraph [ref=f3e540]: a partir de
+          - paragraph [ref=f3e541]: R$ 2.350,00
+          - button "Ver oferta" [ref=f3e542]
+        - article [ref=f3e543] [cursor=pointer]:
+          - heading "Garmin Forerunner 265S 42 mm" [level=3] [ref=f3e545]
+          - paragraph [ref=f3e546]: a partir de
+          - paragraph [ref=f3e547]: R$ 2.299,00
+          - button "Ver oferta" [ref=f3e548]
+        - article [ref=f3e549] [cursor=pointer]:
+          - heading "Garmin Forerunner 265 46 mm" [level=3] [ref=f3e551]
+          - paragraph [ref=f3e552]: a partir de
+          - paragraph [ref=f3e553]: R$ 2.290,00
+          - button "Ver oferta" [ref=f3e554]
+        - article [ref=f3e555] [cursor=pointer]:
+          - heading "Garmin Venu 3 45mm" [level=3] [ref=f3e557]
+          - paragraph [ref=f3e558]: a partir de
+          - paragraph [ref=f3e559]: R$ 2.200,00
+          - button "Ver oferta" [ref=f3e560]
+        - article [ref=f3e561] [cursor=pointer]:
+          - heading "Garmin Forerunner 170 Music" [level=3] [ref=f3e563]
+          - paragraph [ref=f3e564]: a partir de
+          - paragraph [ref=f3e565]: R$ 1.800,00
+          - button "Ver oferta" [ref=f3e566]
+        - article [ref=f3e567] [cursor=pointer]:
+          - heading "Garmin Lily 2 34mm" [level=3] [ref=f3e569]
+          - paragraph [ref=f3e570]: a partir de
+          - paragraph [ref=f3e571]: R$ 1.699,00
+          - button "Ver oferta" [ref=f3e572]
+        - article [ref=f3e573] [cursor=pointer]:
+          - heading "Garmin Forerunner 165 Music 43 mm" [level=3] [ref=f3e575]
+          - paragraph [ref=f3e576]: a partir de
+          - paragraph [ref=f3e577]: R$ 1.630,00
+          - button "Ver oferta" [ref=f3e578]
+        - article [ref=f3e579] [cursor=pointer]:
+          - heading "Garmin Vivoactive 6 42mm" [level=3] [ref=f3e581]
+          - paragraph [ref=f3e582]: a partir de
+          - paragraph [ref=f3e583]: R$ 1.620,00
+          - button "Ver oferta" [ref=f3e584]
+        - article [ref=f3e585] [cursor=pointer]:
+          - heading "Garmin CIRQA Smart Band" [level=3] [ref=f3e587]
+          - paragraph [ref=f3e588]: a partir de
+          - paragraph [ref=f3e589]: R$ 1.590,00
+          - button "Ver oferta" [ref=f3e590]
+        - article [ref=f3e591] [cursor=pointer]:
+          - heading "Garmin Forerunner 170" [level=3] [ref=f3e593]
+          - paragraph [ref=f3e594]: a partir de
+          - paragraph [ref=f3e595]: R$ 1.570,00
+          - button "Ver oferta" [ref=f3e596]
+        - article [ref=f3e597] [cursor=pointer]:
+          - heading "Garmin Vivoactive 5" [level=3] [ref=f3e599]
+          - paragraph [ref=f3e600]: a partir de
+          - paragraph [ref=f3e601]: R$ 1.450,00
+          - button "Ver oferta" [ref=f3e602]
+        - article [ref=f3e603] [cursor=pointer]:
+          - heading "Garmin Forerunner 70" [level=3] [ref=f3e605]
+          - paragraph [ref=f3e606]: a partir de
+          - paragraph [ref=f3e607]: R$ 1.300,00
+          - button "Ver oferta" [ref=f3e608]
+        - article [ref=f3e609] [cursor=pointer]:
+          - heading "Garmin Forerunner 165 43 mm" [level=3] [ref=f3e611]
+          - paragraph [ref=f3e612]: a partir de
+          - paragraph [ref=f3e613]: R$ 1.210,00
+          - button "Ver oferta" [ref=f3e614]
+        - article [ref=f3e615] [cursor=pointer]:
+          - heading "Garmin GPS Etrex 22X" [level=3] [ref=f3e617]
+          - paragraph [ref=f3e618]: a partir de
+          - paragraph [ref=f3e619]: R$ 1.170,00
+          - button "Ver oferta" [ref=f3e620]
+        - article [ref=f3e621] [cursor=pointer]:
+          - heading "Garmin Forerunner 55 42 mm" [level=3] [ref=f3e623]
+          - paragraph [ref=f3e624]: a partir de
+          - paragraph [ref=f3e625]: R$ 899,00
+          - button "Ver oferta" [ref=f3e626]
+      - generic [ref=f3e283]:
+        - link "Termos e Condições de Uso" [ref=f3e284] [cursor=pointer]:
+          - /url: "#/termos"
+        - generic [aria-hidden] [ref=f3e285]: ·
+        - link "Política de Privacidade" [ref=f3e286] [cursor=pointer]:
+          - /url: "#/privacidade"
+        - generic [aria-hidden] [ref=f3e287]: ·
+        - button "Cookies" [ref=f3e288] [cursor=pointer]

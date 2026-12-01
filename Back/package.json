@@ -10,7 +10,7 @@
     "migrate:variants": "node scripts/migrar-variantes.js",
     "ifonte:sync": "node scripts/sincronizar-ifonte.js",
     "ifonte:sync:apply": "node scripts/sincronizar-ifonte.js --apply",
-    "ifonte:sync:agendar": "node scripts/agendar-ifonte-sync.js"
+    "ifonte:monitor": "node scripts/monitor-ifonte-github.js"
   },
   "keywords": [],
   "author": "",
@@ -28,7 +28,6 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.9.2",
     "multer": "^2.4.0",
-    "node-cron": "^4.6.0",
     "playwright": "^1.65.1"
   },
   "devDependencies": {
