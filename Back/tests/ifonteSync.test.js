@@ -216,6 +216,81 @@ test('HTTP 429 interrompe a coleta de todas as marcas sem gravar custos', async 
   assert.equal(resultado.brands.every(marca => marca.status === 'failed'), true);
 });
 
+test('HTTP 429 na listagem interrompe marcas seguintes e impede escritas', async () => {
+  const erro429 = Object.assign(new Error('A iFonte respondeu HTTP 429.'), { status: 429 });
+  const produtoXiaomi = {
+    sourceProductId: 'ifonte-xiaomi',
+    nome: 'Xiaomi 15',
+    marca: 'Xiaomi',
+    imagem: produtoFonte.imagem
+  };
+  const coberturaVazia = {
+    consultaMarcaCompleta: true,
+    catalogoPublicoCompleto: true,
+    resultadosBuscaMarca: 0,
+    resultadosPublicosDaMarca: 0,
+    itensForaDaBuscaMarca: 0,
+    itensDaBuscaForaDoCatalogo: 0
+  };
+  const marcasConsultadas = [];
+  const dependencias = criarDependencias({
+    crawler: {
+      async listarMarca(marca) {
+        marcasConsultadas.push(marca);
+        if (marca === 'Apple') throw erro429;
+        if (marca === 'Xiaomi') {
+          return {
+            completa: true,
+            paginas: 1,
+            produtos: [produtoXiaomi],
+            cobertura: { ...coberturaVazia, resultadosBuscaMarca: 1, resultadosPublicosDaMarca: 1 }
+          };
+        }
+        return { completa: true, paginas: 1, produtos: [], cobertura: coberturaVazia };
+      },
+      async detalharProduto() {
+        return {
+          completa: true,
+          encontrado: true,
+          produto: produtoXiaomi,
+          ofertas: [{
+            marca: 'Xiaomi',
+            nome: 'Xiaomi 15',
+            condicao: 'Novo',
+            cor: 'Preto',
+            armazenamento: '256GB',
+            preco: 1200
+          }]
+        };
+      }
+    },
+    repositorio: {
+      async listarCatalogo() {
+        return [{
+          _id: 'xiaomi-catalogo',
+          nome: 'Xiaomi 15',
+          marca: 'Xiaomi',
+          categoria: 'Lacrado',
+          variants: [{
+            _id: 'xiaomi-variante',
+            cor: 'Preto',
+            capacidade: '256GB',
+            preco: 2000,
+            precoCusto: 1500
+          }]
+        }];
+      }
+    }
+  });
+
+  const resultado = await criarSincronizador(dependencias).executar({ dryRun: false });
+
+  assert.equal(resultado.status, 'partial');
+  assert.deepEqual(marcasConsultadas, ['Apple']);
+  assert.equal(resultado.brands.every(marca => marca.status === 'failed'), true);
+  assert.deepEqual(dependencias.escritas, []);
+});
+
 test('resultado ambíguo individual preserva o custo anterior', async () => {
   const dependencias = criarDependencias({
     crawler: {

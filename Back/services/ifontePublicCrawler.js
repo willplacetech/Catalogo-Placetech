@@ -32,6 +32,12 @@ function texto(valor) {
   return typeof valor === 'string' || typeof valor === 'number' ? String(valor).trim() : '';
 }
 
+function erroHttp(status, mensagem) {
+  const erro = new Error(mensagem || `A iFonte respondeu HTTP ${status}.`);
+  erro.status = status;
+  return erro;
+}
+
 function parseListaPublica(data, marca) {
   if (!data || !Array.isArray(data.products) || !Number.isInteger(data.page) ||
       typeof data.has_next !== 'boolean') {
@@ -140,7 +146,7 @@ class IfontePublicCrawler {
     this.apiKeyPublica = '';
     this.paginaInicial = null;
     this.consultaInicial = null;
-    this.erroInicializacao = '';
+    this.erroInicializacao = null;
   }
 
   async _abrirPagina() {
@@ -162,7 +168,7 @@ class IfontePublicCrawler {
         timeout: TIMEOUT_RESPOSTA
       });
       await this.page.waitForLoadState('networkidle', { timeout: TIMEOUT_RESPOSTA }).catch(() => {});
-      if (this.erroInicializacao) throw new Error(this.erroInicializacao);
+      if (this.erroInicializacao) throw this.erroInicializacao;
       if (!this.apiKeyPublica) {
         throw new Error('A vitrine não iniciou uma chamada pública verificável ao catálogo.');
       }
@@ -170,7 +176,9 @@ class IfontePublicCrawler {
         throw new Error('A chamada pública inicial não demonstrou a primeira página do catálogo.');
       }
     } catch (erro) {
-      this.erroInicializacao = erro.message || 'Não foi possível iniciar a vitrine pública.';
+      this.erroInicializacao = erro.status === 429
+        ? erro
+        : new Error(erro.message || 'Não foi possível iniciar a vitrine pública.');
       await this.fechar();
     }
   }
@@ -180,7 +188,7 @@ class IfontePublicCrawler {
     try { url = new URL(response.url()); } catch { return; }
     if (url.hostname !== HOST_IMAGENS || !url.pathname.endsWith('/rpc/ifonte_guest_catalog')) return;
     if (response.status() === 429) {
-      this.erroInicializacao = 'A vitrine pública respondeu HTTP 429.';
+      this.erroInicializacao = erroHttp(429, 'A vitrine pública respondeu HTTP 429.');
       return;
     }
 
@@ -190,7 +198,7 @@ class IfontePublicCrawler {
       requisicao = response.request().postDataJSON();
       headers = response.request().headers();
     } catch {
-      this.erroInicializacao = 'A chamada pública não expôs parâmetros verificáveis.';
+      this.erroInicializacao = new Error('A chamada pública não expôs parâmetros verificáveis.');
       return;
     }
     if (Number.isInteger(requisicao?.p_page)) this.paginaInicial = requisicao.p_page;
@@ -201,7 +209,10 @@ class IfontePublicCrawler {
       this.apiKeyPublica = apiKey;
     }
     if (response.status() < 200 || response.status() >= 300) {
-      this.erroInicializacao = `A vitrine pública respondeu HTTP ${response.status()}.`;
+      this.erroInicializacao = erroHttp(
+        response.status(),
+        `A vitrine pública respondeu HTTP ${response.status()}.`
+      );
       return;
     }
 
@@ -209,7 +220,12 @@ class IfontePublicCrawler {
 
   async _buscarPagina(consulta, pagina, productId) {
     await this._abrirPagina();
-    if (this.erroInicializacao) return { status: 0, erro: this.erroInicializacao };
+    if (this.erroInicializacao) {
+      return {
+        status: this.erroInicializacao.status || 0,
+        erro: this.erroInicializacao.message
+      };
+    }
     if (!this.apiKeyPublica || !this.apiRequest) {
       return { status: 0, erro: 'Não há transporte público verificável para consultar o catálogo.' };
     }
@@ -241,7 +257,13 @@ class IfontePublicCrawler {
     const ids = new Set();
     await this._abrirPagina();
     if (this.erroInicializacao) {
-      return { completa: false, produtos: [], paginas: 0, erro: this.erroInicializacao };
+      if (this.erroInicializacao.status === 429) throw this.erroInicializacao;
+      return {
+        completa: false,
+        produtos: [],
+        paginas: 0,
+        erro: this.erroInicializacao.message
+      };
     }
     if (!Number.isInteger(this.paginaInicial)) {
       return {
@@ -257,12 +279,7 @@ class IfontePublicCrawler {
     while (pagina <= MAX_PAGINAS) {
       const resposta = await this._buscarPagina(consulta, pagina);
       if (resposta?.status === 429) {
-        return {
-          completa: false,
-          produtos: [],
-          paginas,
-          erro: 'A iFonte respondeu HTTP 429.'
-        };
+        throw erroHttp(429, resposta.erro || 'A iFonte respondeu HTTP 429.');
       }
       if (!resposta || resposta.erro) {
         return {
@@ -386,6 +403,9 @@ class IfontePublicCrawler {
     const sourceProductId = texto(produto?.sourceProductId);
     if (!sourceProductId) return { completa: false, encontrado: false, erro: 'ID público do produto ausente.' };
     const resposta = await this._buscarPagina('', null, sourceProductId);
+    if (resposta?.status === 429) {
+      throw erroHttp(429, resposta.erro || 'A iFonte respondeu HTTP 429.');
+    }
     if (!resposta || resposta.erro || resposta.status < 200 || resposta.status >= 300) {
       return {
         completa: false,

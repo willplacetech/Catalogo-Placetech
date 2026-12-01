@@ -40,25 +40,27 @@
 - Create: `Back/services/ifonteSnapshot.js`
 - Create: `Back/tests/ifontePublicCrawler.test.js`
 - Create: `Back/tests/ifonteSnapshot.test.js`
+- Modify: `Back/tests/ifonteSync.test.js`
 
 **Interfaces:**
 - `criarColetorPublico()` returns a collector with `listarMarca(marca)`, `detalharProduto(produto)`, and `fechar()`.
 - `listarMarca(marca)` returns `{ completa, paginas, produtos, cobertura, erro }`; `cobertura` contains `consultaMarcaCompleta`, `catalogoPublicoCompleto`, `resultadosBuscaMarca`, `resultadosPublicosDaMarca`, `itensForaDaBuscaMarca`, and `itensDaBuscaForaDoCatalogo`. All three brands are required; both completeness flags must be true, both result counts equal, and both mismatch counts zero.
 - `normalizarSnapshot(produtos)` returns `{ version: 1, products }`, with products sorted by `sourceProductId` and offers `{ sourceOfferId?, condicao, cor, armazenamento, preco }` sorted by public offer ID when available, otherwise by condition/color/storage.
 - `compararSnapshots(anterior, atual)` returns `{ mudou, adicionados, removidos, alterados }`, with field-level `de`/`para` values.
+- `consolidarCobertura(resultadosPorMarca)` accepts an object keyed by brand whose values are `listarMarca()` results and returns the keyed coverage map consumed by `validarSnapshot`.
 - `validarSnapshot(snapshot, cobertura)` rejects invalid schema, duplicate/missing IDs, unsupported brands, invalid source image URLs, and incomplete brand coverage.
 
-- [ ] **Step 1: Add failing collector tests** named `listaMarca percorre todas as páginas e verifica cobertura`, `429 interrompe a coleta sem declarar cobertura completa`, `página final ausente deixa marca incompleta`, and `ids ausentes duplicados ou fora da marca tornam a marca incompleta`. Use mocked Playwright pages/responses; do not fetch the live source in tests.
-- [ ] **Step 2: Run the tests and verify they fail** from `Back\`: `node --test tests\ifontePublicCrawler.test.js`.
+- [ ] **Step 1: Add failing collector tests** named `listaMarca percorre todas as páginas e verifica cobertura`, `429 interrompe a coleta sem declarar cobertura completa`, `página final ausente deixa marca incompleta`, and `ids ausentes duplicados ou fora da marca tornam a marca incompleta`; add `HTTP 429 na listagem interrompe marcas seguintes e impede escritas` to `tests/ifonteSync.test.js`. Use mocked Playwright pages/responses; do not fetch the live source in tests.
+- [ ] **Step 2: Run the tests and verify they fail** from `Back\`: `node --test tests\ifontePublicCrawler.test.js`; run only the new sync regression with `node --test --test-name-pattern="HTTP 429 na listagem interrompe marcas seguintes e impede escritas" tests\ifonteSync.test.js`.
 - [ ] **Step 3: Complete the Playwright collector** in `Back/services/ifontePublicCrawler.js`. Navigate to `https://ifonte.com/#/lojista` without stored state, capture only public catalog data, finish pagination/scrolling, collect individual offer details needed for exact variant matching, and fail closed on 429, timeout, malformed data, duplicate IDs, or uncertain coverage. Reuse the existing brand classifier and image-host validator.
 - [ ] **Step 4: Add failing snapshot tests** named `normaliza e ordena sem incluir timestamps voláteis`, `prefere ID público de oferta para identidade estável`, `compara adições remoções preços e imagens`, and `rejeita marcas e coberturas inválidas`.
 - [ ] **Step 5: Run the snapshot tests and verify they fail** from `Back\`: `node --test tests\ifonteSnapshot.test.js`.
 - [ ] **Step 6: Implement the snapshot functions** in `Back/services/ifonteSnapshot.js`. Use public offer ID when present; otherwise identify offers by condition, color, and storage. Exclude collection times and `updated_at`.
-- [ ] **Step 7: Run collector/snapshot tests** from `Back\`: `node --test tests\ifontePublicCrawler.test.js tests\ifonteSnapshot.test.js`. Expected: all pass without network access.
+- [ ] **Step 7: Run collector/snapshot tests** from `Back\`: `node --test tests\ifontePublicCrawler.test.js tests\ifonteSnapshot.test.js`; also run `node --test --test-name-pattern="HTTP 429 na listagem interrompe marcas seguintes e impede escritas" tests\ifonteSync.test.js`. Expected: all selected tests pass without network access.
 - [ ] **Step 8: Commit Task 1.**
 
 ```powershell
-git add Back/services/ifontePublicCrawler.js Back/services/ifonteSnapshot.js Back/tests/ifontePublicCrawler.test.js Back/tests/ifonteSnapshot.test.js
+git add Back/services/ifontePublicCrawler.js Back/services/ifonteSnapshot.js Back/tests/ifontePublicCrawler.test.js Back/tests/ifonteSnapshot.test.js Back/tests/ifonteSync.test.js Back/docs/superpowers/plans/2026-12-01-ifonte-monitor.md
 git commit -m "feat: coleta e normaliza catálogo público iFonte" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```
 
@@ -76,7 +78,7 @@ git commit -m "feat: coleta e normaliza catálogo público iFonte" -m "Co-author
 - `custosAtualizados` contains only exact matches: variant targets `{ tipo: 'variante', varianteId, precoCusto, margemAtual }` or legacy targets `{ tipo: 'legado', precoAnterior, precoCusto, precoPersonalizadoAtual, precoVendaAtual, margemAtual }`.
 - Keep the existing CLI synchronizer interface, but route its confirmed source results through the same draft-application rules.
 
-- [ ] **Step 1: Add failing tests** named `produto existente só vira rascunho quando custo ou imagem muda`, `variante ambígua não altera custo nem disponibilidade`, `snapshot mínimo não é aplicado a todas as variantes`, `produto legado correspondente recebe custo e vira rascunho`, `rascunho existente é reutilizado em nova execução`, `produto novo sem imagem ou oferta válida não cria rascunho`, `produto removido do snapshot não é apagado nem desativado`, and `snapshot incompleto não grava produtos`.
+- [ ] **Step 1: Add failing tests** named `produto existente só vira rascunho quando custo ou imagem muda`, `variante ambígua não altera custo nem disponibilidade`, `snapshot mínimo não é aplicado a todas as variantes`, `produto legado correspondente recebe custo e vira rascunho`, `HTTP 429 em qualquer marca bloqueia todas as escritas`, `rascunho existente é reutilizado em nova execução`, `produto novo sem imagem ou oferta válida não cria rascunho`, `produto removido do snapshot não é apagado nem desativado`, and `snapshot incompleto não grava produtos`.
 - [ ] **Step 2: Run the focused tests and verify they fail** from `Back\`: `node --test tests\ifonteSync.test.js`.
 - [ ] **Step 3: Update repository reads and conditional writes.** Include existing drafts in `listarCatalogo()`, persist `sourceProductId` on the product, update only changed root image and exact confirmed variant costs, preserve current margin calculation, set `catalogoStatus: 'rascunho'`, and disable the product and all variants. Reject concurrent document changes rather than silently overwriting them.
 - [ ] **Step 4: Implement `criarAplicadorSnapshot`** in `Back/services/ifonteSync.js`. Validate the complete three-brand snapshot before any product write, distinguish unchanged/ambiguous/new/existing products, reuse `criarRascunho` for new products, and return a complete execution summary. A dry run must not write product records.
@@ -138,7 +140,7 @@ git commit -m "feat: recebe snapshots iFonte com token restrito" -m "Co-authored
 
 - [ ] **Step 1: Add failing monitor tests** named `não grava snapshot se coleta estiver incompleta`, `não grava snapshot se a API falhar`, `mantém snapshot estável sem diferença`, and `gera resumo com alterações de para`. Stub the collector, API request, and file paths.
 - [ ] **Step 2: Run the tests and verify they fail** from `Back\`: `node --test tests\monitorIfonteGithub.test.js`.
-- [ ] **Step 3: Implement `executarMonitoramento`** in `Back/scripts/monitor-ifonte-github.js`. Require the API URL and token, collect and validate all brands, compare with the prior snapshot, POST `{ snapshot, cobertura }`, reject non-success/partial responses, and only then write `produtos.json` and a change-only GitHub job summary.
+- [ ] **Step 3: Implement `executarMonitoramento`** in `Back/scripts/monitor-ifonte-github.js`. Require the API URL and token, collect all three brands, build `cobertura` with `consolidarCobertura`, validate the complete snapshot, compare with the prior snapshot, POST `{ snapshot, cobertura }`, reject non-success/partial responses, and only then write `produtos.json` and a change-only GitHub job summary.
 - [ ] **Step 4: Add the workflow** with `schedule: '0 14 * * 1-6'`, `workflow_dispatch`, Node.js 22, `npm ci` in `Back\`, Playwright Chromium installation, serialized runs, and `contents: write`. Commit/push only `produtos.json` when it differs; fail without updating the baseline when collection or API application fails.
 - [ ] **Step 5: Replace the admin sync button** in `Front/src/pages/ProdutosCrud.jsx` with the approved GitHub Actions link. Remove progress state that only applied to the retired API trigger; preserve the execution-history panel.
 - [ ] **Step 6: Remove the Render Cron and local scheduler** (`Back/render.yaml`, `Back/scripts/agendar-ifonte-sync.js`, and its `ifonte:sync:agendar` package script). Remove `node-cron` through `npm uninstall node-cron` from `Back\` and keep the lockfile in sync.

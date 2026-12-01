@@ -98,11 +98,24 @@ test('listaMarca percorre todas as páginas e verifica cobertura', async () => {
 test('429 interrompe a coleta sem declarar cobertura completa', async () => {
   const crawler = criarColetor(async () => ({ status: 429, data: null }));
 
-  const resultado = await crawler.listarMarca('Apple');
+  await assert.rejects(crawler.listarMarca('Apple'), erro => {
+    assert.equal(erro.status, 429);
+    return true;
+  });
 
-  assert.equal(resultado.completa, false);
-  assert.equal(resultado.cobertura.catalogoPublicoCompleto, false);
-  assert.match(resultado.erro, /429/);
+  await crawler.fechar();
+});
+
+test('429 no detalhe lança erro estruturado com status 429', async () => {
+  const crawler = criarColetor(async (_query, _page, productId) => (
+    productId ? { status: 429, data: null } : resposta('', 1, [])
+  ));
+
+  await assert.rejects(crawler.detalharProduto({ sourceProductId: 'apple-1' }), erro => {
+    assert.equal(erro.status, 429);
+    return true;
+  });
+
   await crawler.fechar();
 });
 
@@ -161,10 +174,10 @@ test('429 observado ao abrir a vitrine não é contornado por outra chamada', as
     return resposta('', 1, []);
   }, 429);
 
-  const resultado = await crawler.listarMarca('Apple');
-
-  assert.equal(resultado.completa, false);
-  assert.match(resultado.erro, /429/);
+  await assert.rejects(crawler.listarMarca('Apple'), erro => {
+    assert.equal(erro.status, 429);
+    return true;
+  });
   assert.equal(chamadas, 0);
   await crawler.fechar();
 });

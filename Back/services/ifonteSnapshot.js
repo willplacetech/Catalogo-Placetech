@@ -116,6 +116,43 @@ function compararSnapshots(anterior, atual) {
   };
 }
 
+function consolidarCobertura(resultadosPorMarca) {
+  if (!resultadosPorMarca || typeof resultadosPorMarca !== 'object' ||
+      Array.isArray(resultadosPorMarca)) {
+    throw new Error('Resultados de cobertura por marca inválidos.');
+  }
+
+  for (const marca of Object.keys(resultadosPorMarca)) {
+    if (!MARCAS.includes(marca)) throw new Error(`Marca inválida na cobertura: ${marca}.`);
+  }
+
+  const cobertura = {};
+  for (const marca of MARCAS) {
+    if (!Object.prototype.hasOwnProperty.call(resultadosPorMarca, marca)) {
+      throw new Error(`Cobertura ausente para ${marca}.`);
+    }
+
+    const resultado = resultadosPorMarca[marca];
+    const item = resultado?.cobertura;
+    const contagens = [
+      item?.resultadosBuscaMarca,
+      item?.resultadosPublicosDaMarca,
+      item?.itensForaDaBuscaMarca,
+      item?.itensDaBuscaForaDoCatalogo
+    ];
+    if (resultado?.completa !== true || item?.consultaMarcaCompleta !== true ||
+        item?.catalogoPublicoCompleto !== true ||
+        contagens.some(valor => !Number.isInteger(valor) || valor < 0) ||
+        item.resultadosBuscaMarca !== item.resultadosPublicosDaMarca ||
+        item.itensForaDaBuscaMarca !== 0 || item.itensDaBuscaForaDoCatalogo !== 0) {
+      throw new Error(`Cobertura inválida para ${marca}.`);
+    }
+    cobertura[marca] = { ...item };
+  }
+
+  return cobertura;
+}
+
 function validarSnapshot(snapshot, cobertura) {
   if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.products)) {
     throw new Error('Schema do snapshot inválido.');
@@ -185,4 +222,9 @@ function validarSnapshot(snapshot, cobertura) {
   return true;
 }
 
-module.exports = { normalizarSnapshot, compararSnapshots, validarSnapshot };
+module.exports = {
+  normalizarSnapshot,
+  compararSnapshots,
+  consolidarCobertura,
+  validarSnapshot
+};

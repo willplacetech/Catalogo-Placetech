@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {
   normalizarSnapshot,
   compararSnapshots,
+  consolidarCobertura,
   validarSnapshot
 } = require('../services/ifonteSnapshot');
 
@@ -114,4 +115,27 @@ test('rejeita marcas e coberturas inválidas', () => {
     valid,
     { ...coberturaCompleta, Apple: { ...coberturaCompleta.Apple, resultadosPublicosDaMarca: 2 } }
   ));
+});
+
+test('consolida cobertura das três marcas para validar snapshot', () => {
+  const resultadosPorMarca = Object.fromEntries(['Apple', 'Xiaomi', 'Garmin'].map(marca => [marca, {
+    completa: true,
+    cobertura: { ...coberturaCompleta[marca] }
+  }]));
+  const cobertura = consolidarCobertura(resultadosPorMarca);
+
+  assert.deepEqual(cobertura, coberturaCompleta);
+  assert.equal(validarSnapshot({ version: 1, products: [produto('a')] }, cobertura), true);
+  assert.throws(() => consolidarCobertura({
+    Apple: resultadosPorMarca.Apple,
+    Xiaomi: resultadosPorMarca.Xiaomi
+  }), /Garmin/);
+  assert.throws(() => consolidarCobertura({
+    ...resultadosPorMarca,
+    Samsung: resultadosPorMarca.Apple
+  }), /Samsung/);
+  assert.throws(() => consolidarCobertura({
+    ...resultadosPorMarca,
+    Garmin: { ...resultadosPorMarca.Garmin, completa: false }
+  }), /Garmin/);
 });
