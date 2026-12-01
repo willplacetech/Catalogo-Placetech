@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, XMarkIcon, SparklesIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, XMarkIcon, SparklesIcon, ArrowPathIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import api from '../services/api';
 import LayoutAdmin from '../components/LayoutAdmin';
 import ImportadorPrecos from '../components/ImportadorPrecos';
 import EditorVariantes from '../components/EditorVariantes';
+import { formatarDiagnosticoIfonte } from '../utils/ifonteDiagnostics';
 
 // CORES OFICIAIS
 const AZUL = 'var(--brand)';
@@ -629,45 +630,91 @@ export default function ProdutosCrud() {
               Histórico e cobertura por marca. A rotina prevista é de segunda a sábado, às 11h de São Paulo.
             </p>
           </div>
-          <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-            {execucoesIfonte.length ? `${execucoesIfonte.length} execução(ões)` : 'Nenhuma execução registrada'}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+            <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+              {execucoesIfonte.length ? `${execucoesIfonte.length} execução(ões)` : 'Nenhuma execução registrada'}
+            </span>
+            <a
+              href="https://github.com/willplacetech/Catalogo-Placetech/actions/workflows/monitor-ifonte.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                minHeight: '44px', padding: '10px 16px', borderRadius: '999px',
+                border: '1px solid var(--border)', background: 'var(--bg-surface)',
+                color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none'
+              }}
+            >
+              <ArrowTopRightOnSquareIcon aria-hidden="true" style={{ width: '16px', height: '16px' }} />
+              Recuperar produtos ausentes
+            </a>
+          </div>
         </div>
+        <p style={{ margin: '12px 0 0', color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>
+          No workflow, informe termo, categoria e condição como aparecem na iFonte. A prévia é padrão e não grava; sincronizar cria apenas rascunhos indisponíveis para produtos ausentes.
+        </p>
         {erroHistoricoIfonte && <p role="status" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>{erroHistoricoIfonte}</p>}
         <div style={{ display: 'grid', gap: '12px', marginTop: '16px' }}>
-          {execucoesIfonte.map(execucao => (
-            <article key={execucao._id} style={{ padding: '14px', borderRadius: '12px', background: 'var(--bg-surface-2)', border: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-                <strong>{execucao.status === 'dry_run' ? 'Simulação' : execucao.status === 'completed' ? 'Concluída' : execucao.status === 'partial' ? 'Parcial' : 'Falhou'}</strong>
-                <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                  {formatarDataIfonte(execucao.startedAt)} · {execucao.mode === 'dry_run' ? 'sem gravações' : 'aplicada'}
-                </span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '8px', marginTop: '12px' }}>
-                {(execucao.brands || []).map(marca => (
-                  <div key={marca.brand} style={{ padding: '10px', borderRadius: '9px', background: 'var(--bg-surface)' }}>
-                    <strong>{marca.brand}</strong>
-                    <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                      {marca.status === 'complete' ? 'Cobertura completa' : marca.status === 'failed' ? 'Falha' : 'Cobertura parcial'}
-                      {' · '}{marca.publicProducts || 0} produtos públicos · {marca.pages || 0} páginas
-                    </div>
-                    <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                      {marca.updated || 0} atualizados · {marca.drafts || 0} rascunhos · {marca.ambiguous || 0} ambíguos · {marca.notFound || 0} não encontrados
-                    </div>
-                    {marca.coverage && <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                      Busca {marca.coverage.resultadosBuscaMarca}/{marca.coverage.resultadosPublicosDaMarca}
-                    </div>}
-                    {marca.falhas?.map((falha, indice) => <p key={`${marca.brand}-${indice}`} style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '6px' }}>{falha}</p>)}
+          {execucoesIfonte.map(execucao => {
+            const diagnostico = execucao.failureCode || execucao.mode === 'diagnostic'
+              ? formatarDiagnosticoIfonte(execucao) : null;
+            const statusExecucao = {
+              running: 'Em andamento',
+              dry_run: 'Simulação',
+              completed: 'Concluída',
+              partial: 'Parcial',
+              failed: 'Falhou',
+              blocked: 'Bloqueada'
+            }[execucao.status] || 'Status desconhecido';
+            const falhasPorMarca = execucao.falhas?.filter(falha => falha.marca) || [];
+            return (
+              <article key={execucao._id} style={{ padding: '14px', borderRadius: '12px', background: 'var(--bg-surface-2)', border: '1px solid var(--border)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                  <strong>{statusExecucao}</strong>
+                  <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                    {formatarDataIfonte(execucao.startedAt)} · {execucao.mode === 'dry_run' || execucao.mode === 'diagnostic' ? 'sem gravações de produtos' : 'aplicada'}
+                  </span>
+                </div>
+                {diagnostico && (
+                  <div role="note" aria-label="Diagnóstico da coleta iFonte" style={{ marginTop: '12px' }}>
+                    <strong>{diagnostico.title}</strong>
+                    <p style={{ margin: '6px 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
+                      {diagnostico.scope}
+                    </p>
+                    <p style={{ margin: '6px 0', color: 'var(--text-primary)', fontSize: '13px' }}>
+                      {diagnostico.failure}
+                    </p>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                      {diagnostico.observed} · limite {diagnostico.limit}
+                    </span>
                   </div>
-                ))}
-              </div>
-              {execucao.falhas?.length > 0 && (
-                <ul style={{ margin: '10px 0 0', paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '12px' }}>
-                  {execucao.falhas.map((falha, indice) => <li key={`${falha.marca}-${indice}`}>{falha.marca}: {falha.mensagem}</li>)}
-                </ul>
-              )}
-            </article>
-          ))}
+                )}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '8px', marginTop: '12px' }}>
+                  {(execucao.brands || []).map(marca => (
+                    <div key={marca.brand} style={{ padding: '10px', borderRadius: '9px', background: 'var(--bg-surface)' }}>
+                      <strong>{marca.brand}</strong>
+                      <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                        {marca.status === 'complete' ? 'Cobertura completa' : marca.status === 'failed' ? 'Falha' : 'Cobertura parcial'}
+                        {' · '}{marca.publicProducts || 0} produtos públicos · {marca.pages || 0} páginas
+                      </div>
+                      <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                        {marca.updated || 0} atualizados · {marca.drafts || 0} rascunhos · {marca.ambiguous || 0} ambíguos · {marca.notFound || 0} não encontrados
+                      </div>
+                      {marca.coverage && <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                        Busca {marca.coverage.resultadosBuscaMarca}/{marca.coverage.resultadosPublicosDaMarca}
+                      </div>}
+                      {marca.falhas?.map((falha, indice) => <p key={`${marca.brand}-${indice}`} style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '6px' }}>{falha}</p>)}
+                    </div>
+                  ))}
+                </div>
+                {falhasPorMarca.length > 0 && (
+                  <ul style={{ margin: '10px 0 0', paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '12px' }}>
+                    {falhasPorMarca.map((falha, indice) => <li key={`${falha.marca}-${indice}`}>{falha.marca}: {falha.mensagem}</li>)}
+                  </ul>
+                )}
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -723,20 +770,6 @@ export default function ProdutosCrud() {
             <PlusIcon style={{ width: '18px', height: '18px' }} />
             {mostrarForm ? 'Fechar' : 'Cadastro Manual'}
           </button>
-          <a
-              href="https://github.com/willplacetech/Catalogo-Placetech/actions/workflows/monitor-ifonte.yml"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 24px',
-                background: 'var(--brand)', color: 'var(--text-on-brand)', border: 'none', borderRadius: '12px',
-                fontSize: '15px', fontWeight: 700, cursor: 'pointer', transition: 'background 0.2s',
-                boxShadow: '0 12px 22px rgba(255,255,255,0.08)', textDecoration: 'none'
-              }}
-            >
-              🔄 Executar monitoramento iFonte
-          </a>
-
         </div>
       </div>
 
