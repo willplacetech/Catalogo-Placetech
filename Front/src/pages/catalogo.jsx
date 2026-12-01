@@ -72,7 +72,7 @@ export default function Catalogo() {
   const [opcoes, setOpcoes] = useState({});
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(true);
-  const [menuRecolhido, setMenuRecolhido] = useState(false);
+  const [menuRecolhido, setMenuRecolhido] = useState(true);
   const [menuAberto, setMenuAberto] = useState(false);
   const [mobile, setMobile] = useState(false);
   const menuRef = useRef(null);
@@ -154,7 +154,7 @@ export default function Catalogo() {
 
       <main>
         {!loading && !erro && (
-          <CarrosselDestaques produtos={produtos} query={query} renderImagemProduto={renderImagemProduto} textoAtualizacao={textoAtualizacao} />
+          <CarrosselDestaques produtos={produtos} query={query} textoAtualizacao={textoAtualizacao} />
         )}
 
         <section id="catalogo">

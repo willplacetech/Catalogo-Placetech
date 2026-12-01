@@ -1,0 +1,25 @@
+.pt-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .16em;
+  height: var(--pt-wordmark-height, 42px);
+  font-family: Geologica, Trebuchet MS, sans-serif;
+  font-size: var(--pt-wordmark-font-size, 25.2px);
+  font-weight: 700;
+  letter-spacing: -.07em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pt-wordmark-mark {
+  display: block;
+  width: auto;
+  height: 1.15em;
+  aspect-ratio: 435 / 495;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.pt-wordmark-name { display: inline-flex; align-items: baseline; gap: 0; }
+.pt-wordmark-place { color: var(--text-primary); }
+.pt-wordmark-tech { color: #f47a1f; font-weight: 800; }
+.pt-wordmark--escuro { padding-inline: .34em; border-radius: .28em; background: #171711; }
+.pt-wordmark--escuro .pt-wordmark-place { color: #fff; }

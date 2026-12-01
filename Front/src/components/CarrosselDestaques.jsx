@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { moeda } from '../utils/variantes';
 import { indiceSlideMaisProximo, produtosMaisRecentes } from '../utils/catalogoCarrossel';
+import ImagemProduto from './ImagemProduto';
 
 const LIMITE_DESTAQUES = 12;
+const MINIMO_DESTAQUES = 10;
 
-export default function CarrosselDestaques({ produtos, query, renderImagemProduto, textoAtualizacao }) {
+export default function CarrosselDestaques({ produtos, query, textoAtualizacao }) {
   const destaques = produtosMaisRecentes(produtos, LIMITE_DESTAQUES);
   const trilhaRef = useRef(null);
   const [indiceAtual, setIndiceAtual] = useState(0);
@@ -97,7 +99,7 @@ export default function CarrosselDestaques({ produtos, query, renderImagemProdut
     return () => window.clearInterval(temporizador);
   }, [destaques.length]);
 
-  if (destaques.length === 0) return null;
+  if (destaques.length < MINIMO_DESTAQUES) return null;
 
   return (
     <section className="catalog-highlights" aria-roledescription="carrossel" aria-labelledby="catalog-highlights-title">
@@ -126,11 +128,12 @@ export default function CarrosselDestaques({ produtos, query, renderImagemProdut
               </Link>
             </div>
             <div className="catalog-feature-image">
-              {renderImagemProduto(
-                produto.variants?.flatMap(variante => variante.imagens || [])[0] || produto.imagem || produto.galeria?.[0],
-                produto.nome,
-                { height: '100%', width: '100%' }
-              )}
+              <ImagemProduto
+                src={produto.variants?.flatMap(variante => variante.imagens || [])[0] || produto.imagem || produto.galeria?.[0]}
+                alt={produto.nome}
+                semFallback
+                tratamentoFundo
+              />
             </div>
           </article>
         ))}

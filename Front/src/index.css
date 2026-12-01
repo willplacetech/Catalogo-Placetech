@@ -67,7 +67,6 @@ select option { background: var(--bg-surface-2); color: var(--text-primary); }
 .pt-header-inner { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .pt-logo { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
 .pt-logo-mark { width: 25px; height: 29px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 12px; font-size: 18px; object-fit: contain; }
-.pt-wordmark-mark { width: 25px; height: 29px; object-fit: contain; flex-shrink: 0; }
 .pt-nav { display: flex; align-items: center; gap: 24px; }
 .pt-nav > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); font-size: 13px; }
 .pt-nav > a:hover { color: var(--text-primary); }

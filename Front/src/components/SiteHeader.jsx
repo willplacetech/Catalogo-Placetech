@@ -13,7 +13,7 @@ export default function SiteHeader({ onCarrinho }) {
   return <header className="pt-header">
     <div className="pt-container pt-header-inner">
       <Link className="pt-logo" to="/" aria-label="PlaceTech, início" onClick={fechar}>
-        <LogoPlacetech altura="42px" />
+        <LogoPlacetech altura="42px" tema="escuro" />
       </Link>
       <button className="pt-button pt-menu-toggle" aria-label={aberto ? "Fechar menu" : "Abrir menu"} aria-expanded={aberto} aria-controls="site-navigation" onClick={() => setAberto(!aberto)}>
         {aberto ? <XMarkIcon /> : <Bars3Icon />}

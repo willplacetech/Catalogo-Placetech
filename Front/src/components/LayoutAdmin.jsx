@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/auth';
 import { useTrocasAdmin } from '../context/trocasAdmin';
+import LogoPlacetech from './logocss';
 import {
   HomeIcon, ShoppingBagIcon, DocumentTextIcon, Cog6ToothIcon,
   ChartBarIcon, ArrowDownTrayIcon, ArrowTopRightOnSquareIcon,
@@ -166,21 +167,9 @@ export default function LayoutAdmin({ children, loading = false, titulo = '', su
       {/* ========== SIDEBAR DESKTOP ========== */}
       <aside className="sidebar">
         <div className="sidebar-logo">
-          <Link to="/loja" style={{ textDecoration: 'none' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{
-                width: '36px', height: '36px',
-                background: 'var(--bg-surface-2)',
-                borderRadius: '12px',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontWeight: 900, fontSize: '16px', color: 'var(--text-primary)',
-                boxShadow: '0 12px 24px rgba(245,165,36,0.22)'
-              }}>P</div>
-              <div>
-                <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>Placetech</div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', lineHeight: 1 }}>Painel Admin</div>
-              </div>
-            </div>
+          <Link to="/loja" aria-label="PlaceTech, painel administrativo" style={{ display: 'inline-flex', flexDirection: 'column', gap: '4px', textDecoration: 'none' }}>
+            <LogoPlacetech altura="36px" />
+            <span style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1 }}>Painel Admin</span>
           </Link>
         </div>
 
@@ -224,7 +213,10 @@ export default function LayoutAdmin({ children, loading = false, titulo = '', su
           <div className="mobile-sidebar-overlay" onClick={() => setMenuAberto(false)} />
           <div className="mobile-sidebar-panel">
             <div className="sidebar-logo" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '16px', fontWeight: 700, color: 'white' }}>Placetech Admin</span>
+              <Link to="/loja" onClick={() => setMenuAberto(false)} aria-label="PlaceTech, painel administrativo" style={{ display: 'inline-flex', flexDirection: 'column', gap: '4px', textDecoration: 'none' }}>
+                <LogoPlacetech altura="32px" />
+                <span style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1 }}>Painel Admin</span>
+              </Link>
               <button aria-label="Fechar menu" onClick={() => setMenuAberto(false)} style={{ background: 'transparent', border: 'none', color: 'white', cursor: 'pointer' }}>
                 <XMarkIcon style={{ width: '22px', height: '22px' }} />
               </button>
