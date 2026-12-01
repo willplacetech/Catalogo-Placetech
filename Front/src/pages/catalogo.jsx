@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import SiteHeader from '../components/SiteHeader';
+import LogoPlacetech from '../components/logocss';
 import CarrosselDestaques from '../components/CarrosselDestaques';
 import './Catalogo.css';
 import Carrinho from '../components/carrinho';
@@ -152,33 +153,8 @@ export default function Catalogo() {
       <SiteHeader onCarrinho={() => setCarrinhoAberto(true)} />
 
       <main>
-        <section className="hero">
-          <div className="wrap">
-            <div className="hero-inner">
-              <span className="hero-badge">Seleção premium</span>
-              <h1>Tecnologia à altura das suas escolhas.</h1>
-              <p>Apple, Xiaomi, Garmin e outras linhas selecionadas, com procedência e atendimento Placetech.</p>
-
-              <div className="actions">
-                <a className="primary" href="#catalogo">Explorar aparelhos</a>
-                <Link className="secondary" to="/troca">Trocar meu aparelho</Link>
-                <Link className="secondary" to="/comparar">Comparar aparelhos</Link>
-              </div>
-
-              <div className="trust">
-                <span><i></i>Atendimento especializado</span>
-                <span><i></i>Envio nacional</span>
-                <span><i></i>Garantia e suporte</span>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
         {!loading && !erro && (
-          <div className="catalog-wrap catalog-recent-wrap">
-            <CarrosselDestaques produtos={produtos} query={query} renderImagemProduto={renderImagemProduto} textoAtualizacao={textoAtualizacao} />
-          </div>
+          <CarrosselDestaques produtos={produtos} query={query} renderImagemProduto={renderImagemProduto} textoAtualizacao={textoAtualizacao} />
         )}
 
         <section id="catalogo">
@@ -297,9 +273,8 @@ export default function Catalogo() {
       <footer>
         <div className="foot">
           <div>
-            <a className="brand" href="#">
-              <span className="mark" />
-              <span><em>place</em>tech</span>
+            <a className="brand" href="#" aria-label="PlaceTech, início">
+              <LogoPlacetech altura="42px" />
             </a>
             <small>Soluções em Tecnologia · Lindóia — SP</small>
           </div>

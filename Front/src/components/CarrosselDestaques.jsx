@@ -101,44 +101,45 @@ export default function CarrosselDestaques({ produtos, query, renderImagemProdut
 
   return (
     <section className="catalog-highlights" aria-roledescription="carrossel" aria-labelledby="catalog-highlights-title">
-      <div className="catalog-highlights-heading">
-        <h2 id="catalog-highlights-title" className="visually-hidden">Produtos atualizados recentemente</h2>
-        <div className="catalog-carousel-controls">
-          <button type="button" aria-label="Destaque anterior" aria-disabled={indiceAtual === 0}
-            onClick={() => { if (indiceAtual > 0) irPara(indiceAtual - 1); }}>‹</button>
-          <button type="button" aria-label="Próximo destaque" aria-disabled={indiceAtual === destaques.length - 1}
-            onClick={() => { if (indiceAtual < destaques.length - 1) irPara(indiceAtual + 1); }}>›</button>
-        </div>
+      <h1 id="catalog-highlights-title" className="visually-hidden">Produtos atualizados recentemente</h1>
+      <div className="catalog-carousel-controls">
+        <button type="button" aria-label="Slide anterior"
+          onClick={() => irPara((indiceAtual - 1 + destaques.length) % destaques.length)}>‹</button>
+        <button type="button" aria-label="Próximo slide"
+          onClick={() => irPara((indiceAtual + 1) % destaques.length)}>›</button>
       </div>
 
       <div ref={trilhaRef} className="catalog-feature-track" role="group" aria-label="Produtos atualizados recentemente" tabIndex="0">
         {destaques.map((produto, indice) => (
           <article className="catalog-feature-slide" key={produto._id || produto.nome}
             role="group" aria-roledescription="slide" aria-label={`${indice + 1} de ${destaques.length}`}>
-            <Link to={detalheDoProduto(produto)} className="catalog-feature-link" aria-label={`Ver ${produto.nome}`}>
-              <div className="catalog-feature-image">
-                {renderImagemProduto(
-                  produto.variants?.flatMap(variante => variante.imagens || [])[0] || produto.imagem || produto.galeria?.[0],
-                  produto.nome,
-                  { height: '68px', width: '68px' }
-                )}
-              </div>
-              <div className="catalog-feature-copy">
-                <h3>{produto.nome}</h3>
-                <span>{moeda(produto.precoAPartir)}</span>
-              </div>
+            <div className="catalog-feature-copy">
+              <span className="catalog-feature-eyebrow">Atualizados recentemente</span>
+              <h2>{produto.nome}</h2>
+              <span className="catalog-feature-price-label">A partir de</span>
+              <strong className="catalog-feature-price">{moeda(produto.precoAPartir)}</strong>
               <span className={`ifonte-status ifonte-status--${produto.ifonteAtualizacao?.status || 'not_updated'}`}>
                 {textoAtualizacao(produto.ifonteAtualizacao)}
               </span>
-            </Link>
+              <Link className="catalog-feature-action" to={detalheDoProduto(produto)}>
+                Ver produto <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <div className="catalog-feature-image">
+              {renderImagemProduto(
+                produto.variants?.flatMap(variante => variante.imagens || [])[0] || produto.imagem || produto.galeria?.[0],
+                produto.nome,
+                { height: '100%', width: '100%' }
+              )}
+            </div>
           </article>
         ))}
       </div>
 
-      <nav className="catalog-carousel-markers visually-hidden" aria-label="Escolher produto atualizado">
+      <nav className="catalog-carousel-markers" aria-label="Escolher produto atualizado">
         {destaques.map((produto, indice) => (
           <button key={produto._id || produto.nome} type="button"
-            aria-label={`Ir para destaque ${indice + 1}: ${produto.nome}`}
+            aria-label={`Ir para produto ${indice + 1}: ${produto.nome}`}
             aria-current={indice === indiceAtual ? 'true' : undefined}
             onClick={() => irPara(indice)} />
         ))}

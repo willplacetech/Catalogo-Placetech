@@ -12,7 +12,7 @@ export default function SiteHeader({ onCarrinho }) {
   const fechar = () => setAberto(false);
   return <header className="pt-header">
     <div className="pt-container pt-header-inner">
-      <Link className="pt-logo" to="/" aria-label="Placetech, início" onClick={fechar}>
+      <Link className="pt-logo" to="/" aria-label="PlaceTech, início" onClick={fechar}>
         <LogoPlacetech altura="42px" />
       </Link>
       <button className="pt-button pt-menu-toggle" aria-label={aberto ? "Fechar menu" : "Abrir menu"} aria-expanded={aberto} aria-controls="site-navigation" onClick={() => setAberto(!aberto)}>

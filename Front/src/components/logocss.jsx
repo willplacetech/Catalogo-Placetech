@@ -3,7 +3,7 @@
 import placetechMark from "../assets/placetech-mark.webp";
 import placetechHero from "../assets/placetech-hero.webp";
 
-const AMARELO = "var(--brand)";
+const LARANJA_OFICIAL = "#f47a1f";
 const PRETO = "var(--text-primary)";
 
 export default function LogoPlacetech({ altura = "42px" }) {
@@ -16,8 +16,8 @@ export default function LogoPlacetech({ altura = "42px" }) {
         gap: "8px",
         height: altura,
         fontFamily: "Geologica, Trebuchet MS, sans-serif",
-        fontSize: `calc(${altura} * 0.75)`,
-        fontWeight: 500,
+        fontSize: `calc(${altura} * 0.6)`,
+        fontWeight: 700,
         letterSpacing: "-0.07em",
         lineHeight: 1,
       }}
@@ -35,12 +35,11 @@ export default function LogoPlacetech({ altura = "42px" }) {
           flexShrink: 0,
         }}
       />
-      <span style={{ color: PRETO, flexShrink: 0 }}>place</span>
-      <strong style={{ color: AMARELO, flexShrink: 0 }}>tech</strong>
+      <span style={{ color: PRETO, flexShrink: 0 }}>Place</span>
+      <strong style={{ color: LARANJA_OFICIAL, flexShrink: 0 }}>Tech</strong>
     </div>
   );
 }
 
-// shortcut: BoltIcon/hero fallback kept only for callers that import the icon directly;
-// the wordmark now mirrors the Pagina Placetech reference (mark image + "place"<strong>tech</strong>).
+// Wordmark follows the official PlaceTech spelling and orange from Pagina Placetech.
 export { BoltIcon, placetechHero };
