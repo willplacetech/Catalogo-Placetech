@@ -5,7 +5,7 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
 
   return {
     async listarCatalogo() {
-      return Produto.find({ catalogoStatus: { $ne: 'rascunho' } }).lean();
+      return Produto.find({}).lean();
     },
 
     async atualizarCustoVariante({ produtoId, varianteId, precoCusto, ifonteSync }) {
@@ -83,6 +83,97 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
         $or: [{ variants: { $exists: false } }, { variants: { $size: 0 } }]
       }, { $set: campos });
       if (resultado.matchedCount !== 1) throw new Error('Produto legado mudou ou não existe mais no catálogo.');
+    },
+
+    async atualizarProdutoParaRascunho({
+      produtoId,
+      sourceProductId,
+      imagem,
+      custosAtualizados = [],
+      lastAttemptAt,
+      offerUrl
+    }) {
+      if (!produtoId || !sourceProductId || !Array.isArray(custosAtualizados) ||
+          !(lastAttemptAt instanceof Date) || !Number.isFinite(lastAttemptAt.getTime()) ||
+          typeof offerUrl !== 'string' || !offerUrl) {
+        throw new Error('Dados insuficientes para atualizar produto como rascunho.');
+      }
+
+      const atual = await Produto.findOne({ _id: produtoId }).lean();
+      if (!atual) throw new Error('Produto não existe mais no catálogo.');
+      const filtro = { _id: produtoId };
+      if (Number.isInteger(atual.__v)) filtro.__v = atual.__v;
+      const campos = {
+        disponivel: false,
+        catalogoStatus: 'rascunho',
+        'ifonteSync.status': 'pending_review',
+        'ifonteSync.lastAttemptAt': lastAttemptAt,
+        'ifonteSync.sourceProductId': sourceProductId,
+        'ifonteSync.offerUrl': offerUrl,
+        'ifonteSync.message': 'Alterações aguardam revisão administrativa.',
+        'variants.$[all].disponivel': false
+      };
+      const arrayFilters = [{ 'all._id': { $exists: true } }];
+      if (typeof imagem === 'string' && imagem && imagem !== atual.imagem) {
+        filtro.imagem = atual.imagem;
+        campos.imagem = imagem;
+      }
+
+      for (let index = 0; index < custosAtualizados.length; index++) {
+        const custo = custosAtualizados[index];
+        if (!custo || !Number.isFinite(custo.precoCusto) || custo.precoCusto <= 0) {
+          throw new Error('Custo confirmado inválido para rascunho.');
+        }
+        const identificador = `confirmado${index}`;
+        if (custo.tipo === 'variante') {
+          const variante = (atual.variants || []).find(item => String(item._id) === String(custo.varianteId));
+          if (!variante) throw new Error('Produto ou variante não existe mais no catálogo.');
+          const margem = Number.isFinite(custo.margemAtual) ? custo.margemAtual
+            : Number.isFinite(variante.margem) ? variante.margem
+              : calcularMargem(variante.preco, Number(variante.precoCusto) > 0 ? variante.precoCusto : custo.precoCusto);
+          const filtroVariante = { [`${identificador}._id`]: variante._id };
+          for (const campo of ['preco', 'precoCusto', 'margem']) {
+            if (variante[campo] === undefined) filtroVariante[`${identificador}.${campo}`] = { $exists: false };
+            else filtroVariante[`${identificador}.${campo}`] = variante[campo];
+          }
+          arrayFilters.push(filtroVariante);
+          campos[`variants.$[${identificador}].precoCusto`] = custo.precoCusto;
+          campos[`variants.$[${identificador}].margem`] = margem;
+          campos[`variants.$[${identificador}].preco`] = calcularPrecoComMargem(custo.precoCusto, margem);
+          for (const [campo, valor] of Object.entries({
+            status: 'pending_review',
+            lastAttemptAt,
+            sourceProductId,
+            offerUrl,
+            message: 'Alterações aguardam revisão administrativa.'
+          })) {
+            campos[`variants.$[${identificador}].ifonteSync.${campo}`] = valor;
+          }
+        } else if (custo.tipo === 'legado') {
+          if ((atual.variants || []).length ||
+              Number(custo.precoAnterior) !== Number(atual.preco) ||
+              (custo.precoPersonalizadoAtual ?? null) !== (atual.precoPersonalizado ?? null)) {
+            throw new Error('Produto legado mudou ou não existe mais no catálogo.');
+          }
+          const margem = Number.isFinite(custo.margemAtual) ? custo.margemAtual
+            : calcularMargem(custo.precoVendaAtual, custo.precoAnterior);
+          filtro.preco = atual.preco;
+          filtro.precoPersonalizado = atual.precoPersonalizado ?? null;
+          filtro.$or = [{ variants: { $exists: false } }, { variants: { $size: 0 } }];
+          campos.preco = custo.precoCusto;
+          campos.margem = margem;
+          campos.precoPersonalizado = calcularPrecoComMargem(custo.precoCusto, margem);
+        } else {
+          throw new Error('Tipo de custo confirmado inválido.');
+        }
+      }
+
+      const atualizacao = { $set: campos };
+      if (Number.isInteger(atual.__v)) atualizacao.$inc = { __v: 1 };
+      const resultado = await Produto.updateOne(filtro, atualizacao, { arrayFilters });
+      if (resultado.matchedCount !== 1) {
+        throw new Error('Produto mudou durante a atualização para rascunho.');
+      }
     },
 
     async rascunhoExiste(sourceProductId) {

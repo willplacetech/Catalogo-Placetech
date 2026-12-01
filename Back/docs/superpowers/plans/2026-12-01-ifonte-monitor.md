@@ -15,6 +15,7 @@
 - Consult only Apple, Xiaomi, and Garmin; do not log in or access authenticated iFonte data.
 - Coverage means only the public result set visible in that run, never the authenticated catalog.
 - An incomplete brand, ID/count mismatch, invalid response, or HTTP 429 prevents the API call, product writes, and snapshot update.
+- Automated tests use mocked responses/local fixtures only; never fetch the live iFonte catalog in a test.
 - Update cost only for an unambiguous exact variant match; never apply an aggregate minimum price to every variant.
 - A real price or main-image change moves an existing product to `rascunho` and disables it and its variants until review.
 - New products remain unavailable drafts; no stock, deletion, or publication is inferred from source absence.
@@ -71,6 +72,7 @@ git commit -m "feat: coleta e normaliza catálogo público iFonte" -m "Co-author
 - Modify: `Back/services/ifonteRepository.js`
 - Modify: `Back/tests/ifonteSync.test.js`
 - Modify: `Back/tests/ifonteRepository.test.js`
+- Modify: `Back/docs/superpowers/plans/2026-12-01-ifonte-monitor.md`
 
 **Interfaces:**
 - Export `criarAplicadorSnapshot({ repository, clock })`, returning `executar({ snapshot, cobertura, dryRun = false })`.
@@ -78,16 +80,16 @@ git commit -m "feat: coleta e normaliza catálogo público iFonte" -m "Co-author
 - `custosAtualizados` contains only exact matches: variant targets `{ tipo: 'variante', varianteId, precoCusto, margemAtual }` or legacy targets `{ tipo: 'legado', precoAnterior, precoCusto, precoPersonalizadoAtual, precoVendaAtual, margemAtual }`.
 - Keep the existing CLI synchronizer interface, but route its confirmed source results through the same draft-application rules.
 
-- [ ] **Step 1: Add failing tests** named `produto existente só vira rascunho quando custo ou imagem muda`, `variante ambígua não altera custo nem disponibilidade`, `snapshot mínimo não é aplicado a todas as variantes`, `produto legado correspondente recebe custo e vira rascunho`, `HTTP 429 em qualquer marca bloqueia todas as escritas`, `rascunho existente é reutilizado em nova execução`, `produto novo sem imagem ou oferta válida não cria rascunho`, `produto removido do snapshot não é apagado nem desativado`, and `snapshot incompleto não grava produtos`.
-- [ ] **Step 2: Run the focused tests and verify they fail** from `Back\`: `node --test tests\ifonteSync.test.js`.
-- [ ] **Step 3: Update repository reads and conditional writes.** Include existing drafts in `listarCatalogo()`, persist `sourceProductId` on the product, update only changed root image and exact confirmed variant costs, preserve current margin calculation, set `catalogoStatus: 'rascunho'`, and disable the product and all variants. Reject concurrent document changes rather than silently overwriting them.
-- [ ] **Step 4: Implement `criarAplicadorSnapshot`** in `Back/services/ifonteSync.js`. Validate the complete three-brand snapshot before any product write, distinguish unchanged/ambiguous/new/existing products, reuse `criarRascunho` for new products, and return a complete execution summary. A dry run must not write product records.
-- [ ] **Step 5: Add repository tests** named `atualiza imagem e custo de variante com estado rascunho`, `atualiza custo de produto legado com estado rascunho`, `não altera nome estoque ou imagens de variante`, and `não atualiza documento alterado concorrentemente`; assert that product and variant availability become false while the product name, stock, and variant-specific images are preserved.
-- [ ] **Step 6: Run focused sync/repository tests** from `Back\`: `node --test tests\ifonteSync.test.js tests\ifonteRepository.test.js`. Expected: all pass.
-- [ ] **Step 7: Commit Task 2.**
+- [x] **Step 1: Add failing tests** named `produto existente só vira rascunho quando custo ou imagem muda`, `variante ambígua não altera custo nem disponibilidade`, `snapshot mínimo não é aplicado a todas as variantes`, `produto legado correspondente recebe custo e vira rascunho`, `HTTP 429 em qualquer marca bloqueia todas as escritas`, `rascunho existente é reutilizado em nova execução`, `produto novo sem imagem ou oferta válida não cria rascunho`, `produto removido do snapshot não é apagado nem desativado`, and `snapshot incompleto não grava produtos`. Replace the stale `cobertura por marca combina buscas dos nomes comerciais do catálogo público` fixture so it tests with a mocked collector and makes no live request.
+- [x] **Step 2: Run the focused tests and verify they fail** from `Back\`: `node --test tests\ifonteSync.test.js`.
+- [x] **Step 3: Update repository reads and conditional writes.** Include existing drafts in `listarCatalogo()`, persist `sourceProductId` on the product, update only changed root image and exact confirmed variant costs, preserve current margin calculation, set `catalogoStatus: 'rascunho'`, and disable the product and all variants. Reject concurrent document changes rather than silently overwriting them.
+- [x] **Step 4: Implement `criarAplicadorSnapshot`** in `Back/services/ifonteSync.js`. Validate the complete three-brand snapshot before any product write, distinguish unchanged/ambiguous/new/existing products, reuse `criarRascunho` for new products, and return a complete execution summary. A dry run must not write product records.
+- [x] **Step 5: Add repository tests** named `atualiza imagem e custo de variante com estado rascunho`, `atualiza custo de produto legado com estado rascunho`, `não altera nome estoque ou imagens de variante`, and `não atualiza documento alterado concorrentemente`; assert that product and variant availability become false while the product name, stock, and variant-specific images are preserved.
+- [x] **Step 6: Run focused sync/repository tests** from `Back\`: `node --test tests\ifonteSync.test.js tests\ifonteRepository.test.js`. Expected: all pass.
+- [x] **Step 7: Commit Task 2.**
 
 ```powershell
-git add Back/services/ifonteSync.js Back/services/ifonteRepository.js Back/tests/ifonteSync.test.js Back/tests/ifonteRepository.test.js
+git add Back/services/ifonteSync.js Back/services/ifonteRepository.js Back/tests/ifonteSync.test.js Back/tests/ifonteRepository.test.js Back/docs/superpowers/plans/2026-12-01-ifonte-monitor.md
 git commit -m "feat: mantém mudanças iFonte em rascunho" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```
 

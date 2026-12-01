@@ -214,3 +214,164 @@ test('não engole colisões de outros índices únicos ao criar rascunho', async
     ifonteSync: { sourceProductId: 'source1' }
   }), erro);
 });
+
+test('atualiza imagem e custo de variante com estado rascunho', async () => {
+  const produtoAtual = {
+    _id: 'p1',
+    __v: 4,
+    nome: 'Nome preservado',
+    imagem: 'old.jpg',
+    disponivel: true,
+    variants: [
+      { _id: 'v1', preco: 400, precoCusto: 300, margem: 100, estoque: 9, imagens: ['variant.jpg'], disponivel: true },
+      { _id: 'v2', preco: 600, precoCusto: 500, margem: 100, estoque: 3, disponivel: true }
+    ]
+  };
+  let operacao;
+  const Produto = {
+    findOne: () => ({ lean: async () => produtoAtual }),
+    updateOne: async (...argumentos) => { operacao = argumentos; return { matchedCount: 1 }; }
+  };
+  const repository = criarRepositorioIfonte({ Produto, Execucao: { create: async () => {} } });
+
+  await repository.atualizarProdutoParaRascunho({
+    produtoId: 'p1',
+    sourceProductId: 'source1',
+    imagem: 'new.jpg',
+    custosAtualizados: [{ tipo: 'variante', varianteId: 'v1', precoCusto: 350, margemAtual: 100 }],
+    lastAttemptAt: new Date('2026-12-01T10:00:00Z'),
+    offerUrl: 'https://ifonte.com/#/lojista/produtos/source1'
+  });
+
+  assert.equal(operacao[0]._id, 'p1');
+  assert.equal(operacao[0].__v, 4);
+  assert.deepEqual(operacao[1].$set, {
+    imagem: 'new.jpg',
+    disponivel: false,
+    catalogoStatus: 'rascunho',
+    'ifonteSync.status': 'pending_review',
+    'ifonteSync.lastAttemptAt': new Date('2026-12-01T10:00:00Z'),
+    'ifonteSync.sourceProductId': 'source1',
+    'ifonteSync.offerUrl': 'https://ifonte.com/#/lojista/produtos/source1',
+    'ifonteSync.message': 'Alterações aguardam revisão administrativa.',
+    'variants.$[all].disponivel': false,
+    'variants.$[confirmado0].precoCusto': 350,
+    'variants.$[confirmado0].margem': 100,
+    'variants.$[confirmado0].preco': 450,
+    'variants.$[confirmado0].ifonteSync.status': 'pending_review',
+    'variants.$[confirmado0].ifonteSync.lastAttemptAt': new Date('2026-12-01T10:00:00Z'),
+    'variants.$[confirmado0].ifonteSync.sourceProductId': 'source1',
+    'variants.$[confirmado0].ifonteSync.offerUrl': 'https://ifonte.com/#/lojista/produtos/source1',
+    'variants.$[confirmado0].ifonteSync.message': 'Alterações aguardam revisão administrativa.'
+  });
+  assert.equal(operacao[1].$inc.__v, 1);
+  assert.equal(operacao[2].arrayFilters.length, 2);
+});
+
+test('atualiza custo de produto legado com estado rascunho', async () => {
+  let operacao;
+  const Produto = {
+    findOne: () => ({ lean: async () => ({
+      _id: 'legacy',
+      preco: 7000,
+      precoPersonalizado: null,
+      disponivel: true,
+      variants: []
+    }) }),
+    updateOne: async (...argumentos) => { operacao = argumentos; return { matchedCount: 1 }; }
+  };
+  const repository = criarRepositorioIfonte({ Produto, Execucao: { create: async () => {} } });
+
+  await repository.atualizarProdutoParaRascunho({
+    produtoId: 'legacy',
+    sourceProductId: 'source1',
+    imagem: null,
+    custosAtualizados: [{
+      tipo: 'legado',
+      precoAnterior: 7000,
+      precoCusto: 7600,
+      precoPersonalizadoAtual: null,
+      precoVendaAtual: 7990,
+      margemAtual: 990
+    }],
+    lastAttemptAt: new Date(),
+    offerUrl: 'https://ifonte.com/product'
+  });
+
+  assert.equal(operacao[1].$set.preco, 7600);
+  assert.equal(operacao[1].$set.precoPersonalizado, 8590);
+  assert.equal(operacao[1].$set.margem, 990);
+  assert.equal(operacao[1].$set.catalogoStatus, 'rascunho');
+  assert.equal(operacao[1].$set.disponivel, false);
+  assert.equal(operacao[1].$set['ifonteSync.sourceProductId'], 'source1');
+});
+
+test('não altera nome estoque ou imagens de variante', async () => {
+  const atual = {
+    _id: 'p1',
+    nome: 'Nome original',
+    variants: [{
+      _id: 'v1',
+      preco: 400,
+      precoCusto: 300,
+      margem: 100,
+      estoque: 8,
+      imagens: ['variant-original.jpg']
+    }]
+  };
+  let operacao;
+  const Produto = {
+    findOne: () => ({ lean: async () => atual }),
+    updateOne: async (...argumentos) => { operacao = argumentos; return { matchedCount: 1 }; }
+  };
+  const repository = criarRepositorioIfonte({ Produto, Execucao: { create: async () => {} } });
+
+  await repository.atualizarProdutoParaRascunho({
+    produtoId: 'p1',
+    sourceProductId: 'source1',
+    imagem: 'new-root.jpg',
+    custosAtualizados: [{ tipo: 'variante', varianteId: 'v1', precoCusto: 350, margemAtual: 100 }],
+    lastAttemptAt: new Date(),
+    offerUrl: 'https://ifonte.com/product'
+  });
+
+  const campos = Object.keys(operacao[1].$set);
+  assert.equal(campos.some(campo => /(^|\\.)nome$|estoque|\\.imagens/.test(campo)), false);
+  assert.equal(operacao[1].$set.imagem, 'new-root.jpg');
+});
+
+test('não atualiza documento alterado concorrentemente', async () => {
+  const Produto = {
+    findOne: () => ({ lean: async () => ({
+      _id: 'p1',
+      __v: 3,
+      imagem: 'old.jpg',
+      variants: [{ _id: 'v1', preco: 400, precoCusto: 300, margem: 100 }]
+    }) }),
+    updateOne: async () => ({ matchedCount: 0 })
+  };
+  const repository = criarRepositorioIfonte({ Produto, Execucao: { create: async () => {} } });
+
+  await assert.rejects(repository.atualizarProdutoParaRascunho({
+    produtoId: 'p1',
+    sourceProductId: 'source1',
+    imagem: 'new.jpg',
+    custosAtualizados: [{ tipo: 'variante', varianteId: 'v1', precoCusto: 350, margemAtual: 100 }],
+    lastAttemptAt: new Date(),
+    offerUrl: 'https://ifonte.com/product'
+  }), /mudou durante/);
+});
+
+test('lista rascunhos existentes para reutilização idempotente', async () => {
+  let filtro;
+  const Produto = {
+    find: consulta => {
+      filtro = consulta;
+      return { lean: async () => [] };
+    }
+  };
+  const repository = criarRepositorioIfonte({ Produto, Execucao: { create: async () => {} } });
+
+  await repository.listarCatalogo();
+  assert.deepEqual(filtro, {});
+});

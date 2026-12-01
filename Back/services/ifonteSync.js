@@ -1,6 +1,11 @@
 const crypto = require('crypto');
 const { corresponderOfertaIfonte, identificarProduto } = require('../utils/variantes');
-const { classificarMarca, validarImagemIfonte } = require('./ifontePublicCrawler');
+const { validarImagemIfonte } = require('./ifontePublicCrawler');
+const {
+  normalizarSnapshot,
+  consolidarCobertura,
+  validarSnapshot
+} = require('./ifonteSnapshot');
 
 const MARCAS = ['Apple', 'Xiaomi', 'Garmin'];
 
@@ -76,6 +81,259 @@ function urlProduto(id) {
   return `https://ifonte.com/#/lojista/produtos/${encodeURIComponent(id)}`;
 }
 
+function resumoPorMarca() {
+  return MARCAS.map(brand => ({
+    brand,
+    status: 'complete',
+    pages: 0,
+    publicProducts: 0,
+    processed: 0,
+    existing: 0,
+    new: 0,
+    unchanged: 0,
+    updated: 0,
+    drafts: 0,
+    ambiguous: 0,
+    notFound: 0,
+    coverage: null,
+    falhas: []
+  }));
+}
+
+function custoAtualDaCorrespondencia(produto, resultado) {
+  if (resultado.legado) return Number(produto.preco);
+  const variante = (produto.variants || []).find(item => String(item._id) === String(resultado.varianteId));
+  return Number(variante?.precoCusto);
+}
+
+function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
+  if (!repository) throw new Error('Repositório é obrigatório.');
+  return {
+    async executar({ snapshot, cobertura, dryRun = false }) {
+      if (typeof dryRun !== 'boolean') throw new Error('dryRun deve ser booleano.');
+      validarSnapshot(snapshot, cobertura);
+
+      const inicio = clock();
+      const catalogo = await repository.listarCatalogo();
+      const marcas = resumoPorMarca();
+      const resumoPorId = new Map(marcas.map(item => [item.brand, item]));
+      const produtosNovos = [];
+      const escritas = [];
+      const alvosPorVariante = new Map();
+      const alvosDuplicados = new Set();
+      const duplicidadesContabilizadas = new Set();
+      const fontePorProduto = new Map();
+      const produtosComFonteAmbigua = new Set();
+      const conflitosDeFonteContabilizados = new Set();
+      const fontesComProdutosAmbiguos = new Set();
+
+      for (const produtoFonte of snapshot.products) {
+        const resumo = resumoPorId.get(produtoFonte.marca);
+        resumo.publicProducts++;
+        resumo.processed++;
+        const correspondencias = produtoFonte.ofertas
+          .filter(oferta => Number.isFinite(oferta.preco) && oferta.preco > 0)
+          .map(oferta => ({
+            oferta,
+            resultado: corresponderOfertaIfonte({
+              ...oferta,
+              nome: produtoFonte.nome,
+              marca: produtoFonte.marca,
+              preco: oferta.preco
+            }, catalogo)
+          }));
+        const produtosCandidatos = new Set(correspondencias.flatMap(item =>
+          item.resultado.produtoIds || (item.resultado.produtoId ? [item.resultado.produtoId] : [])));
+        let mapeamentoAmbiguo = produtosCandidatos.size > 1;
+        if (mapeamentoAmbiguo) {
+          fontesComProdutosAmbiguos.add(produtoFonte.sourceProductId);
+          resumo.ambiguous++;
+        }
+        for (const produtoId of produtosCandidatos) {
+          const fonteAnterior = fontePorProduto.get(produtoId);
+          if (fonteAnterior && fonteAnterior.sourceProductId !== produtoFonte.sourceProductId) {
+            mapeamentoAmbiguo = true;
+            produtosComFonteAmbigua.add(produtoId);
+            for (const fonte of [fonteAnterior, { sourceProductId: produtoFonte.sourceProductId, resumo }]) {
+              const registro = `${produtoId}|${fonte.sourceProductId}`;
+              if (!conflitosDeFonteContabilizados.has(registro)) {
+                fonte.resumo.ambiguous++;
+                conflitosDeFonteContabilizados.add(registro);
+              }
+            }
+          } else if (!fonteAnterior) {
+            fontePorProduto.set(produtoId, { sourceProductId: produtoFonte.sourceProductId, resumo });
+          }
+        }
+        const correspondenciasExatas = correspondencias.filter(item => item.resultado.status === 'matched');
+        const porProduto = new Map();
+
+        for (const item of correspondenciasExatas) {
+          const produto = catalogo.find(candidato => String(candidato._id) === item.resultado.produtoId);
+          if (!produto) continue;
+          const custoAtual = custoAtualDaCorrespondencia(produto, item.resultado);
+          const chave = `${item.resultado.produtoId}|${item.resultado.varianteId}`;
+          const donoAnterior = alvosPorVariante.get(chave);
+          if (donoAnterior && donoAnterior.sourceProductId !== produtoFonte.sourceProductId) {
+            alvosDuplicados.add(chave);
+            for (const dono of [donoAnterior, { sourceProductId: produtoFonte.sourceProductId, resumo }]) {
+              const registro = `${chave}|${dono.sourceProductId}`;
+              if (!duplicidadesContabilizadas.has(registro)) {
+                dono.resumo.ambiguous++;
+                duplicidadesContabilizadas.add(registro);
+              }
+            }
+            continue;
+          }
+          if (!donoAnterior) {
+            alvosPorVariante.set(chave, { sourceProductId: produtoFonte.sourceProductId, resumo });
+          }
+          if (Number(custoAtual) === Number(item.resultado.precoCusto)) continue;
+          const alvo = {
+            tipo: item.resultado.legado ? 'legado' : 'variante',
+            chaveCorrespondencia: chave,
+            ...(item.resultado.legado ? {
+              precoAnterior: item.resultado.precoAnterior,
+              precoPersonalizadoAtual: item.resultado.precoPersonalizadoAtual,
+              precoVendaAtual: item.resultado.precoVendaAtual
+            } : { varianteId: item.resultado.varianteId }),
+            precoCusto: item.resultado.precoCusto,
+            margemAtual: item.resultado.margemAtual
+          };
+          if (!porProduto.has(item.resultado.produtoId)) porProduto.set(item.resultado.produtoId, []);
+          const alvos = porProduto.get(item.resultado.produtoId);
+          const existente = alvos.find(alvoAtual => alvoAtual.tipo === alvo.tipo &&
+            String(alvoAtual.varianteId || item.resultado.produtoId) === String(alvo.varianteId || item.resultado.produtoId));
+          if (!existente) alvos.push(alvo);
+          else if (item.resultado.precoCusto < existente.precoCusto) {
+            existente.precoCusto = item.resultado.precoCusto;
+          }
+        }
+
+        const modelosEncontrados = correspondencias.some(item => item.resultado.modeloEncontrado);
+        const matchesNestaFonte = new Set(correspondenciasExatas.map(item => item.resultado.produtoId));
+        for (const produtoId of matchesNestaFonte) {
+          const produto = catalogo.find(candidato => String(candidato._id) === produtoId);
+          const alvoCustos = porProduto.get(produtoId) || [];
+          const imagemMudou = Boolean(produtoFonte.imagem) && produtoFonte.imagem !== produto.imagem;
+          if (!alvoCustos.length && !imagemMudou) continue;
+          escritas.push({
+            brand: resumo.brand,
+            produtoId,
+            sourceProductId: produtoFonte.sourceProductId,
+            imagem: imagemMudou ? produtoFonte.imagem : null,
+            custosAtualizados: alvoCustos,
+            lastAttemptAt: clock(),
+            offerUrl: urlProduto(produtoFonte.sourceProductId)
+          });
+        }
+
+        const correspondenciasAmbiguas = correspondencias.filter(item => item.resultado.status === 'ambiguous');
+        if (correspondenciasAmbiguas.length) resumo.ambiguous += correspondenciasAmbiguas.length;
+        const naoEncontradas = correspondencias.filter(item => item.resultado.status === 'not_found');
+        if (naoEncontradas.length) resumo.notFound += naoEncontradas.length;
+
+        const existentePorFonte = catalogo.find(produto =>
+          produto.ifonteSync?.sourceProductId === produtoFonte.sourceProductId);
+        const modelosUnicos = new Set(correspondencias
+          .filter(item => item.resultado.modeloEncontrado)
+          .flatMap(item => item.resultado.produtoIds || []));
+        const quantidadeEscritasAntes = escritas.length;
+        if (modelosUnicos.size === 1) {
+          const produtoId = [...modelosUnicos][0];
+          const produto = catalogo.find(candidato => String(candidato._id) === produtoId);
+          if (produto && produtoFonte.imagem && produtoFonte.imagem !== produto.imagem &&
+              ![...escritas].some(escrita => escrita.sourceProductId === produtoFonte.sourceProductId &&
+                escrita.produtoId === produtoId)) {
+            escritas.push({
+              brand: resumo.brand,
+              produtoId,
+              sourceProductId: produtoFonte.sourceProductId,
+              imagem: produtoFonte.imagem,
+              custosAtualizados: [],
+              lastAttemptAt: clock(),
+              offerUrl: urlProduto(produtoFonte.sourceProductId)
+            });
+          }
+        } else if (existentePorFonte && produtoFonte.imagem && produtoFonte.imagem !== existentePorFonte.imagem &&
+            ![...escritas].some(escrita => escrita.sourceProductId === produtoFonte.sourceProductId &&
+              escrita.produtoId === String(existentePorFonte._id))) {
+          escritas.push({
+            brand: resumo.brand,
+            produtoId: String(existentePorFonte._id),
+            sourceProductId: produtoFonte.sourceProductId,
+            imagem: produtoFonte.imagem,
+            custosAtualizados: [],
+            lastAttemptAt: clock(),
+            offerUrl: urlProduto(produtoFonte.sourceProductId)
+          });
+        }
+        if (!matchesNestaFonte.size && !modelosEncontrados && !existentePorFonte) {
+          const ofertas = produtoFonte.ofertas.map(oferta => ({
+            ...oferta,
+            preco: oferta.preco
+          }));
+          const draft = criarRascunho(produtoFonte, ofertas, clock());
+          if (draft) produtosNovos.push({ resumo, draft, sourceProductId: produtoFonte.sourceProductId });
+        }
+        const produtoExistente = matchesNestaFonte.size > 0 || modelosUnicos.size > 0 || Boolean(existentePorFonte);
+        if (produtoExistente) {
+          resumo.existing++;
+          const teveAlteracaoPlanejada = escritas.slice(quantidadeEscritasAntes)
+            .some(escrita => escrita.sourceProductId === produtoFonte.sourceProductId);
+          if (!teveAlteracaoPlanejada && !correspondenciasAmbiguas.length && !mapeamentoAmbiguo) {
+            resumo.unchanged++;
+          }
+        }
+      }
+
+      for (const escrita of escritas) {
+        if (produtosComFonteAmbigua.has(String(escrita.produtoId)) ||
+            fontesComProdutosAmbiguos.has(escrita.sourceProductId)) continue;
+        escrita.custosAtualizados = escrita.custosAtualizados
+          .filter(custo => !alvosDuplicados.has(custo.chaveCorrespondencia))
+          .map(({ chaveCorrespondencia, ...custo }) => custo);
+        if (!escrita.custosAtualizados.length && !escrita.imagem) continue;
+        if (!dryRun) {
+          await repository.atualizarProdutoParaRascunho(escrita);
+        }
+        const resumo = resumoPorId.get(escrita.brand);
+        resumo.updated += escrita.custosAtualizados.length;
+        resumo.drafts++;
+      }
+
+      for (const item of produtosNovos) {
+        const jaExiste = repository.rascunhoExiste
+          ? await repository.rascunhoExiste(item.sourceProductId)
+          : false;
+        if (jaExiste) continue;
+        const criado = dryRun ? true : await repository.criarRascunho(item.draft);
+        if (criado !== false) {
+          item.resumo.drafts++;
+          item.resumo.new++;
+        }
+      }
+
+      const execucao = {
+        mode: dryRun ? 'dry_run' : 'apply',
+        status: dryRun ? 'dry_run' : 'completed',
+        startedAt: inicio,
+        completedAt: clock(),
+        brands: marcas,
+        totals: marcas.reduce((totais, marca) => {
+          for (const campo of ['publicProducts', 'processed', 'existing', 'new', 'unchanged', 'updated', 'drafts', 'ambiguous', 'notFound']) {
+            totais[campo] += marca[campo];
+          }
+          return totais;
+        }, { publicProducts: 0, processed: 0, existing: 0, new: 0, unchanged: 0, updated: 0, drafts: 0, ambiguous: 0, notFound: 0 }),
+        falhas: []
+      };
+      if (repository.registrarExecucao) await repository.registrarExecucao(execucao);
+      return execucao;
+    }
+  };
+}
+
 function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
   if (!crawler || !repository) throw new Error('Coletor e repositório são obrigatórios.');
 
@@ -86,225 +344,119 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
         throw new Error('maxProducts inválido.');
       }
       const inicio = clock();
-      const catalogo = await repository.listarCatalogo();
-      const variantesProcessadas = new Set();
-      let interromperColeta = false;
+      const resultadosPorMarca = {};
+      const produtosColetados = [];
       const execucao = {
         mode: dryRun ? 'dry_run' : 'apply',
-        status: 'running',
+        status: 'partial',
         startedAt: inicio,
         completedAt: null,
-        brands: [],
+        brands: resumoPorMarca(),
         falhas: []
       };
+      const resumos = new Map(execucao.brands.map(item => [item.brand, item]));
+      let erroColeta = null;
+      let limitarColeta = false;
 
       for (const marca of MARCAS) {
-        const resumo = {
-          brand: marca,
-          status: 'partial',
-          pages: 0,
-          publicProducts: 0,
-          processed: 0,
-          updated: 0,
-          drafts: 0,
-          ambiguous: 0,
-          notFound: 0,
-          coverage: null,
-          falhas: []
-        };
-        execucao.brands.push(resumo);
-
-        if (interromperColeta) {
+        const resumo = resumos.get(marca);
+        if (erroColeta?.status === 429) {
           resumo.status = 'failed';
           resumo.falhas.push('Coleta interrompida após resposta HTTP 429 da iFonte.');
-          execucao.falhas.push(...resumo.falhas.map(mensagem => ({ marca, mensagem })));
           continue;
         }
-
         try {
           const lista = await crawler.listarMarca(marca);
-          resumo.pages = Number(lista.paginas) || 0;
-          resumo.publicProducts = Array.isArray(lista.produtos) ? lista.produtos.length : 0;
-          resumo.coverage = lista.cobertura || null;
-          const coberturaVerificada = lista.cobertura?.consultaMarcaCompleta === true &&
-            lista.cobertura?.catalogoPublicoCompleto === true &&
-            Number.isInteger(lista.cobertura?.resultadosBuscaMarca) &&
-            Number.isInteger(lista.cobertura?.resultadosPublicosDaMarca) &&
-            lista.cobertura?.resultadosBuscaMarca === lista.cobertura?.resultadosPublicosDaMarca &&
-            lista.cobertura?.itensForaDaBuscaMarca === 0 &&
-            lista.cobertura?.itensDaBuscaForaDoCatalogo === 0;
-          if (!lista.completa || !coberturaVerificada) {
-            resumo.falhas.push(lista.erro || 'Paginação ou cobertura da marca não pôde ser confirmada.');
-            execucao.falhas.push(...resumo.falhas.map(mensagem => ({ marca, mensagem })));
-            continue;
+          resumo.pages = Number(lista?.paginas) || 0;
+          resumo.publicProducts = Array.isArray(lista?.produtos) ? lista.produtos.length : 0;
+          resumo.coverage = lista?.cobertura || null;
+          if (lista?.completa !== true || !Array.isArray(lista.produtos)) {
+            throw new Error(lista?.erro || 'Paginação ou cobertura da marca não pôde ser confirmada.');
           }
-
-          resumo.status = 'complete';
-          const limite = Math.min(resumo.publicProducts, maxProducts);
-          for (const produtoFonte of lista.produtos.slice(0, limite)) {
+          resultadosPorMarca[marca] = lista;
+          const limiteDisponivel = maxProducts === Infinity
+            ? lista.produtos.length
+            : Math.min(lista.produtos.length, maxProducts - produtosColetados.length);
+          if (limiteDisponivel < lista.produtos.length) limitarColeta = true;
+          for (const produtoFonte of lista.produtos.slice(0, Math.max(limiteDisponivel, 0))) {
             resumo.processed++;
-            let detalhe;
-            try {
-              detalhe = await crawler.detalharProduto(produtoFonte);
-            } catch (erro) {
-              if (erro.status === 429) throw erro;
-              resumo.falhas.push(`${produtoFonte.nome}: ${erro.message}`);
-              continue;
+            const detalhe = await crawler.detalharProduto(produtoFonte);
+            if (!detalhe?.completa || !detalhe.encontrado || !Array.isArray(detalhe.ofertas) ||
+                (detalhe.produto?.sourceProductId &&
+                  detalhe.produto.sourceProductId !== produtoFonte.sourceProductId)) {
+              throw new Error(`${produtoFonte.nome}: busca individual não confirmada.`);
             }
-            if (!detalhe?.completa || !detalhe.encontrado || !Array.isArray(detalhe.ofertas)) {
-              resumo.falhas.push(`${produtoFonte.nome}: busca individual não confirmada.`);
-              continue;
-            }
-
-            const correspondencias = detalhe.ofertas.map(oferta => ({
-              oferta,
-              resultado: corresponderOfertaIfonte({
-                ...oferta,
-                nome: detalhe.produto?.nome || produtoFonte.nome,
-                marca,
-                preco: oferta.preco
-              }, catalogo)
-            }));
-            const confirmadas = correspondencias.filter(item => item.resultado.status === 'matched');
-            const alvos = new Map();
-            const variantesConfirmadas = confirmadas.map(item => item.resultado.varianteId);
-            for (const item of confirmadas) {
-              const chave = `${item.resultado.produtoId}|${item.resultado.varianteId}`;
-              const anterior = alvos.get(chave);
-              if (!anterior || item.resultado.precoCusto < anterior.resultado.precoCusto) alvos.set(chave, item);
-            }
-
-            if (alvos.size) {
-              const quando = clock();
-              for (const [chave, item] of alvos) {
-                if (variantesProcessadas.has(chave)) {
-                  resumo.ambiguous++;
-                  resumo.falhas.push(`${produtoFonte.nome}: variante encontrada mais de uma vez na coleta.`);
-                  continue;
-                }
-                variantesProcessadas.add(chave);
-                const dados = {
-                  produtoId: item.resultado.produtoId,
-                  varianteId: item.resultado.varianteId,
-                  precoCusto: item.resultado.precoCusto,
-                  margemAtual: item.resultado.margemAtual,
-                  ifonteSync: {
-                    status: 'updated',
-                    lastAttemptAt: quando,
-                    confirmedAt: quando,
-                    sourceProductId: produtoFonte.sourceProductId,
-                    offerUrl: urlProduto(produtoFonte.sourceProductId),
-                    message: ''
-                  }
-                };
-                if (item.resultado.legado) {
-                  Object.assign(dados, {
-                    legado: true,
-                    precoAnterior: item.resultado.precoAnterior,
-                    precoPersonalizadoAtual: item.resultado.precoPersonalizadoAtual,
-                    precoVendaAtual: item.resultado.precoVendaAtual
-                  });
-                }
-                if (!dryRun) {
-                  if (item.resultado.legado) await repository.atualizarCustoLegado(dados);
-                  else await repository.atualizarCustoVariante(dados);
-                }
-                resumo.updated++;
-              }
-              for (const item of correspondencias.filter(item => item.resultado.modeloEncontrado && item.resultado.status !== 'matched')) {
-                if (!dryRun && repository.marcarVariantes) {
-                  await repository.marcarVariantes({
-                    produtoIds: item.resultado.produtoVarianteIds || item.resultado.produtoIds,
-                    ignorarVarianteIds: variantesConfirmadas,
-                    status: item.resultado.status === 'not_found' ? 'not_found' : 'ambiguous',
-                    lastAttemptAt: quando,
-                    sourceProductId: produtoFonte.sourceProductId,
-                    offerUrl: urlProduto(produtoFonte.sourceProductId),
-                    message: item.resultado.motivo
-                  });
-                }
-                if (!dryRun && repository.marcarLegados && item.resultado.produtoLegadoIds?.length) {
-                  await repository.marcarLegados({
-                    produtoIds: item.resultado.produtoLegadoIds,
-                    ignorarProdutoIds: variantesConfirmadas,
-                    status: item.resultado.status === 'not_found' ? 'not_found' : 'ambiguous',
-                    lastAttemptAt: quando,
-                    sourceProductId: produtoFonte.sourceProductId,
-                    offerUrl: urlProduto(produtoFonte.sourceProductId),
-                    message: item.resultado.motivo
-                  });
-                }
-                if (item.resultado.status === 'not_found') resumo.notFound++;
-                else resumo.ambiguous++;
-              }
-              continue;
-            }
-
-            for (const item of correspondencias.filter(item => item.resultado.modeloEncontrado)) {
-              if (!dryRun && repository.marcarVariantes) {
-                await repository.marcarVariantes({
-                  produtoIds: item.resultado.produtoVarianteIds || item.resultado.produtoIds,
-                  ignorarVarianteIds: [],
-                  status: item.resultado.status === 'not_found' ? 'not_found' : 'ambiguous',
-                  lastAttemptAt: clock(),
-                  sourceProductId: produtoFonte.sourceProductId,
-                  offerUrl: urlProduto(produtoFonte.sourceProductId),
-                  message: item.resultado.motivo
-                });
-              }
-              if (!dryRun && repository.marcarLegados && item.resultado.produtoLegadoIds?.length) {
-                await repository.marcarLegados({
-                  produtoIds: item.resultado.produtoLegadoIds,
-                  status: item.resultado.status === 'not_found' ? 'not_found' : 'ambiguous',
-                  lastAttemptAt: clock(),
-                  sourceProductId: produtoFonte.sourceProductId,
-                  offerUrl: urlProduto(produtoFonte.sourceProductId),
-                  message: item.resultado.motivo
-                });
-              }
-            }
-            const modeloInexistente = correspondencias.length > 0 && correspondencias.every(item =>
-              item.resultado.status === 'not_found' && item.resultado.modeloEncontrado === false);
-            if (modeloInexistente) {
-              const quando = clock();
-              const rascunho = criarRascunho(produtoFonte, detalhe.ofertas, quando);
-              const jaExiste = repository.rascunhoExiste
-                ? await repository.rascunhoExiste(produtoFonte.sourceProductId)
-                : false;
-              if (rascunho && !jaExiste) {
-                const criado = dryRun ? true : await repository.criarRascunho(rascunho);
-                if (criado !== false) {
-                  resumo.drafts++;
-                  continue;
-                }
-              }
-            }
-            if (correspondencias.some(item => item.resultado.status === 'ambiguous')) resumo.ambiguous++;
-            else resumo.notFound++;
+            produtosColetados.push({
+              ...produtoFonte,
+              ...detalhe.produto,
+              sourceProductId: produtoFonte.sourceProductId,
+              ofertas: detalhe.ofertas
+            });
           }
-
-          if (limite < resumo.publicProducts) {
-            resumo.status = 'partial';
-            resumo.falhas.push('A execução foi limitada para simulação; a cobertura da marca não foi concluída.');
-          }
-          if (resumo.falhas.length) resumo.status = 'partial';
         } catch (erro) {
+          erroColeta = erro;
           resumo.status = 'failed';
           resumo.falhas.push(erro.message);
-          if (erro.status === 429) interromperColeta = true;
+          execucao.falhas.push({ marca, mensagem: erro.message });
+          if (erro.status !== 429) {
+            for (const marcaPendente of MARCAS.slice(MARCAS.indexOf(marca) + 1)) {
+              resumos.get(marcaPendente).status = 'failed';
+              resumos.get(marcaPendente).falhas.push('Execução bloqueada por coleta incompleta.');
+            }
+            break;
+          }
         }
-        execucao.falhas.push(...resumo.falhas.map(mensagem => ({ marca, mensagem })));
       }
 
-      const completa = execucao.brands.every(marca => marca.status === 'complete');
+      if (!erroColeta && limitarColeta) {
+        erroColeta = new Error('A execução foi limitada; a cobertura completa não foi concluída.');
+      }
+      let cobertura;
+      let snapshot;
+      if (!erroColeta) {
+        try {
+          cobertura = consolidarCobertura(resultadosPorMarca);
+          snapshot = normalizarSnapshot(produtosColetados);
+          validarSnapshot(snapshot, cobertura);
+        } catch (erro) {
+          erroColeta = erro;
+        }
+      }
+
+      if (erroColeta) {
+        execucao.falhas.push({ marca: null, mensagem: erroColeta.message });
+        for (const resumo of execucao.brands) {
+          if (resumo.status === 'complete') resumo.status = erroColeta.status === 429 ? 'failed' : 'partial';
+        }
+        execucao.status = 'partial';
+      } else {
+        try {
+          const aplicado = await criarAplicadorSnapshot({ repository, clock }).executar({
+            snapshot,
+            cobertura,
+            dryRun
+          });
+          execucao.status = aplicado.status;
+          execucao.brands = aplicado.brands.map((marca, index) => ({
+            ...marca,
+            pages: resumos.get(marca.brand)?.pages || 0,
+            publicProducts: resultadosPorMarca[marca.brand].produtos.length,
+            processed: resumos.get(marca.brand)?.processed || 0,
+            coverage: resultadosPorMarca[marca.brand].cobertura || null,
+            falhas: []
+          }));
+          execucao.completedAt = aplicado.completedAt;
+          return execucao;
+        } catch (erro) {
+          execucao.status = 'partial';
+          execucao.falhas.push({ marca: null, mensagem: erro.message });
+        }
+      }
       execucao.completedAt = clock();
-      execucao.status = completa
-        ? (dryRun ? 'dry_run' : 'completed')
-        : 'partial';
       if (repository.registrarExecucao) await repository.registrarExecucao(execucao);
       return execucao;
     }
   };
 }
 
-module.exports = { MARCAS, criarSincronizador, criarRascunho };
+module.exports = { MARCAS, criarSincronizador, criarAplicadorSnapshot, criarRascunho };
