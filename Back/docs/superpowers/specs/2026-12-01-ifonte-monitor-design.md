@@ -16,10 +16,12 @@ Este desenho substitui as decisões anteriores de agendamento e aplicação auto
 
 - Consultar somente Apple, Xiaomi e Garmin, sem login e sem tentar acessar dados autenticados.
 - Usar Node.js, reaproveitando o serviço, modelos e regras atuais do backend.
+- Executar a coleta pública com Playwright no runner do GitHub Actions; a API recebe o snapshot normalizado e aplica as mudanças.
 - Fazer o GitHub Actions substituir o agendamento Cron do Render, mantendo 11h de São Paulo de segunda a sábado (14h UTC).
 - Exigir que alterações em produtos existentes e produtos novos permaneçam indisponíveis em `rascunho` até revisão administrativa.
 - Usar a URL de imagem pública da iFonte quando validada; a imagem de origem não substitui imagens específicas de variantes.
 - Usar somente o resumo do GitHub Actions como canal de alerta; não integrar Telegram ou e-mail.
+- Trocar a ação manual de sincronização no painel por um link para executar o workflow manual do GitHub, sem colocar credenciais do GitHub na API.
 - Relatar produtos removidos do snapshot público, sem apagar, desativar ou alterar produtos na API por ausência.
 - Não guardar URI do MongoDB, credencial de administrador ou credenciais da iFonte no workflow.
 
@@ -28,32 +30,35 @@ Este desenho substitui as decisões anteriores de agendamento e aplicação auto
 ### Fluxo de execução
 
 1. Um workflow em `.github/workflows/monitor-ifonte.yml` executa às 14h UTC de segunda a sábado e também permite execução manual.
-2. O workflow envia `POST /api/ifonte/sincronizar` à API com um token de sincronização dedicado.
-3. A API executa a coleta pública e o sincronizador Node.js usando a conexão MongoDB que já pertence ao processo da API. A rota não chama o ponto de entrada CLI que abre e fecha a conexão Mongoose global do servidor.
-4. A API valida a cobertura das três marcas, prepara as alterações em memória e só então aplica os produtos confirmados.
-5. A resposta contém o resultado da execução e o snapshot público normalizado.
-6. O workflow compara o snapshot recebido ao `produtos.json` versionado, grava um resumo de mudanças no job summary e commita/pusha somente quando o snapshot mudou e a execução foi completa.
+2. O runner instala Chromium, abre `https://ifonte.com/#/lojista` sem sessão autenticada e coleta a listagem pública completa de Apple, Xiaomi e Garmin com Playwright.
+3. O script normaliza e compara o resultado com `produtos.json`, preparando o diff de adições, remoções e campos alterados.
+4. Após validar a cobertura, o workflow envia `{ snapshot, cobertura }` em `POST /api/ifonte/snapshot`, autenticado com um token de sincronização dedicado.
+5. A API valida o token, a estrutura do snapshot, os IDs, os preços/imagens, as marcas autorizadas e a cobertura declarada; só então usa a conexão MongoDB do próprio processo para aplicar produtos confirmados como rascunhos.
+6. Se a API confirmar uma execução completa, o workflow grava o resumo no job summary e commita/pusha `produtos.json` somente quando o snapshot mudou.
 
-Uma execução parcial, falha de coleta ou resposta inválida não substitui `produtos.json` e não gera commit. Se a gravação no MongoDB ou o push do snapshot falhar, o erro deve ser visível e a próxima execução deve poder repetir o trabalho sem duplicar rascunhos.
+Uma execução parcial, falha de coleta, resposta inválida ou erro da API não substitui `produtos.json` e não gera commit. Se a gravação no MongoDB ou o push do snapshot falhar, o erro deve ser visível e a próxima execução deve poder repetir o trabalho sem duplicar rascunhos.
 
 ### Autenticação e configuração
 
-- A rota mantém o acesso administrativo atual e aceita, para a automação, um token Bearer dedicado `IFONTE_SYNC_TOKEN`.
+- A nova rota `POST /api/ifonte/snapshot` aceita apenas o token Bearer dedicado `IFONTE_SYNC_TOKEN`; ela não é uma rota pública nem aceita URI de banco no corpo.
 - A validação do token é limitada à rota de sincronização, compara o valor sem comparação de strings de tempo variável e nunca registra o valor em logs ou respostas.
 - O token é configurado como variável de ambiente da API e como GitHub Actions Secret com o mesmo nome.
-- A URL completa da rota é configurada no GitHub Actions Variable `IFONTE_API_URL`.
+- O token só autoriza a importação de snapshots públicos das três marcas permitidas e não pode ser usado por outras rotas de escrita.
+- A URL completa da rota de snapshot é configurada no GitHub Actions Variable `IFONTE_API_URL`.
 - O workflow usa o `GITHUB_TOKEN` com permissão `contents: write` apenas para versionar o snapshot.
 - `MONGODB_URI` permanece somente no ambiente já usado pela API. O GitHub Actions não recebe acesso direto ao banco.
+- O endpoint administrativo antigo de sincronização direta deixa de aplicar custos e responde `410 Gone` com orientação para usar o workflow, sem escrita.
+- O painel substitui o botão de sincronização por um link para o workflow `workflow_dispatch`, que exige a autenticação normal do administrador no GitHub.
 - O cron de sincronização em `Back/render.yaml` é removido para evitar execuções duplicadas. A configuração do frontend em `render.yaml` na raiz não faz parte da mudança.
 
 ## Coleta e cobertura
 
-- Preferir os dados públicos/guest consumidos pela própria vitrine. Usar Playwright apenas se necessário para percorrer a página pública e confirmar paginação que a interface efetivamente expõe.
+- Usar Playwright no runner do GitHub Actions para abrir a vitrine pública, esperar os resultados carregarem e percorrer a paginação/rolagem exposta pela interface.
 - Não usar cookies, armazenamento de sessão, login nem credenciais da iFonte.
 - Para cada marca, confirmar que a lista pública terminou de carregar, que os IDs estão presentes e únicos e que a busca por aliases comerciais corresponde exatamente ao conjunto de IDs daquela marca na lista pública.
 - A cobertura se refere exclusivamente ao conjunto público visível naquela execução, nunca ao catálogo autenticado completo.
-- Uma marca incompleta, divergência de IDs/contagens, resposta inválida ou HTTP 429 impede qualquer gravação de produtos na execução.
-- Antes da primeira escrita, coletar e validar as três marcas e preparar todos os candidatos. Falhas durante as gravações devem marcar a execução como parcial/falha e não avançar o snapshot versionado.
+- Uma marca incompleta, divergência de IDs/contagens, resposta inválida ou HTTP 429 impede a chamada à API, a gravação de produtos e a atualização do snapshot.
+- Antes da chamada à API, coletar e validar as três marcas e preparar todos os candidatos. Falhas durante as gravações devem marcar a execução como parcial/falha e não avançar o snapshot versionado.
 
 ## Snapshot e comparação
 
@@ -120,11 +125,13 @@ Uma execução parcial, falha de coleta ou resposta inválida não substitui `pr
 - Preservar o histórico de execuções existente com modo, estado, horários, cobertura por marca, totais, falhas e resultado.
 - Rascunhos ficam visíveis na lista administrativa existente e só podem ser publicados após revisão explícita, conforme a validação já presente na API.
 - O diff `de → para` fica no resumo do workflow e no histórico Git de `produtos.json`; a tela administrativa continua mostrando o produto atualizado como rascunho.
+- O painel administrativo não executa scraping localmente; o link manual abre o workflow do repositório, e o GitHub exige que o administrador esteja autenticado e autorizado para dispará-lo.
 - Uma execução parcial ou falha não pode ser apresentada como conclusão completa.
 
 ## Falhas e idempotência
 
-- A coleta completa e as validações precedem qualquer alteração de produto.
+- A coleta completa, a comparação e as validações precedem a chamada à API.
+- A API valida o token e a estrutura/cobertura do snapshot antes de qualquer alteração de produto.
 - As escritas são condicionais ao estado atual do documento, preservando proteções contra mudanças concorrentes.
 - Repetir uma execução após falha não duplica rascunhos e não rebaixa produtos sem mudança real.
 - Erros de autenticação, coleta, validação, MongoDB ou push resultam em execução falha visível; não produzir sucesso falso nem atualizar o snapshot.
@@ -135,8 +142,8 @@ Uma execução parcial, falha de coleta ou resposta inválida não substitui `pr
 - Testes do coletor: parsing, classificação das três marcas, IDs duplicados/ausentes, paginação/cobertura incompleta e HTTP 429.
 - Testes da normalização e do diff: ordenação estável, adição, remoção, preço e imagem alterados, sem ruído de timestamps.
 - Testes do sincronizador: preço mínimo não aplicado a variantes sem correspondência exata; correspondência ambígua sem escrita; mudança real vira rascunho indisponível; nenhum delta não altera o status; produto novo idempotente.
-- Testes da rota: acesso administrativo existente, token de automação válido/inválido, limite de requisições e resposta com execução/snapshot sem dados secretos.
-- Testes do workflow/script de comparação com fixtures locais, sem credenciais de produção e sem acesso ao MongoDB real.
+- Testes da rota: token de automação válido/inválido, schema/cobertura/marca inválidos sem escrita, limite de requisições, resposta sem dados secretos e endpoint antigo sem mutação.
+- Testes do workflow/script de comparação com fixtures locais, incluindo falha da API sem atualizar o arquivo, sem credenciais de produção e sem acesso ao MongoDB real.
 - Executar a suíte direcionada do backend, `git diff --check` e validação estática do workflow.
 - Fazer primeiro uma execução simulada/dry-run e não executar contra a conta de produção nesta implementação.
 
@@ -146,7 +153,7 @@ Uma execução parcial, falha de coleta ou resposta inválida não substitui `pr
 - Escrita direta do GitHub Actions no MongoDB.
 - E-mail, Telegram ou outro serviço externo de notificação.
 - Exclusão/indisponibilidade automática por itens removidos da lista pública.
-- Atualização de estoque, publicação automática ou alteração da vitrine/frontend.
+- Atualização de estoque, publicação automática ou alteração da vitrine pública. A única mudança administrativa no frontend é o link para executar o workflow manual.
 - Alteração de preço de venda publicado sem revisão administrativa.
 
 ## Referências do projeto
