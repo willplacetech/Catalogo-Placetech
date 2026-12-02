@@ -732,6 +732,72 @@ test('exige igualdade entre o catálogo por categorias e a união das buscas por
   }
 });
 
+test('modo parcial preserva produtos validados quando buscas completas divergem por aliases', async () => {
+  const produtoCatalogo = card('iPhone 17 Pro');
+  const produtoBusca = card('Apple Watch SE 2 40mm (WIFI)');
+  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  crawler._abrirPagina = async () => {};
+  crawler._coletarCatalogoPorCategorias = async () => ({
+    paginas: 1,
+    produtos: {
+      Apple: new Map([['apple-catalog', detalhe(produtoCatalogo, 'apple-catalog')]]),
+      Xiaomi: new Map(),
+      Garmin: new Map()
+    }
+  });
+  crawler._listarCategorias = async () => ['Celulares'];
+  crawler._listarCondicoes = async () => ['Novo'];
+  crawler.detalhesPorId.set('apple-catalog', detalhe(produtoCatalogo, 'apple-catalog'));
+  crawler.detalhesPorId.set('apple-watch', detalhe(produtoBusca, 'apple-watch'));
+  crawler._coletarConsulta = async (_consulta, _marca, _categorias, _condicoes, ids) => {
+    ids.add('apple-catalog');
+    ids.add('apple-watch');
+    return 1;
+  };
+
+  const resultado = await crawler.listarMarca('Apple');
+
+  assert.equal(resultado.completa, false);
+  assert.equal(resultado.failureCode, 'COVERAGE_INCOMPLETE');
+  assert.equal(resultado.cobertura.catalogoPublicoCompleto, false);
+  assert.deepEqual(resultado.produtos.map(item => item.sourceProductId), ['apple-catalog', 'apple-watch']);
+  assert.equal(resultado.falhas[0].failureCode, 'COVERAGE_INCOMPLETE');
+  assert.match(resultado.erro, /Apple Watch SE 2 40mm/);
+});
+
+test('modo parcial preserva produtos já validados antes de timeout de coleta', async () => {
+  const cartao = card('iPhone 17 Pro');
+  const produto = detalhe(cartao, 'apple-validated');
+  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  crawler._abrirPagina = async () => {};
+  crawler._coletarCatalogoPorCategorias = async () => {
+    crawler.detalhesPorId.set(produto.sourceProductId, produto);
+    throw new Error('page.waitForFunction: Timeout 20000ms exceeded.');
+  };
+
+  const resultado = await crawler.listarMarca('Apple');
+
+  assert.equal(resultado.completa, false);
+  assert.equal(resultado.failureCode, 'COLLECTION_FAILED');
+  assert.deepEqual(resultado.produtos.map(item => item.sourceProductId), ['apple-validated']);
+  assert.equal(resultado.falhas[0].failureCode, 'COLLECTION_FAILED');
+});
+
+test('modo parcial registra timeout mesmo quando a marca ainda não tem produtos validados', async () => {
+  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  crawler._abrirPagina = async () => {};
+  crawler._coletarCatalogoPorCategorias = async () => {
+    throw new Error('page.waitForFunction: Timeout 20000ms exceeded.');
+  };
+
+  const resultado = await crawler.listarMarca('Apple');
+
+  assert.equal(resultado.completa, false);
+  assert.equal(resultado.failureCode, 'COLLECTION_FAILED');
+  assert.deepEqual(resultado.produtos, []);
+  assert.equal(resultado.falhas[0].failureCode, 'COLLECTION_FAILED');
+});
+
 test('particiona por todas as categorias quando a busca atinge o limite visível', async () => {
   const publicos = gerarCartoes('Garmin Forerunner', 1, 20);
   const categorias = ['Smartwatches', 'Outros'];

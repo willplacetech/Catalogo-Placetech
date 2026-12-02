@@ -110,6 +110,9 @@ function validarAplicacaoParcial(snapshot, failures) {
   if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.products)) {
     throw new Error('Schema do snapshot parcial inválido.');
   }
+  if (!snapshot.products.length) {
+    throw new Error('A aplicação parcial exige ao menos um produto validado.');
+  }
   if (!Array.isArray(failures) || !failures.length) {
     throw new Error('A aplicação parcial exige falhas explícitas de produto.');
   }
@@ -126,7 +129,8 @@ function validarAplicacaoParcial(snapshot, failures) {
 
   for (const failure of failures) {
     if (!failure || !MARCAS.includes(failure.brand) ||
-        failure.failureCode !== 'INVALID_PRODUCT' ||
+        !['INVALID_PRODUCT', 'COVERAGE_INCOMPLETE', 'COLLECTION_FAILED', 'RESULT_LIMIT']
+          .includes(failure.failureCode) ||
         typeof failure.message !== 'string' || !failure.message.trim() ||
         failure.message.length > 500 ||
         (failure.name !== undefined &&
@@ -659,12 +663,15 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
           resumo.publicProducts = Array.isArray(lista?.produtos) ? lista.produtos.length : 0;
           resumo.coverage = lista?.cobertura || null;
           if (lista?.completa !== true || !Array.isArray(lista.produtos)) {
+            const falhasParciaisPermitidas =
+              ['INVALID_PRODUCT', 'COVERAGE_INCOMPLETE', 'COLLECTION_FAILED', 'RESULT_LIMIT'];
             const falhasValidas = allowPartial &&
-              lista?.failureCode === 'INVALID_PRODUCT' &&
-              Array.isArray(lista.falhas) && lista.falhas.length > 0 &&
+              Array.isArray(lista?.falhas) && lista.falhas.length > 0 &&
               lista.falhas.every(falha => falha?.brand === marca &&
-                falha.failureCode === 'INVALID_PRODUCT' &&
-                typeof falha.message === 'string' && falha.message.trim());
+                falhasParciaisPermitidas.includes(falha.failureCode) &&
+                typeof falha.message === 'string' && falha.message.trim()) &&
+              falhasParciaisPermitidas.includes(lista.failureCode) &&
+              lista.falhas.some(falha => falha.failureCode === lista.failureCode);
             if (!falhasValidas) {
               const erro = new Error(lista?.erro || 'Paginação ou cobertura da marca não pôde ser confirmada.');
               erro.failureCode = lista?.failureCode;

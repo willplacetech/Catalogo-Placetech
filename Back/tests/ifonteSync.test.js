@@ -302,6 +302,141 @@ test('modo parcial atualiza somente produtos validados e mantém falha de produt
   assert.equal(dependencias.escritas[0].tipo, 'rascunhoExistente');
 });
 
+test('modo parcial aplica produtos validados antes de timeout e continua as outras marcas', async () => {
+  const chamadasDeMarca = [];
+  const produtoValido = { ...produtoFonte, precoMinimo: 7600 };
+  const dependencias = criarDependencias({
+    crawler: {
+      async listarMarca(marca) {
+        chamadasDeMarca.push(marca);
+        if (marca !== 'Apple') {
+          return {
+            completa: true,
+            paginas: 1,
+            produtos: [],
+            cobertura: {
+              consultaMarcaCompleta: true,
+              catalogoPublicoCompleto: true,
+              resultadosBuscaMarca: 0,
+              resultadosPublicosDaMarca: 0,
+              itensForaDaBuscaMarca: 0,
+              itensDaBuscaForaDoCatalogo: 0
+            }
+          };
+        }
+        return {
+          completa: false,
+          paginas: 1,
+          produtos: [produtoValido],
+          failureCode: 'COLLECTION_FAILED',
+          scope: { query: '', category: 'Apple', condition: '', observedResults: 1 },
+          falhas: [{
+            brand: 'Apple',
+            failureCode: 'COLLECTION_FAILED',
+            message: 'A busca expirou depois de validar um produto.'
+          }]
+        };
+      }
+    }
+  });
+
+  const resultado = await criarSincronizador(dependencias).executar({
+    dryRun: false,
+    allowPartial: true
+  });
+
+  assert.equal(resultado.status, 'partial');
+  assert.equal(resultado.brands[0].status, 'partial');
+  assert.deepEqual(chamadasDeMarca, ['Apple', 'Xiaomi', 'Garmin']);
+  assert.equal(resultado.brands[0].updated, 1);
+  assert.deepEqual(resultado.falhas, [{
+    marca: 'Apple',
+    failureCode: 'COLLECTION_FAILED',
+    mensagem: 'A busca expirou depois de validar um produto.'
+  }]);
+  assert.equal(dependencias.escritas.length, 1);
+  assert.equal(dependencias.escritas[0].tipo, 'rascunhoExistente');
+});
+
+test('modo parcial ignora marca sem produtos após timeout e aplica dados validados das seguintes', async () => {
+  const chamadasDeMarca = [];
+  const produtoXiaomi = {
+    sourceProductId: 'xiaomi-new',
+    nome: 'Xiaomi Smart Band 10',
+    marca: 'Xiaomi',
+    imagem: '',
+    precoMinimo: 100,
+    offerUrl: 'https://ifonte.com/#/lojista/produtos/xiaomi-new'
+  };
+  const ofertaXiaomi = {
+    marca: 'Xiaomi',
+    nome: produtoXiaomi.nome,
+    condicao: 'Novo',
+    cor: 'Preta',
+    armazenamento: 'Padrão',
+    preco: 100,
+    offerUrl: produtoXiaomi.offerUrl
+  };
+  const dependencias = criarDependencias({
+    crawler: {
+      async listarMarca(marca) {
+        chamadasDeMarca.push(marca);
+        if (marca === 'Apple') {
+          return {
+            completa: false,
+            paginas: 0,
+            produtos: [],
+            failureCode: 'COLLECTION_FAILED',
+            falhas: [{
+              brand: 'Apple',
+              failureCode: 'COLLECTION_FAILED',
+              message: 'A busca expirou antes de validar produtos.'
+            }]
+          };
+        }
+        return {
+          completa: true,
+          paginas: 1,
+          produtos: marca === 'Xiaomi' ? [produtoXiaomi] : [],
+          cobertura: {
+            consultaMarcaCompleta: true,
+            catalogoPublicoCompleto: true,
+            resultadosBuscaMarca: marca === 'Xiaomi' ? 1 : 0,
+            resultadosPublicosDaMarca: marca === 'Xiaomi' ? 1 : 0,
+            itensForaDaBuscaMarca: 0,
+            itensDaBuscaForaDoCatalogo: 0
+          }
+        };
+      },
+      async detalharProduto(produto) {
+        return {
+          completa: true,
+          encontrado: true,
+          produto,
+          ofertas: [ofertaXiaomi]
+        };
+      }
+    }
+  });
+
+  const resultado = await criarSincronizador(dependencias).executar({
+    dryRun: false,
+    allowPartial: true
+  });
+
+  assert.equal(resultado.status, 'partial');
+  assert.deepEqual(chamadasDeMarca, ['Apple', 'Xiaomi', 'Garmin']);
+  assert.equal(resultado.brands[0].status, 'partial');
+  assert.equal(resultado.brands[1].drafts, 1);
+  assert.deepEqual(resultado.falhas, [{
+    marca: 'Apple',
+    failureCode: 'COLLECTION_FAILED',
+    mensagem: 'A busca expirou antes de validar produtos.'
+  }]);
+  assert.equal(dependencias.escritas.length, 1);
+  assert.equal(dependencias.escritas[0].tipo, 'rascunho');
+});
+
 test('modo parcial continua bloqueando alterações quando a falha não é de produto', async () => {
   const chamadasDeMarca = [];
   const dependencias = criarDependencias({
@@ -330,6 +465,70 @@ test('modo parcial continua bloqueando alterações quando a falha não é de pr
   assert.equal(resultado.status, 'partial');
   assert.deepEqual(dependencias.escritas, []);
   assert.deepEqual(chamadasDeMarca, ['Apple']);
+});
+
+test('modo parcial atualiza a união validada em divergência de cobertura e registra o estado parcial', async () => {
+  const chamadasDeMarca = [];
+  const produtoValido = { ...produtoFonte, precoMinimo: 7600 };
+  const dependencias = criarDependencias({
+    crawler: {
+      async listarMarca(marca) {
+        chamadasDeMarca.push(marca);
+        const produtos = marca === 'Apple' ? [produtoValido] : [];
+        return marca === 'Apple'
+          ? {
+            completa: false,
+            paginas: 2,
+            produtos,
+            failureCode: 'COVERAGE_INCOMPLETE',
+            erro: 'A busca por aliases encontrou produtos extras.',
+            falhas: [{
+              brand: 'Apple',
+              failureCode: 'COVERAGE_INCOMPLETE',
+              message: 'A busca por aliases encontrou produtos extras.'
+            }],
+            cobertura: {
+              consultaMarcaCompleta: true,
+              catalogoPublicoCompleto: false,
+              resultadosBuscaMarca: 2,
+              resultadosPublicosDaMarca: 1,
+              itensForaDaBuscaMarca: 0,
+              itensDaBuscaForaDoCatalogo: 1
+            }
+          }
+          : {
+            completa: true,
+            paginas: 1,
+            produtos,
+            cobertura: {
+              consultaMarcaCompleta: true,
+              catalogoPublicoCompleto: true,
+              resultadosBuscaMarca: 0,
+              resultadosPublicosDaMarca: 0,
+              itensForaDaBuscaMarca: 0,
+              itensDaBuscaForaDoCatalogo: 0
+            }
+          };
+      }
+    }
+  });
+
+  const resultado = await criarSincronizador(dependencias).executar({
+    dryRun: false,
+    allowPartial: true
+  });
+
+  assert.equal(resultado.status, 'partial');
+  assert.equal(resultado.brands[0].status, 'partial');
+  assert.deepEqual(chamadasDeMarca, ['Apple', 'Xiaomi', 'Garmin']);
+  assert.equal(resultado.brands[0].updated, 1);
+  assert.deepEqual(resultado.falhas, [{
+    marca: 'Apple',
+    failureCode: 'COVERAGE_INCOMPLETE',
+    mensagem: 'A busca por aliases encontrou produtos extras.'
+  }]);
+  assert.equal(dependencias.escritas.length, 1);
+  assert.equal(dependencias.escritas[0].tipo, 'rascunhoExistente');
 });
 
 test('execução confirmada atualiza o custo de uma variante legada correspondente', async () => {

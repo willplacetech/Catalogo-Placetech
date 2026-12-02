@@ -38,7 +38,7 @@ npm run ifonte:sync:apply -- --allow-partial
 
 Produtos existentes com correspondência exata de modelo/variante recebem somente a atualização de custo/preço em rascunho; a imagem do catálogo não é alterada. Imagem ausente, inválida ou divergente entre filtros não bloqueia essa atualização nem a criação de um novo rascunho. Nesses casos a imagem de origem é omitida e o aviso aparece no comparativo; novos rascunhos sem imagem usam o fallback visual da aplicação.
 
-`--allow-partial` é opt-in e a primeira execução permanece em prévia. Ela só permite aplicar produtos individualmente validados; problemas de identidade, preço/oferta, cartões incompatíveis isolados em buscas por alias e cartões que não reaparecem após navegação são ignorados e registrados no histórico. Falhas globais de navegação, cobertura, conflito de IDs ou HTTP 429 continuam bloqueando todas as gravações. A aplicação usa o MongoDB do catálogo, mantendo alterações em rascunhos para revisão; não chama API da iFonte nem altera `produtos.json`. Confira a prévia antes de usar `ifonte:sync:apply`.
+`--allow-partial` é opt-in e a primeira execução permanece em prévia. Ele pode aplicar apenas produtos revalidados individualmente após divergência de cobertura ou falhas de coleta (`COLLECTION_FAILED`, `RESULT_LIMIT` ou `COVERAGE_INCOMPLETE`), e continua tentando as marcas seguintes. A gravação exige ao menos um produto validado e falhas explícitas; produtos ambíguos ou inválidos não são aplicados. A execução fica marcada como parcial e não implica que a lista esteja completa. HTTP 429 e bloqueios da origem continuam impedindo todas as gravações. A aplicação usa o MongoDB do catálogo, mantendo alterações em rascunhos para revisão; não chama API da iFonte nem altera `produtos.json`. Confira a prévia antes de usar `ifonte:sync:apply`.
 
 #### Obscura como mecanismo opcional do navegador
 
@@ -90,6 +90,6 @@ O botão chama a API do catálogo, que executa a coleta e acompanha o resultado 
 
 Falhas de coleta ficam no histórico iFonte do painel administrativo com o escopo, motivo e quantidade observada/limite. O servidor da API precisa ter o navegador e as dependências do Playwright instalados (`npx playwright install --with-deps chromium`) para executar a recuperação direta. Essa ação usa a autenticação de administrador do catálogo; `IFONTE_SYNC_TOKEN` continua restrito às rotas usadas pelos workflows, nunca ao frontend. O monitoramento agendado completo permanece no GitHub Actions.
 
-Para executar localmente, prefira a simulação e não configure credenciais de produção em testes. O modo padrão continua bloqueando qualquer coleta incompleta; `--allow-partial` é uma exceção explícita e restrita a produtos inválidos, não a falhas de cobertura.
+Para executar localmente, prefira a simulação e não configure credenciais de produção em testes. O modo padrão continua bloqueando qualquer coleta incompleta; `--allow-partial` é uma exceção explícita, exige produtos validados e nunca contorna HTTP 429 ou bloqueios da origem.
 
 Configure os segredos e variáveis necessários antes de habilitar o workflow. A URI do MongoDB compartilhada anteriormente deve ser rotacionada; ela não faz parte deste workflow e não deve ser colocada no repositório.

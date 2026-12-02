@@ -938,11 +938,33 @@ class IfontePublicCrawler {
           .map(id => this.detalhesPorId.get(id)?.nome)
           .filter(Boolean)
           .slice(0, 3);
-        throw new Error(
+        const mensagem = (
           `A união das buscas por aliases divergiu do catálogo público filtrado por categorias ` +
           `(ausentes na busca: ${itensForaDaBuscaMarca}; fora do catálogo: ${itensDaBuscaForaDoCatalogo}; ` +
           `exemplos: ${[...nomesForaDaBusca, ...nomesForaDoCatalogo].join(', ') || 'indisponíveis'}).`
         );
+        if (this.allowProductFailures) {
+          cobertura.catalogoPublicoCompleto = false;
+          const produtos = [...this.detalhesPorId.values()]
+            .filter(produto => produto.marca === marca)
+            .sort((a, b) => a.sourceProductId.localeCompare(b.sourceProductId));
+          const falha = { brand: marca, failureCode: 'COVERAGE_INCOMPLETE', message: mensagem };
+          const falhas = [
+            ...this.falhasDeProduto.filter(item => item.brand === marca),
+            falha
+          ];
+          return {
+            completa: false,
+            paginas,
+            produtos,
+            cobertura,
+            erro: mensagem,
+            failureCode: 'COVERAGE_INCOMPLETE',
+            scope: { query: '', category: marca, condition: '', observedResults: produtos.length },
+            falhas
+          };
+        }
+        throw new Error(mensagem);
       }
 
       const produtos = [...produtosPublicos.values()].sort((a, b) =>
@@ -976,6 +998,15 @@ class IfontePublicCrawler {
           .filter(produto => produto.marca === marca)
           .sort((a, b) => a.sourceProductId.localeCompare(b.sourceProductId))
         : [];
+      const falhas = this.falhasDeProduto.filter(falha => falha.brand === marca);
+      if (this.allowProductFailures &&
+          ['COVERAGE_INCOMPLETE', 'COLLECTION_FAILED', 'RESULT_LIMIT'].includes(erroColeta.failureCode)) {
+        falhas.push({
+          brand: marca,
+          failureCode: erroColeta.failureCode,
+          message: erroColeta.message
+        });
+      }
       return {
         completa: false,
         paginas,
@@ -984,7 +1015,7 @@ class IfontePublicCrawler {
         erro: erro.message || 'Falha ao extrair os produtos da interface pública.',
         failureCode: erroColeta.failureCode,
         scope: erroColeta.scope,
-        falhas: this.falhasDeProduto.filter(falha => falha.brand === marca)
+        falhas
       };
     }
   }
