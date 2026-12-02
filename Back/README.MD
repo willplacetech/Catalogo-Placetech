@@ -56,6 +56,10 @@ O monitoramento agendado roda pelo GitHub Actions de segunda a sábado às 11h d
 
 O workflow envia snapshots completos à API do projeto. Alterações de preço/imagem e novos produtos permanecem indisponíveis como rascunhos até revisão administrativa. `produtos.json` e o resumo do job só refletem diferenças reais; o snapshot só é salvo após confirmação da API. O workflow não recebe `MONGODB_URI` nem credenciais da iFonte.
 
+#### Pausa polida de navegação
+
+`IFONTE_POLITE_DELAY_MS` (opcional, padrão `0`) define uma pausa com pequena variação aleatória entre buscas da vitrine e entre aberturas de detalhe na coleta real. Os testes não aplicam espera; o workflow usa `1800` ms no monitor agendado e `1200` ms na recuperação manual. A pausa apenas reduz a frequência de navegação: ela nunca força retry em HTTP 429. Ao detectar limite, a coleta interrompe, registra o diagnóstico e não grava; não use stealth, proxy ou contorno de bloqueio.
+
 ### Recuperação manual de produtos ausentes
 
 Na tela administrativa **Produtos**, use o botão **Recuperar produtos ausentes** e informe:

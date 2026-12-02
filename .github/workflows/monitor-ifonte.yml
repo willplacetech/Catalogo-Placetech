@@ -79,6 +79,7 @@ jobs:
           IFONTE_API_URL: ${{ vars.IFONTE_API_URL }}
           IFONTE_SYNC_TOKEN: ${{ secrets.IFONTE_SYNC_TOKEN }}
           IFONTE_BROWSER_ENGINE: ${{ vars.IFONTE_BROWSER_ENGINE }}
+          IFONTE_POLITE_DELAY_MS: '1800'
         run: npm run ifonte:monitor
 
       - name: Commit changed snapshot
@@ -144,4 +145,5 @@ jobs:
           IFONTE_CONDITION: ${{ inputs.condition }}
           IFONTE_ACTION: ${{ inputs.action }}
           IFONTE_BROWSER_ENGINE: ${{ vars.IFONTE_BROWSER_ENGINE }}
+          IFONTE_POLITE_DELAY_MS: '1200'
         run: node scripts/monitor-ifonte-manual-github.js

@@ -374,6 +374,7 @@ class IfontePublicCrawler {
 
   async _buscarNaInterface(consulta, categoria = 'Todas', condicao = 'Todos') {
     await this._abrirPagina();
+    await this._pausar();
     await this._selecionarCategoria('Todas');
     await this.page.locator('.guest-filters select[aria-label="Condição"]')
       .selectOption({ label: 'Todos' });
@@ -430,6 +431,7 @@ class IfontePublicCrawler {
     let erro;
 
     try {
+      await this._pausar();
       const { locator: cartaoLocator, cartao: cartaoAtual } =
         await this._garantirCartaoCarregado(cartao, consulta, categoria, condicao);
       await cartaoLocator.locator('button.vn-cartao-abrir').click();
@@ -874,6 +876,7 @@ class IfontePublicCrawler {
 
     let paginas = 0;
     try {
+      await this._pausar();
       await this._abrirPagina();
       const catalogo = await this._coletarCatalogoPorCategorias();
       paginas = catalogo.paginas;
