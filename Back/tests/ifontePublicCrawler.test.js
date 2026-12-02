@@ -116,6 +116,10 @@ test('extrai ID, imagem e ofertas renderizadas na página pública de detalhe', 
 
 test('classifica aliases das três marcas e valida preços/imagens da origem', () => {
   assert.equal(classificarMarca('iPhone 17 Pro'), 'Apple');
+  assert.equal(classificarMarca('Magic Keyboard com Teclado Numérico e Touch ID'), 'Apple');
+  assert.equal(classificarMarca('Magic Mouse 3 (USB-C)'), 'Apple');
+  assert.equal(classificarMarca('Magic Trackpad Branco'), 'Apple');
+  assert.equal(classificarMarca('Teclado para iPad Air 13 polegadas'), 'Apple');
   assert.equal(classificarMarca('Redmi Note 15'), 'Xiaomi');
   assert.equal(classificarMarca('Garmin Forerunner 265'), 'Garmin');
   assert.equal(parsePrecoBRL('R$\u00a036.500,00'), 36500);
@@ -489,28 +493,36 @@ test('listarMarca informa produtos validados e escopo parcial sem declarar cober
 
 test('lista uma marca usando aliases, deduplica cartões repetidos e mantém cobertura validada', async () => {
   const produto = card('iPhone 17 Pro');
+  const acessorio = card('Magic Keyboard com Teclado Numérico e Touch ID');
   let detalhesSolicitados = 0;
+  const consultas = [];
   const crawler = criarCrawler({
     buscar: (consulta, categoria) => {
       if (consulta === '' && categoria === 'Celulares') return [produto];
-      return ['Apple', 'iPhone'].includes(consulta) ? [produto] : [];
+      if (consulta === '' && categoria === 'Acessórios') return [acessorio];
+      if (consulta) consultas.push(consulta);
+      if (['Apple', 'iPhone'].includes(consulta)) return [produto];
+      return consulta === 'Magic Keyboard' ? [acessorio] : [];
     },
     detalhes: item => {
       detalhesSolicitados++;
-      return detalhe(item, 'apple-1');
-    }
+      return detalhe(item, item === acessorio ? 'apple-keyboard' : 'apple-1');
+    },
+    categorias: ['Celulares', 'Acessórios']
   });
 
   const resultado = await crawler.listarMarca('Apple');
 
   assert.equal(resultado.completa, true);
-  assert.equal(resultado.produtos.length, 1);
+  assert.equal(resultado.produtos.length, 2);
   assert.equal(resultado.produtos[0].sourceProductId, 'apple-1');
-  assert.equal(resultado.cobertura.resultadosBuscaMarca, 1);
-  assert.equal(resultado.cobertura.resultadosPublicosDaMarca, 1);
+  assert.ok(resultado.produtos.some(item => item.sourceProductId === 'apple-keyboard'));
+  assert.equal(resultado.cobertura.resultadosBuscaMarca, 2);
+  assert.equal(resultado.cobertura.resultadosPublicosDaMarca, 2);
   assert.equal(resultado.cobertura.itensForaDaBuscaMarca, 0);
   assert.equal(resultado.cobertura.itensDaBuscaForaDoCatalogo, 0);
-  assert.equal(detalhesSolicitados, 1);
+  assert.ok(consultas.includes('Magic Keyboard'));
+  assert.equal(detalhesSolicitados, 2);
 });
 
 test('coleta escopo manual por query categoria e condição', async () => {

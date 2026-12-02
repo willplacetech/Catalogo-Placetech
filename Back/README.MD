@@ -22,7 +22,7 @@ JWT_SECRET=uma-chave-longa-e-aleatoria
 
 ## Sincronização pública da iFonte
 
-A coleta usa Playwright para navegar pela interface pública da iFonte, sem login, interceptação de respostas ou chamadas a endpoints da iFonte. A cobertura combina categorias, condições e buscas por aliases; qualquer lista que não estabilize ou cuja cobertura não possa ser comprovada interrompe a execução.
+A coleta usa Playwright para navegar pela interface pública da iFonte, sem login, interceptação de respostas ou chamadas a endpoints da iFonte. A cobertura combina categorias, condições e buscas por aliases, incluindo acessórios Apple como Magic Keyboard, Magic Mouse e Magic Trackpad; qualquer lista que não estabilize ou cuja cobertura não possa ser comprovada interrompe a execução.
 
 ```powershell
 npm run ifonte:sync
@@ -37,6 +37,20 @@ npm run ifonte:sync:apply -- --allow-partial
 Produtos existentes com correspondência exata de modelo/variante recebem somente a atualização de custo/preço em rascunho; a imagem do catálogo não é alterada. Imagem ausente, inválida ou divergente entre filtros não bloqueia essa atualização nem a criação de um novo rascunho. Nesses casos a imagem de origem é omitida e o aviso aparece no comparativo; novos rascunhos sem imagem usam o fallback visual da aplicação.
 
 `--allow-partial` é opt-in e a primeira execução permanece em prévia. Ela só permite aplicar produtos individualmente validados; problemas de identidade, preço/oferta, cartões incompatíveis isolados em buscas por alias e cartões que não reaparecem após navegação são ignorados e registrados no histórico. Falhas globais de navegação, cobertura, conflito de IDs ou HTTP 429 continuam bloqueando todas as gravações. A aplicação usa o MongoDB do catálogo, mantendo alterações em rascunhos para revisão; não chama API da iFonte nem altera `produtos.json`. Confira a prévia antes de usar `ifonte:sync:apply`.
+
+#### Obscura como mecanismo opcional do navegador
+
+O coletor também pode usar o [Obscura oficial](https://github.com/h4ckf0r0day/obscura/releases) por CDP, sem alterar os passos de navegação do crawler. Playwright continua sendo o padrão; instale o binário Obscura padrão (não `-stealth`) e selecione-o com `IFONTE_BROWSER_ENGINE=obscura`. `OBSCURA_BIN` pode apontar para o executável quando não estiver no `PATH`. O adaptador inicia `obscura serve` em uma porta local aleatória e usa `--obey-robots`; não ativa `--stealth`, proxy ou fingerprint spoofing.
+
+```powershell
+$env:IFONTE_BROWSER_ENGINE = 'obscura'
+$env:OBSCURA_BIN = 'C:\caminho\para\obscura.exe'
+npm run ifonte:sync
+```
+
+O primeiro teste deve ser uma prévia, nunca `--apply`. O mecanismo ainda não foi validado contra a interface atual da iFonte; diferenças na implementação de navegador podem impedir a navegação. Respeite HTTP 429 e interrupções por cobertura: não habilite stealth nem tente contornar bloqueios.
+
+Para os workflows agendado e manual do GitHub Actions, a variável do repositório `IFONTE_BROWSER_ENGINE=obscura` ativa a instalação do binário Linux v0.2.8, validado por SHA-256. Sem essa variável, os workflows seguem usando Playwright.
 
 O monitoramento agendado roda pelo GitHub Actions de segunda a sábado às 11h de São Paulo (14h UTC), e também pode ser iniciado manualmente. Configure na API `IFONTE_SYNC_TOKEN`, no GitHub Secret o mesmo nome `IFONTE_SYNC_TOKEN` e no GitHub Variable `IFONTE_API_URL` com a URL HTTPS completa de `POST /api/ifonte/snapshot`.
 

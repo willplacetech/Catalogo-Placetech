@@ -54,7 +54,22 @@ jobs:
         working-directory: Back
         run: npm ci
 
+      - name: Install Obscura (optional)
+        if: vars.IFONTE_BROWSER_ENGINE == 'obscura'
+        run: |
+          archive="$RUNNER_TEMP/obscura-x86_64-linux.tar.gz"
+          curl --fail --location --silent --show-error \
+            https://github.com/h4ckf0r0day/obscura/releases/download/v0.2.8/obscura-x86_64-linux.tar.gz \
+            --output "$archive"
+          echo "f651a7f478affbc386d2b1a64b8583893b7d81760fb00de7b1ce75a7f8c244ec  $archive" | sha256sum --check
+          install_dir="$RUNNER_TEMP/obscura"
+          mkdir -p "$install_dir"
+          tar -xzf "$archive" -C "$install_dir"
+          chmod +x "$install_dir/obscura" "$install_dir/obscura-worker"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
       - name: Install Playwright Chromium
+        if: vars.IFONTE_BROWSER_ENGINE != 'obscura'
         working-directory: Back
         run: npx playwright install --with-deps chromium
 
@@ -63,6 +78,7 @@ jobs:
         env:
           IFONTE_API_URL: ${{ vars.IFONTE_API_URL }}
           IFONTE_SYNC_TOKEN: ${{ secrets.IFONTE_SYNC_TOKEN }}
+          IFONTE_BROWSER_ENGINE: ${{ vars.IFONTE_BROWSER_ENGINE }}
         run: npm run ifonte:monitor
 
       - name: Commit changed snapshot
@@ -99,7 +115,22 @@ jobs:
         working-directory: Back
         run: npm ci
 
+      - name: Install Obscura (optional)
+        if: vars.IFONTE_BROWSER_ENGINE == 'obscura'
+        run: |
+          archive="$RUNNER_TEMP/obscura-x86_64-linux.tar.gz"
+          curl --fail --location --silent --show-error \
+            https://github.com/h4ckf0r0day/obscura/releases/download/v0.2.8/obscura-x86_64-linux.tar.gz \
+            --output "$archive"
+          echo "f651a7f478affbc386d2b1a64b8583893b7d81760fb00de7b1ce75a7f8c244ec  $archive" | sha256sum --check
+          install_dir="$RUNNER_TEMP/obscura"
+          mkdir -p "$install_dir"
+          tar -xzf "$archive" -C "$install_dir"
+          chmod +x "$install_dir/obscura" "$install_dir/obscura-worker"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
       - name: Install Playwright Chromium
+        if: vars.IFONTE_BROWSER_ENGINE != 'obscura'
         working-directory: Back
         run: npx playwright install --with-deps chromium
 
@@ -112,4 +143,5 @@ jobs:
           IFONTE_CATEGORY: ${{ inputs.category }}
           IFONTE_CONDITION: ${{ inputs.condition }}
           IFONTE_ACTION: ${{ inputs.action }}
+          IFONTE_BROWSER_ENGINE: ${{ vars.IFONTE_BROWSER_ENGINE }}
         run: node scripts/monitor-ifonte-manual-github.js

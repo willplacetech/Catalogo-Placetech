@@ -1,8 +1,10 @@
 const URL_BASE = 'https://ifonte.com/';
+const { criarChromiumIfonte } = require('./ifonteBrowser');
 const HOST_IMAGENS = 'cbtxozpvwesjbbqeefmb.supabase.co';
 const MARCAS = ['Apple', 'Xiaomi', 'Garmin'];
 const CONSULTAS_MARCA = {
-  Apple: ['Apple', 'iPhone', 'iPad', 'MacBook', 'Mac mini', 'Mac Studio', 'iMac', 'Apple Watch', 'AirPods', 'AirTag', 'HomePod'],
+  Apple: ['Apple', 'iPhone', 'iPad', 'MacBook', 'Mac mini', 'Mac Studio', 'iMac', 'Apple Watch', 'AirPods', 'AirTag', 'HomePod',
+    'Magic Keyboard', 'Magic Mouse', 'Magic Trackpad'],
   Xiaomi: ['Xiaomi', 'Redmi', 'POCO'],
   Garmin: ['Garmin']
 };
@@ -12,7 +14,8 @@ const TIMEOUT_RESPOSTA = 20000;
 
 function classificarMarca(nome) {
   const valor = String(nome || '').trim().toLowerCase();
-  if (/^(apple|iphone|ipad|macbook|mac mini|mac studio|imac|airpods|airtag|homepod)\b/.test(valor)) return 'Apple';
+  if (/^(apple|iphone|ipad|macbook|mac mini|mac studio|imac|airpods|airtag|homepod|magic keyboard|magic mouse|magic trackpad)\b/.test(valor) ||
+      /^teclado\b.*\bipad\b/.test(valor)) return 'Apple';
   if (/^(xiaomi|redmi|poco)\b/.test(valor)) return 'Xiaomi';
   if (/^(?:gps\s+)?garmin\b/.test(valor)) return 'Garmin';
   return null;
@@ -222,8 +225,7 @@ class IfontePublicCrawler {
     if (this.page) return;
 
     try {
-      const playwright = this.chromium ? null : require('playwright');
-      const chromium = this.chromium || playwright.chromium;
+      const chromium = this.chromium || criarChromiumIfonte();
       this.browser = await chromium.launch({ headless: true });
       this.context = await this.browser.newContext();
       this.page = await this.context.newPage();
