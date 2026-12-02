@@ -17,8 +17,9 @@ function classificarMarca(nome) {
   const valor = String(nome || '').trim().toLowerCase();
   if (/^(apple|iphone|ipad|macbook|mac mini|mac studio|imac|airpods|airtag|homepod|magic keyboard|magic mouse|magic trackpad)\b/.test(valor) ||
       /^teclado\b.*\bipad\b/.test(valor)) return 'Apple';
-  if (/^(?:(?:tablet)\s+)?(?:xiaomi|redmi|poco)\b/.test(valor)) return 'Xiaomi';
-  if (/^(?:gps\s+)?garmin\b/.test(valor)) return 'Garmin';
+  if (/^(?:(?:tablet)\s+)?(?:xiaomi|redmi|poco)\b/.test(valor) ||
+      /^smart band\s+xiaomi\b/.test(valor)) return 'Xiaomi';
+  if (/^(?:gps\s+)?garmin\b/.test(valor) || /^sonar\b.*\bgarmin\b/.test(valor)) return 'Garmin';
   return null;
 }
 
@@ -927,7 +928,21 @@ class IfontePublicCrawler {
         itensDaBuscaForaDoCatalogo
       };
       if (itensForaDaBuscaMarca || itensDaBuscaForaDoCatalogo) {
-        throw new Error('A união das buscas por aliases divergiu do catálogo público filtrado por categorias.');
+        const nomesForaDaBusca = [...idsPublicos]
+          .filter(id => !idsBusca.has(id))
+          .map(id => produtosPublicos.get(id)?.nome)
+          .filter(Boolean)
+          .slice(0, 3);
+        const nomesForaDoCatalogo = [...idsBusca]
+          .filter(id => !idsPublicos.has(id))
+          .map(id => this.detalhesPorId.get(id)?.nome)
+          .filter(Boolean)
+          .slice(0, 3);
+        throw new Error(
+          `A união das buscas por aliases divergiu do catálogo público filtrado por categorias ` +
+          `(ausentes na busca: ${itensForaDaBuscaMarca}; fora do catálogo: ${itensDaBuscaForaDoCatalogo}; ` +
+          `exemplos: ${[...nomesForaDaBusca, ...nomesForaDoCatalogo].join(', ') || 'indisponíveis'}).`
+        );
       }
 
       const produtos = [...produtosPublicos.values()].sort((a, b) =>

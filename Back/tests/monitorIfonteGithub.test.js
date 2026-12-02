@@ -5,6 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const {
   executarMonitoramento,
+  requisitarEndpoint,
   requisitarSnapshot
 } = require('../scripts/monitor-ifonte-github');
 const { normalizarSnapshot } = require('../services/ifonteSnapshot');
@@ -147,6 +148,24 @@ test('recusa URL da API fora do endpoint HTTPS esperado', async () => {
     if (tokenAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
     else process.env.IFONTE_SYNC_TOKEN = tokenAnterior;
   }
+});
+
+test('preserva motivo de validação da API do catálogo sem ocultar o status HTTP', async () => {
+  await assert.rejects(requisitarEndpoint(
+    'https://catalogo.example/api/ifonte/snapshot',
+    {},
+    {
+      token: 'token-de-teste',
+      fetchImpl: async () => new Response(
+        JSON.stringify({ erro: 'Nome não corresponde à marca para produto-1.' }),
+        { status: 400, headers: { 'content-type': 'application/json' } }
+      )
+    }
+  ), erro => {
+    assert.match(erro.message, /API do catálogo respondeu HTTP 400/);
+    assert.match(erro.message, /Nome não corresponde à marca para produto-1/);
+    return true;
+  });
 });
 
 test('failed automatic collection posts diagnostics without a partial snapshot', async t => {

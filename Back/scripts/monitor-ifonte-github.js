@@ -130,7 +130,14 @@ async function requisitarEndpoint(endpoint, payload, { token, fetchImpl = fetch 
     redirect: 'error',
     signal: AbortSignal.timeout(60000)
   });
-  if (!resposta.ok) throw new Error(`A API iFonte respondeu HTTP ${resposta.status}.`);
+  if (!resposta.ok) {
+    let detalhe = '';
+    if ((resposta.headers.get('content-type') || '').includes('application/json')) {
+      const corpo = await resposta.json();
+      if (typeof corpo?.erro === 'string') detalhe = `: ${corpo.erro.slice(0, 300)}`;
+    }
+    throw new Error(`A API do catálogo respondeu HTTP ${resposta.status}${detalhe}.`);
+  }
 
   let resultado;
   try {

@@ -131,10 +131,14 @@ test('classifica aliases das três marcas e valida preços/imagens da origem', (
   assert.equal(classificarMarca('Magic Mouse 3 (USB-C)'), 'Apple');
   assert.equal(classificarMarca('Tablet Xiaomi Poco Pad M1 8RAM'), 'Xiaomi');
   assert.equal(classificarMarca('Tablet Xiaomi Poco Pad Wifi 8RAM'), 'Xiaomi');
+  assert.equal(classificarMarca('Smart Band Xiaomi 10 Pro'), 'Xiaomi');
+  assert.equal(classificarMarca('Smart Band Samsung Xiaomi Case'), null);
   assert.equal(classificarMarca('Magic Trackpad Branco'), 'Apple');
   assert.equal(classificarMarca('Teclado para iPad Air 13 polegadas'), 'Apple');
   assert.equal(classificarMarca('Redmi Note 15'), 'Xiaomi');
   assert.equal(classificarMarca('Garmin Forerunner 265'), 'Garmin');
+  assert.equal(classificarMarca('Sonar Striker Cast Garmin'), 'Garmin');
+  assert.equal(classificarMarca('Sonar Striker Cast Lowrance'), null);
   assert.equal(parsePrecoBRL('R$\u00a036.500,00'), 36500);
   assert.equal(parsePrecoBRL('texto sem preço'), null);
   assert.equal(validarImagemIfonte(IMAGEM), true);
@@ -722,6 +726,9 @@ test('exige igualdade entre o catálogo por categorias e a união das buscas por
     assert.equal(resultado.completa, false);
     assert.equal(resultado.produtos.length, 0);
     assert.match(resultado.erro, caso.esperado);
+    if (caso.busca().length === 0) {
+      assert.match(resultado.erro, /iPhone 17 Pro/);
+    }
   }
 });
 

@@ -22,7 +22,9 @@ JWT_SECRET=uma-chave-longa-e-aleatoria
 
 ## Sincronização pública da iFonte
 
-A coleta usa Playwright para navegar pela interface pública da iFonte, sem login, interceptação de respostas ou chamadas a endpoints da iFonte. A cobertura combina categorias, condições e buscas por aliases, incluindo acessórios Apple como Magic Keyboard, Magic Mouse e Magic Trackpad; qualquer lista que não estabilize ou cuja cobertura não possa ser comprovada interrompe a execução.
+A coleta usa Playwright para navegar pela interface pública da iFonte, sem login, interceptação de respostas ou chamadas a endpoints da iFonte. A cobertura combina categorias, condições e buscas por aliases, incluindo acessórios Apple como Magic Keyboard, Magic Mouse e Magic Trackpad e produtos nomeados como Smart Band Xiaomi e Sonar Striker Cast Garmin; qualquer lista que não estabilize ou cuja cobertura não possa ser comprovada interrompe a execução.
+
+O monitor e a API do catálogo validam os mesmos nomes de marca; publique a atualização do backend antes de sincronizar quando novos padrões de nome forem adicionados, ou o endpoint pode rejeitar o snapshot.
 
 ```powershell
 npm run ifonte:sync

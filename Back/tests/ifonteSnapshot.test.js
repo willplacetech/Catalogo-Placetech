@@ -128,6 +128,25 @@ test('rejeita marcas e coberturas inválidas', () => {
   ));
 });
 
+test('valida produtos Xiaomi e Garmin cujo nome público não começa pela marca', () => {
+  const marcas = ['Apple', 'Xiaomi', 'Garmin'];
+  const cobertura = Object.fromEntries(marcas.map(marca => [marca, {
+    consultaMarcaCompleta: true,
+    catalogoPublicoCompleto: true,
+    resultadosBuscaMarca: 1,
+    resultadosPublicosDaMarca: 1,
+    itensForaDaBuscaMarca: 0,
+    itensDaBuscaForaDoCatalogo: 0
+  }]));
+  const snapshot = normalizarSnapshot([
+    produto('apple-1'),
+    produto('xiaomi-1', { nome: 'Smart Band Xiaomi 10 Pro', marca: 'Xiaomi' }),
+    produto('garmin-1', { nome: 'Sonar Striker Cast Garmin', marca: 'Garmin' })
+  ]);
+
+  assert.equal(validarSnapshot(snapshot, cobertura), true);
+});
+
 test('consolida cobertura das três marcas para validar snapshot', () => {
   const resultadosPorMarca = Object.fromEntries(['Apple', 'Xiaomi', 'Garmin'].map(marca => [marca, {
     completa: true,
