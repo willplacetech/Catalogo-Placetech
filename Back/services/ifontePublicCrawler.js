@@ -16,7 +16,7 @@ function classificarMarca(nome) {
   const valor = String(nome || '').trim().toLowerCase();
   if (/^(apple|iphone|ipad|macbook|mac mini|mac studio|imac|airpods|airtag|homepod|magic keyboard|magic mouse|magic trackpad)\b/.test(valor) ||
       /^teclado\b.*\bipad\b/.test(valor)) return 'Apple';
-  if (/^(xiaomi|redmi|poco)\b/.test(valor)) return 'Xiaomi';
+  if (/^(?:(?:tablet)\s+)?(?:xiaomi|redmi|poco)\b/.test(valor)) return 'Xiaomi';
   if (/^(?:gps\s+)?garmin\b/.test(valor)) return 'Garmin';
   return null;
 }

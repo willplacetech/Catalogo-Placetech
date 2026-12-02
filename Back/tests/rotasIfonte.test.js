@@ -105,9 +105,13 @@ function criarSnapshotDeTeste(produtosPorMarca = 1) {
   return { snapshot: { version: 1, products }, cobertura };
 }
 
-function criarAppSnapshot(aplicadorSnapshot, modeloExecucao = {}, aplicadorManual = null) {
+function criarAppSnapshot(aplicadorSnapshot, modeloExecucao = {}, aplicadorManual = null, criarColetor) {
   const app = express();
-  app.use('/api/ifonte', criarRotasIfonte(modeloExecucao, { aplicadorSnapshot, aplicadorManual }));
+  app.use('/api/ifonte', criarRotasIfonte(modeloExecucao, {
+    aplicadorSnapshot,
+    aplicadorManual,
+    criarColetor
+  }));
   app.use(express.json({ limit: '2mb' }));
   return app;
 }
@@ -465,6 +469,7 @@ test('manual sync inserts only missing drafts', async () => {
       };
     }
   });
+
   const body = {
     scope: {
       query: 'iPhone 18',
@@ -503,6 +508,176 @@ test('manual sync inserts only missing drafts', async () => {
   } finally {
     if (segredoAnterior === undefined) delete process.env.IFONTE_SYNC_TOKEN;
     else process.env.IFONTE_SYNC_TOKEN = segredoAnterior;
+  }
+});
+
+test('manual-run coleta e executa preview/sync diretamente para admins autenticados', async () => {
+  const segredoAnterior = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = 'test-secret-manual-run';
+  const execucoes = new Map();
+  const chamadas = [];
+  let navegadoresFechados = 0;
+  let proximoId = 1;
+  const produto = {
+    sourceProductId: 'ifonte-42',
+    nome: 'Magic Keyboard iPad Air 13"',
+    marca: 'Apple',
+    imagem: 'https://ifonte.com/imagens/migradas/keyboard.webp',
+    precoMinimo: 3000,
+    ofertas: [{ condicao: 'Novo', cor: 'Preto', armazenamento: '', preco: 3000 }]
+  };
+  const app = criarAppSnapshot(null, {
+    async create(dados) {
+      const registro = { ...dados, _id: String(proximoId++).padStart(24, '0') };
+      execucoes.set(registro._id, registro);
+      return registro;
+    },
+    findByIdAndUpdate(id, atualizacao) {
+      Object.assign(execucoes.get(String(id)), atualizacao.$set);
+    },
+    findById(id) {
+      return { lean: async () => execucoes.get(String(id)) };
+    }
+  }, {
+    async preview(input) {
+      chamadas.push('preview');
+      assert.equal(input.products[0].sourceProductId, 'ifonte-42');
+      return {
+        scope: input.scope,
+        candidates: [{ sourceProductId: 'ifonte-42', name: produto.nome, status: 'missing' }],
+        totals: { missing: 1 }
+      };
+    },
+    async sync(input) {
+      chamadas.push('sync');
+      assert.equal(input.products[0].sourceProductId, 'ifonte-42');
+      return {
+        scope: input.scope,
+        candidates: [{ sourceProductId: 'ifonte-42', name: produto.nome, status: 'missing', created: true }],
+        totals: { missing: 1, created: 1 }
+      };
+    }
+  }, async () => ({
+    async coletarEscopoManual(entrada) {
+      return { ...entrada, pages: 1, observedResults: 1, products: [produto] };
+    },
+    async fechar() { navegadoresFechados++; }
+  }));
+
+  try {
+    await comServidor(app, async base => {
+      const usuario = jwt.sign({ perfil: 'cliente' }, process.env.JWT_SECRET);
+      const semAdmin = await fetch(`${base}/api/ifonte/manual-run`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${usuario}`,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ query: 'iPad', category: 'Tablets', condition: 'Todos' })
+      });
+      assert.equal(semAdmin.status, 403);
+
+      const admin = jwt.sign({ perfil: 'admin' }, process.env.JWT_SECRET);
+      for (const action of ['preview', 'sync']) {
+        const resposta = await fetch(`${base}/api/ifonte/manual-run`, {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${admin}`,
+            'content-type': 'application/json'
+          },
+          body: JSON.stringify({ query: 'iPad', category: 'Tablets', condition: 'Todos', action })
+        });
+        assert.equal(resposta.status, 202);
+        const iniciado = await resposta.json();
+        assert.equal(iniciado.execucao.trigger, action === 'preview' ? 'manual_preview' : 'manual_sync');
+        let body;
+        const prazo = Date.now() + 2000;
+        do {
+          await new Promise(resolve => setTimeout(resolve, 10));
+          const consulta = await fetch(`${base}/api/ifonte/manual-run/${iniciado.execucao._id}`, {
+            headers: { authorization: `Bearer ${admin}` }
+          });
+          assert.equal(consulta.status, 200);
+          body = await consulta.json();
+        } while (body.execucao.status === 'running' && Date.now() < prazo);
+        assert.equal(body.execucao.status, 'completed');
+        assert.equal(body.candidates[0].sourceProductId, 'ifonte-42');
+      }
+    });
+
+    assert.deepEqual(chamadas, ['preview', 'sync']);
+    assert.equal(navegadoresFechados, 2);
+    assert.equal(execucoes.size, 2);
+  } finally {
+    if (segredoAnterior === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = segredoAnterior;
+  }
+});
+
+test('manual-run registra falhas de coleta no histórico e encerra o navegador', async () => {
+  const segredoAnterior = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = 'test-secret-manual-run-failure';
+  const execucoes = new Map();
+  let navegadorFechado = false;
+  const id = '000000000000000000000001';
+  const app = criarAppSnapshot(null, {
+    async create(dados) {
+      const registro = { ...dados, _id: id };
+      execucoes.set(id, registro);
+      return registro;
+    },
+    findByIdAndUpdate(execucaoId, atualizacao) {
+      Object.assign(execucoes.get(String(execucaoId)), atualizacao.$set);
+    },
+    findById(execucaoId) {
+      return { lean: async () => execucoes.get(String(execucaoId)) };
+    }
+  }, {
+    async preview() { assert.fail('não deve aplicar uma coleta incompleta'); },
+    async sync() { assert.fail('não deve aplicar uma coleta incompleta'); }
+  }, async () => ({
+    async coletarEscopoManual() {
+      throw Object.assign(new Error('A vitrine pública sinalizou limite de requisições.'), {
+        status: 429,
+        failureCode: 'RATE_LIMITED',
+        scope: { observedResults: 20 }
+      });
+    },
+    async fechar() { navegadorFechado = true; }
+  }));
+
+  try {
+    await comServidor(app, async base => {
+      const admin = jwt.sign({ perfil: 'admin' }, process.env.JWT_SECRET);
+      const iniciado = await fetch(`${base}/api/ifonte/manual-run`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${admin}`,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ query: 'iPad', category: 'Tablets', condition: 'Todos' })
+      });
+      assert.equal(iniciado.status, 202);
+
+      let resultado;
+      const prazo = Date.now() + 2000;
+      do {
+        await new Promise(resolve => setTimeout(resolve, 10));
+        const consulta = await fetch(`${base}/api/ifonte/manual-run/${id}`, {
+          headers: { authorization: `Bearer ${admin}` }
+        });
+        resultado = await consulta.json();
+      } while (resultado.execucao.status === 'running' && Date.now() < prazo);
+
+      assert.equal(resultado.execucao.status, 'failed');
+      assert.equal(resultado.execucao.mode, 'diagnostic');
+      assert.equal(resultado.execucao.failureCode, 'RATE_LIMITED');
+      assert.equal(resultado.execucao.scope.observedResults, 20);
+    });
+    assert.equal(navegadorFechado, true);
+  } finally {
+    if (segredoAnterior === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = segredoAnterior;
   }
 });
 

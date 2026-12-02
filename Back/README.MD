@@ -58,15 +58,15 @@ O workflow envia snapshots completos à API do projeto. Alterações de preço/i
 
 ### Recuperação manual de produtos ausentes
 
-Na aba **Actions**, execute **Monitor iFonte** com `workflow_dispatch` e informe:
+Na tela administrativa **Produtos**, use o botão **Recuperar produtos ausentes** e informe:
 
 - `query`: termo obrigatório para a busca pública;
 - `category` e `condition`: valores exatamente como aparecem na interface da iFonte;
 - `action`: `preview` (padrão, sem gravações) ou `sync`.
 
-O escopo manual precisa ser completo e retornar menos de 20 resultados; atingir o limite visível bloqueia a operação por segurança. `preview` classifica os itens sem alterar o catálogo. `sync` cria somente rascunhos indisponíveis para produtos realmente ausentes; não atualiza produtos existentes. Nenhuma execução manual altera `produtos.json`, que continua reservado ao monitoramento agendado com cobertura completa.
+O botão chama a API do catálogo, que executa a coleta e acompanha o resultado sem abrir o GitHub Actions. A execução roda em segundo plano no servidor para não manter a requisição HTTP aberta durante a navegação. O escopo precisa ser completo e retornar menos de 20 resultados; atingir o limite visível bloqueia a operação por segurança. `preview` classifica os itens sem alterar o catálogo. `sync` cria somente rascunhos indisponíveis para produtos realmente ausentes; não atualiza produtos existentes. Nenhuma execução manual altera `produtos.json`, que continua reservado ao monitoramento agendado com cobertura completa.
 
-Falhas de coleta ficam no histórico iFonte do painel administrativo com o escopo, motivo e quantidade observada/limite. O link **Recuperar produtos ausentes** abre o workflow; a prévia é a opção inicial. Configure `IFONTE_API_URL` como variável do repositório e `IFONTE_SYNC_TOKEN` como secret no GitHub Actions e na API. O token não deve ser colocado no frontend nem em logs.
+Falhas de coleta ficam no histórico iFonte do painel administrativo com o escopo, motivo e quantidade observada/limite. O servidor da API precisa ter o navegador e as dependências do Playwright instalados (`npx playwright install --with-deps chromium`) para executar a recuperação direta. Essa ação usa a autenticação de administrador do catálogo; `IFONTE_SYNC_TOKEN` continua restrito às rotas usadas pelos workflows, nunca ao frontend. O monitoramento agendado completo permanece no GitHub Actions.
 
 Para executar localmente, prefira a simulação e não configure credenciais de produção em testes. O modo padrão continua bloqueando qualquer coleta incompleta; `--allow-partial` é uma exceção explícita e restrita a produtos inválidos, não a falhas de cobertura.
 

@@ -117,7 +117,19 @@ test('extrai ID, imagem e ofertas renderizadas na página pública de detalhe', 
 test('classifica aliases das três marcas e valida preços/imagens da origem', () => {
   assert.equal(classificarMarca('iPhone 17 Pro'), 'Apple');
   assert.equal(classificarMarca('Magic Keyboard com Teclado Numérico e Touch ID'), 'Apple');
+  for (const nome of [
+    'Magic Keyboard iPad Air 13"',
+    'Magic Keyboard para iPad Pro de 13 polegadas (M5)',
+    'Magic Keyboard para iPad Pro de 11 polegadas (M5)',
+    'Magic Keyboard iPad Air 11"',
+    'Magic Keyboard para iPad A18/A16/Air 3/Pro 3',
+    'Magic Keyboard para iPad Pro 12,9 (2021) A2480'
+  ]) {
+    assert.equal(classificarMarca(nome), 'Apple', nome);
+  }
   assert.equal(classificarMarca('Magic Mouse 3 (USB-C)'), 'Apple');
+  assert.equal(classificarMarca('Tablet Xiaomi Poco Pad M1 8RAM'), 'Xiaomi');
+  assert.equal(classificarMarca('Tablet Xiaomi Poco Pad Wifi 8RAM'), 'Xiaomi');
   assert.equal(classificarMarca('Magic Trackpad Branco'), 'Apple');
   assert.equal(classificarMarca('Teclado para iPad Air 13 polegadas'), 'Apple');
   assert.equal(classificarMarca('Redmi Note 15'), 'Xiaomi');

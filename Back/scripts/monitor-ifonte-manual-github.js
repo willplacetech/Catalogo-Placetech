@@ -1,26 +1,14 @@
 const fs = require('node:fs/promises');
 const { criarColetorPublico } = require('../services/ifontePublicCrawler');
 const {
+  validarEntradaManual,
+  coletarEscopoManual
+} = require('../services/ifonteManualRecovery');
+const {
   dadosDiagnostico,
   requisitarEndpoint,
   resolverEndpoints
 } = require('./monitor-ifonte-github');
-
-function validarEntradaManual({ query, category, condition, action }) {
-  const entrada = {
-    query: typeof query === 'string' ? query.trim() : '',
-    category: typeof category === 'string' ? category.trim() : '',
-    condition: typeof condition === 'string' ? condition.trim() : '',
-    action: action || 'preview'
-  };
-  if (!entrada.query) throw new Error('Informe um termo de busca não vazio.');
-  if (!entrada.category) throw new Error('Informe uma categoria da interface pública.');
-  if (!entrada.condition) throw new Error('Informe uma condição da interface pública.');
-  if (!['preview', 'sync'].includes(entrada.action)) {
-    throw new Error('A ação manual deve ser preview ou sync.');
-  }
-  return entrada;
-}
 
 function textoResumo(value) {
   return `\`${String(value ?? '—').replace(/[\r\n`|]/g, ' ')}\``;
@@ -61,28 +49,6 @@ async function escreverResumo(texto, caminhoResumo = process.env.GITHUB_STEP_SUM
   await fs.appendFile(caminhoResumo, texto, 'utf8');
 }
 
-function validarResultadoColeta(resultado, entrada) {
-  const scope = {
-    query: entrada.query,
-    category: entrada.category,
-    condition: entrada.condition,
-    observedResults: Number.isInteger(resultado?.observedResults) ? resultado.observedResults : 0,
-    resultLimit: 20
-  };
-  if (resultado?.query !== entrada.query || resultado?.category !== entrada.category ||
-      resultado?.condition !== entrada.condition || !Number.isInteger(resultado.pages) ||
-      resultado.pages < 1 || !Array.isArray(resultado.products) ||
-      !Number.isInteger(resultado.observedResults) || resultado.observedResults < 0 ||
-      resultado.observedResults >= 20 ||
-      resultado.products.length !== resultado.observedResults) {
-    const erro = new Error('A coleta manual não confirmou integralmente o escopo solicitado.');
-    erro.failureCode = resultado?.observedResults >= 20 ? 'RESULT_LIMIT' : 'COVERAGE_INCOMPLETE';
-    erro.scope = scope;
-    throw erro;
-  }
-  return scope;
-}
-
 async function executarRecuperacaoManual({
   coletor,
   query,
@@ -94,20 +60,13 @@ async function executarRecuperacaoManual({
   caminhoResumo = process.env.GITHUB_STEP_SUMMARY
 }) {
   const entrada = validarEntradaManual({ query, category, condition, action });
-  if (!coletor || typeof coletor.coletarEscopoManual !== 'function') {
-    throw new Error('Coletor público iFonte não oferece coleta manual.');
-  }
   if (typeof requisitarApi !== 'function') throw new Error('Cliente da API iFonte é obrigatório.');
 
   let coleta;
   let scope;
   try {
-    coleta = await coletor.coletarEscopoManual({
-      query: entrada.query,
-      category: entrada.category,
-      condition: entrada.condition
-    });
-    scope = validarResultadoColeta(coleta, entrada);
+    coleta = await coletarEscopoManual({ coletor, ...entrada });
+    scope = coleta.scope;
   } catch (erro) {
     const diagnostico = dadosDiagnostico(erro, {
       query: entrada.query,

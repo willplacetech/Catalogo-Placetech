@@ -4,10 +4,16 @@ const { requireAdmin } = require('../middleware/auth');
 const { requireIfonteSyncToken } = require('../middleware/ifonteSyncAuth');
 const IfonteSyncExecution = require('../models/IfonteSyncExecution');
 const { validarSnapshot } = require('../services/ifonteSnapshot');
+const { criarColetorPublico } = require('../services/ifontePublicCrawler');
+const {
+  validarEntradaManual,
+  coletarEscopoManual
+} = require('../services/ifonteManualRecovery');
 
 function criarRotasIfonte(modeloExecucao = IfonteSyncExecution, {
   aplicadorSnapshot = null,
   aplicadorManual = null,
+  criarColetor = criarColetorPublico,
   autenticarSnapshot = requireIfonteSyncToken
 } = {}) {
   const router = express.Router();
@@ -27,6 +33,8 @@ function criarRotasIfonte(modeloExecucao = IfonteSyncExecution, {
     'COLLECTION_FAILED'
   ]);
   const triggers = new Set(['scheduled', 'manual_preview', 'manual_sync']);
+  let manualRunAtivo = false;
+  let manualRunId = null;
 
   function validarEscopo(scope, { diagnostico = false } = {}) {
     if (!scope || typeof scope !== 'object' || Array.isArray(scope) ||
@@ -140,6 +148,141 @@ function criarRotasIfonte(modeloExecucao = IfonteSyncExecution, {
     (req, res) => executarManual(req, res, 'preview'));
   router.post('/manual-sync', autenticarSnapshot, limiter, express.json({ limit: '10mb' }),
     (req, res) => executarManual(req, res, 'sync'));
+
+  async function processarExecucaoDireta(id, entrada) {
+    let coletor;
+    try {
+      if (!aplicadorManual || typeof aplicadorManual[entrada.action === 'preview' ? 'preview' : 'sync'] !== 'function') {
+        throw new Error('Aplicador manual iFonte não está configurado.');
+      }
+      coletor = await criarColetor();
+      const { scope, products } = await coletarEscopoManual({ coletor, ...entrada });
+      const method = entrada.action === 'preview' ? 'preview' : 'sync';
+      const resultado = await aplicadorManual[method]({ scope, products });
+      if (!resultado || !Array.isArray(resultado.candidates) || !resultado.totals ||
+          !['completed', 'blocked', 'partial'].includes(resultado.status || 'completed')) {
+        throw new Error('O aplicador manual retornou um resultado inválido.');
+      }
+
+      const status = resultado.status || 'completed';
+      const failureCode = status === 'completed' ? undefined
+        : status === 'blocked' ? 'INVALID_PRODUCT' : 'COLLECTION_FAILED';
+      await modeloExecucao.findByIdAndUpdate(id, {
+        $set: {
+          mode: entrada.action === 'preview' ? 'dry_run' : 'apply',
+          status,
+          completedAt: new Date(),
+          scope,
+          totals: totaisExecucao(resultado.totals),
+          candidates: resultado.candidates,
+          ...(failureCode ? {
+            failureCode,
+            falhas: [{ failureCode, mensagem: `Execução manual finalizada com status ${status}.` }]
+          } : { failureCode: undefined, falhas: [] })
+        }
+      });
+    } catch (erro) {
+      const scope = {
+        query: entrada.query,
+        category: entrada.category,
+        condition: entrada.condition,
+        observedResults: Number.isInteger(erro.scope?.observedResults)
+          ? Math.max(0, Math.min(20, erro.scope.observedResults)) : 0,
+        resultLimit: 20
+      };
+      const failureCode = failureCodes.has(erro.failureCode)
+        ? erro.failureCode : 'COLLECTION_FAILED';
+      const mensagem = String(erro.message || 'Falha ao coletar produtos na iFonte.').trim().slice(0, 500);
+      console.error('Erro na recuperação direta iFonte:', mensagem);
+      try {
+        await modeloExecucao.findByIdAndUpdate(id, {
+          $set: {
+            mode: 'diagnostic',
+            status: 'failed',
+            completedAt: new Date(),
+            scope,
+            failureCode,
+            falhas: [{ failureCode, mensagem }]
+          }
+        });
+      } catch (erroHistorico) {
+        console.error('Erro ao registrar falha da recuperação direta iFonte:', erroHistorico.message);
+      }
+    } finally {
+      if (typeof coletor?.fechar === 'function') {
+        try {
+          await coletor.fechar();
+        } catch (erro) {
+          console.error('Erro ao encerrar navegador da recuperação direta iFonte:', erro.message);
+        }
+      }
+      manualRunAtivo = false;
+      manualRunId = null;
+    }
+  }
+
+  router.post('/manual-run', requireAdmin, limiter, express.json({ limit: '16kb' }), async (req, res) => {
+    if (manualRunAtivo) {
+      return res.status(409).json({
+        erro: 'Já existe uma recuperação iFonte em andamento.',
+        execucaoId: manualRunId
+      });
+    }
+
+    let entrada;
+    try {
+      entrada = validarEntradaManual(req.body || {});
+    } catch (erro) {
+      return res.status(400).json({ erro: erro.message });
+    }
+
+    manualRunAtivo = true;
+    try {
+      const execucao = await modeloExecucao.create({
+        mode: entrada.action === 'preview' ? 'dry_run' : 'apply',
+        trigger: entrada.action === 'preview' ? 'manual_preview' : 'manual_sync',
+        status: 'running',
+        startedAt: new Date(),
+        scope: {
+          query: entrada.query,
+          category: entrada.category,
+          condition: entrada.condition,
+          observedResults: 0,
+          resultLimit: 20
+        }
+      });
+      manualRunId = String(execucao._id);
+      setImmediate(() => {
+        processarExecucaoDireta(execucao._id, entrada).catch(erro => {
+          console.error('Erro inesperado na recuperação direta iFonte:', erro.message);
+          manualRunAtivo = false;
+          manualRunId = null;
+        });
+      });
+      return res.status(202).json({ sucesso: true, execucao });
+    } catch (erro) {
+      manualRunAtivo = false;
+      manualRunId = null;
+      console.error('Erro ao iniciar recuperação direta iFonte:', erro.message);
+      return res.status(500).json({ erro: 'Não foi possível iniciar a recuperação iFonte.' });
+    }
+  });
+
+  router.get('/manual-run/:id', requireAdmin, async (req, res) => {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ erro: 'Identificador de execução iFonte inválido.' });
+    }
+    try {
+      const execucao = await modeloExecucao.findById(req.params.id).lean();
+      if (!execucao || !['manual_preview', 'manual_sync'].includes(execucao.trigger)) {
+        return res.status(404).json({ erro: 'Execução manual iFonte não encontrada.' });
+      }
+      return res.json({ execucao, candidates: execucao.candidates || [] });
+    } catch (erro) {
+      console.error('Erro ao consultar recuperação direta iFonte:', erro.message);
+      return res.status(500).json({ erro: 'Não foi possível consultar a recuperação iFonte.' });
+    }
+  });
 
   router.get('/historico', requireAdmin, async (req, res) => {
     const rawLimit = req.query.limite;

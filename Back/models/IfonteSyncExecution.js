@@ -62,6 +62,7 @@ const IfonteSyncExecutionSchema = new mongoose.Schema({
   completedAt: Date,
   brands: { type: [MarcaSchema], default: [] },
   totals: { type: TotaisSchema, default: () => ({}) },
+  candidates: { type: [mongoose.Schema.Types.Mixed], default: [] },
   falhas: { type: [ErroSchema], default: [] }
 }, { timestamps: true });
 

@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, XMarkIcon, SparklesIcon, ArrowPathIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, XMarkIcon, SparklesIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import api from '../services/api';
 import LayoutAdmin from '../components/LayoutAdmin';
 import ImportadorPrecos from '../components/ImportadorPrecos';
@@ -65,6 +65,14 @@ const resumoIfonteProduto = produto => {
   return rotuloEstadoIfonte(status || 'not_checked');
 };
 
+const rotuloCandidatoIfonte = status => ({
+  missing: 'Ausente do catálogo',
+  already_tracked: 'Já acompanhado',
+  catalog_match: 'Corresponde ao catálogo',
+  ambiguous: 'Correspondência ambígua',
+  invalid: 'Inválido'
+}[status] || status);
+
 // ✅ ESTRUTURA PADRÃO DE UM PRODUTO
 const produtoVazio = () => ({
   nome: '',
@@ -94,6 +102,16 @@ export default function ProdutosCrud() {
   const [salvandoPreco, setSalvandoPreco] = useState(false);
   const [execucoesIfonte, setExecucoesIfonte] = useState([]);
   const [erroHistoricoIfonte, setErroHistoricoIfonte] = useState('');
+  const [recuperacaoIfonte, setRecuperacaoIfonte] = useState({
+    query: '',
+    category: 'Todas',
+    condition: 'Todos',
+    action: 'preview'
+  });
+  const [executandoRecuperacaoIfonte, setExecutandoRecuperacaoIfonte] = useState(false);
+  const [resultadoRecuperacaoIfonte, setResultadoRecuperacaoIfonte] = useState(null);
+  const [erroRecuperacaoIfonte, setErroRecuperacaoIfonte] = useState('');
+  const [recuperacaoIfontePendenteId, setRecuperacaoIfontePendenteId] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
@@ -129,12 +147,15 @@ export default function ProdutosCrud() {
       .finally(() => setLoading(false));
   };
 
+  const carregarHistoricoIfonte = useCallback(() => api.get('/ifonte/historico', { params: { limite: 2 } })
+    .then(resposta => {
+      setExecucoesIfonte(resposta.data.execucoes || []);
+      setErroHistoricoIfonte('');
+    })
+    .catch(() => setErroHistoricoIfonte('Não foi possível carregar o histórico de sincronização.')), []);
+
   useEffect(() => { carregar(); }, []);
-  useEffect(() => {
-    api.get('/ifonte/historico', { params: { limite: 2 } })
-      .then(resposta => setExecucoesIfonte(resposta.data.execucoes || []))
-      .catch(() => setErroHistoricoIfonte('Não foi possível carregar o histórico de sincronização.'));
-  }, []);
+  useEffect(() => { carregarHistoricoIfonte(); }, [carregarHistoricoIfonte]);
 
 
 
@@ -462,6 +483,54 @@ export default function ProdutosCrud() {
     }
   };
 
+  const executarRecuperacaoIfonte = async event => {
+    event.preventDefault();
+    setExecutandoRecuperacaoIfonte(true);
+    setErroRecuperacaoIfonte('');
+    setResultadoRecuperacaoIfonte(null);
+    try {
+      let execucaoId = recuperacaoIfontePendenteId;
+      if (!execucaoId) {
+        const resposta = await api.post('/ifonte/manual-run', recuperacaoIfonte);
+        execucaoId = resposta.data.execucao?._id;
+        if (!execucaoId) throw new Error('O servidor não retornou o identificador da execução.');
+        setRecuperacaoIfontePendenteId(execucaoId);
+      }
+
+      const prazo = Date.now() + 10 * 60 * 1000;
+      let resultado;
+      do {
+        await new Promise(resolve => window.setTimeout(resolve, 1500));
+        const resposta = await api.get(`/ifonte/manual-run/${execucaoId}`);
+        resultado = resposta.data;
+      } while (resultado.execucao?.status === 'running' && Date.now() < prazo);
+
+      if (resultado.execucao?.status === 'running') {
+        throw new Error('A execução continua no servidor. Clique em “Consultar recuperação em andamento” para verificar novamente.');
+      }
+
+      setRecuperacaoIfontePendenteId('');
+      setResultadoRecuperacaoIfonte(resultado);
+      await carregarHistoricoIfonte();
+      if (resultado.execucao?.status === 'failed') {
+        setErroRecuperacaoIfonte(resultado.execucao.falhas?.[0]?.mensagem || 'A coleta falhou; confira o histórico.');
+      } else if (['blocked', 'partial'].includes(resultado.execucao?.status)) {
+        setErroRecuperacaoIfonte('A operação foi bloqueada ou concluída parcialmente; confira os resultados antes de tentar novamente.');
+      }
+      if (resultado.execucao?.mode === 'apply' && resultado.execucao?.status === 'completed') await carregar();
+    } catch (erro) {
+      const dados = erro.response?.data;
+      if (erro.response?.status === 409 && dados?.execucaoId) {
+        setRecuperacaoIfontePendenteId(dados.execucaoId);
+      }
+      if (dados?.candidates) setResultadoRecuperacaoIfonte(dados);
+      setErroRecuperacaoIfonte(dados?.erro || erro.message || 'Não foi possível executar a recuperação iFonte.');
+      await carregarHistoricoIfonte();
+    } finally {
+      setExecutandoRecuperacaoIfonte(false);
+    }
+  };
+
   const iniciarEdicaoPreco = (produto, campo) => {
     if (produto.variants?.length) { editar(produto); return; }
     setPrecoEmEdicao({ id: produto._id, campo, custo: Number(produto.preco) });
@@ -634,25 +703,116 @@ export default function ProdutosCrud() {
             <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
               {execucoesIfonte.length ? `${execucoesIfonte.length} execução(ões)` : 'Nenhuma execução registrada'}
             </span>
-            <a
-              href="https://github.com/willplacetech/Catalogo-Placetech/actions/workflows/monitor-ifonte.yml"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="submit"
+              form="ifonte-manual-form"
+              disabled={executandoRecuperacaoIfonte}
               style={{
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                 minHeight: '44px', padding: '10px 16px', borderRadius: '999px',
-                border: '1px solid var(--border)', background: 'var(--bg-surface)',
-                color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none'
+                border: '1px solid var(--brand)', background: 'var(--brand)',
+                color: 'var(--text-on-brand)', fontWeight: 700,
+                cursor: executandoRecuperacaoIfonte ? 'wait' : 'pointer',
+                opacity: executandoRecuperacaoIfonte ? 0.7 : 1
               }}
             >
-              <ArrowTopRightOnSquareIcon aria-hidden="true" style={{ width: '16px', height: '16px' }} />
-              Recuperar produtos ausentes
-            </a>
+              <ArrowPathIcon aria-hidden="true" style={{ width: '16px', height: '16px' }} />
+              {executandoRecuperacaoIfonte
+                ? 'Buscando na iFonte...'
+                : recuperacaoIfontePendenteId ? 'Consultar recuperação em andamento' : 'Recuperar produtos ausentes'}
+            </button>
           </div>
         </div>
         <p style={{ margin: '12px 0 0', color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>
-          No workflow, informe termo, categoria e condição como aparecem na iFonte. A prévia é padrão e não grava; sincronizar cria apenas rascunhos indisponíveis para produtos ausentes.
+          A busca roda diretamente pelo servidor. A prévia não grava; sincronizar cria somente rascunhos indisponíveis para produtos ausentes, sem publicar automaticamente.
         </p>
+        <form id="ifonte-manual-form" onSubmit={executarRecuperacaoIfonte} style={{
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+          alignItems: 'end', gap: '12px', marginTop: '16px'
+        }}>
+          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
+            Termo de busca
+            <input
+              value={recuperacaoIfonte.query}
+              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, query: event.target.value }))}
+              maxLength={200}
+              required
+              placeholder="Ex.: iPad ou Xiaomi"
+              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
+            />
+          </label>
+          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
+            Categoria iFonte
+            <input
+              value={recuperacaoIfonte.category}
+              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, category: event.target.value }))}
+              maxLength={120}
+              required
+              placeholder="Ex.: Todas ou Tablets"
+              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
+            />
+          </label>
+          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
+            Condição iFonte
+            <input
+              value={recuperacaoIfonte.condition}
+              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, condition: event.target.value }))}
+              maxLength={80}
+              required
+              placeholder="Ex.: Todos ou Novo"
+              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
+            />
+          </label>
+          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
+            Ação
+            <select
+              value={recuperacaoIfonte.action}
+              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, action: event.target.value }))}
+              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
+            >
+              <option value="preview">Prévia (não grava)</option>
+              <option value="sync">Sincronizar ausentes</option>
+            </select>
+          </label>
+        </form>
+        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: '12px' }}>
+          Use os nomes exatos exibidos na iFonte. Buscas com 20 ou mais resultados são bloqueadas para evitar coleta incompleta.
+        </p>
+        {executandoRecuperacaoIfonte && (
+          <p role="status" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>
+            A iFonte está sendo consultada; mantenha esta página aberta.
+          </p>
+        )}
+        {erroRecuperacaoIfonte && (
+          <p role="alert" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>{erroRecuperacaoIfonte}</p>
+        )}
+        {resultadoRecuperacaoIfonte && (
+          <div role="status" style={{ marginTop: '12px', padding: '12px', borderRadius: '10px', background: 'var(--bg-surface-2)' }}>
+            <strong>
+              {resultadoRecuperacaoIfonte.execucao?.status === 'completed'
+                ? (resultadoRecuperacaoIfonte.execucao.mode === 'dry_run' ? 'Prévia concluída' : 'Sincronização concluída')
+                : 'Recuperação finalizada para revisão'}
+            </strong>
+            {Object.entries(resultadoRecuperacaoIfonte.execucao?.totals || {}).some(([, valor]) => valor > 0) && (
+              <p style={{ margin: '6px 0' }}>
+                {Object.entries(resultadoRecuperacaoIfonte.execucao.totals)
+                  .filter(([, valor]) => valor > 0)
+                  .map(([nome, valor]) => `${nome}: ${valor}`).join(' · ')}
+              </p>
+            )}
+            {Array.isArray(resultadoRecuperacaoIfonte.candidates) && resultadoRecuperacaoIfonte.candidates.length > 0 && (
+              <ul style={{ margin: '8px 0 0', paddingLeft: '20px' }}>
+                {resultadoRecuperacaoIfonte.candidates.map((candidate, indice) => (
+                  <li key={candidate.sourceProductId || indice}>
+                    {candidate.name || candidate.sourceProductId || 'Produto sem nome'} — {rotuloCandidatoIfonte(candidate.status)}
+                    {candidate.reason ? `: ${candidate.reason}` : ''}
+                    {candidate.created ? ' (rascunho criado)' : ''}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {erroHistoricoIfonte && <p role="status" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>{erroHistoricoIfonte}</p>}
         <div style={{ display: 'grid', gap: '12px', marginTop: '16px' }}>
           {execucoesIfonte.map(execucao => {

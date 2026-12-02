@@ -101,6 +101,18 @@ test('invalid workflow inputs fail before browser launch', async () => {
     criarColetor: async () => { browserStarts++; return criarColetor(); },
     fetchImpl: async () => assert.fail('não deve chamar a API')
   }), /termo de busca/i);
+  await assert.rejects(executarManualViaAmbiente({
+    env: {
+      IFONTE_QUERY: 'i'.repeat(201),
+      IFONTE_CATEGORY: 'Celulares',
+      IFONTE_CONDITION: 'Novo',
+      IFONTE_ACTION: 'preview',
+      IFONTE_API_URL: 'https://example.test/api/ifonte/snapshot',
+      IFONTE_SYNC_TOKEN: 'test-secret'
+    },
+    criarColetor: async () => { browserStarts++; return criarColetor(); },
+    fetchImpl: async () => assert.fail('não deve chamar a API')
+  }), /limite permitido/i);
   assert.equal(browserStarts, 0);
 });
 
