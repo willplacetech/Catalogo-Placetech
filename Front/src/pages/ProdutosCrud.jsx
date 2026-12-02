@@ -5,6 +5,7 @@ import LayoutAdmin from '../components/LayoutAdmin';
 import ImportadorPrecos from '../components/ImportadorPrecos';
 import EditorVariantes from '../components/EditorVariantes';
 import { formatarDiagnosticoIfonte } from '../utils/ifonteDiagnostics';
+import { filtrarProdutosPorPublicacao } from '../utils/filtrarProdutosPorPublicacao';
 
 // CORES OFICIAIS
 const AZUL = 'var(--brand)';
@@ -90,6 +91,7 @@ export default function ProdutosCrud() {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [filtro, setFiltro] = useState('');
   const [categoriaAtiva, setCategoriaAtiva] = useState('');
+  const [filtroPublicacao, setFiltroPublicacao] = useState('todos');
   const [salvando, setSalvando] = useState(false);
   const [importadorAberto, setImportadorAberto] = useState(false);
   const [selecionados, setSelecionados] = useState([]);
@@ -637,7 +639,7 @@ export default function ProdutosCrud() {
   )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   // Filtrar por categoria e, opcionalmente, pelo texto digitado.
-  const produtosFiltrados = produtos.filter(produto => {
+  const produtosFiltrados = filtrarProdutosPorPublicacao(produtos, filtroPublicacao).filter(produto => {
     const correspondeCategoria = !categoriaAtiva || produto.categoria?.trim() === categoriaAtiva;
     const correspondeTexto = !filtro || Object.values(produto).join(' ').toLowerCase().includes(filtro.toLowerCase());
     return correspondeCategoria && correspondeTexto;
@@ -880,23 +882,41 @@ export default function ProdutosCrud() {
 
       {/* 🔍 FILTRO + BOTÕES */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ position: 'relative', flex: 1, maxWidth: '420px' }}>
-          <MagnifyingGlassIcon style={{
-            position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)',
-            width: '18px', height: '18px', color: 'var(--text-secondary)'
-          }} />
-          <input
-            placeholder="Filtrar produtos..."
-            value={filtro}
-            onChange={(e) => setFiltro(e.target.value)}
-            style={{
-              width: '100%', padding: '12px 16px 12px 44px', borderRadius: '12px',
-              border: '1px solid rgba(255,255,255,0.08)', fontSize: '15px', outline: 'none',
-              transition: 'border 0.2s', background: 'rgba(255,255,255,0.02)', color: 'var(--text-primary)'
-            }}
-            onFocus={e => e.target.style.borderColor = 'var(--brand)'}
-            onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.08)'}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 540px', flexWrap: 'wrap' }}>
+          <div style={{ position: 'relative', flex: 1, maxWidth: '420px' }}>
+            <MagnifyingGlassIcon style={{
+              position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)',
+              width: '18px', height: '18px', color: 'var(--text-secondary)'
+            }} />
+            <input
+              placeholder="Filtrar produtos..."
+              value={filtro}
+              onChange={(e) => setFiltro(e.target.value)}
+              style={{
+                width: '100%', padding: '12px 16px 12px 44px', borderRadius: '12px',
+                border: '1px solid rgba(255,255,255,0.08)', fontSize: '15px', outline: 'none',
+                transition: 'border 0.2s', background: 'rgba(255,255,255,0.02)', color: 'var(--text-primary)'
+              }}
+              onFocus={e => e.target.style.borderColor = 'var(--brand)'}
+              onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.08)'}
+            />
+          </div>
+          <label style={{ display: 'grid', gap: '5px', minWidth: '190px', color: 'var(--text-secondary)', fontSize: '12px' }}>
+            Publicação
+            <select
+              aria-label="Filtrar produtos por publicação"
+              value={filtroPublicacao}
+              onChange={e => setFiltroPublicacao(e.target.value)}
+              style={{
+                width: '100%', padding: '12px 10px', borderRadius: '12px',
+                border: '1px solid rgba(255,255,255,0.08)', fontSize: '14px',
+                background: 'var(--bg-surface)', color: 'var(--text-primary)'
+              }}
+            >
+              <option value="todos">Todos os produtos</option>
+              <option value="pendentes">Pendentes de publicar</option>
+            </select>
+          </label>
         </div>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <button
