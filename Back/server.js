@@ -387,16 +387,41 @@ app.get('/api', (req, res) => {
   });
 });
 
-// 🔗 Conectar MongoDB no banco correto do catálogo
-mongoose.connect(process.env.MONGODB_URI, { dbName: 'catalogo' })
-  .then(() => console.log('✅ MongoDB Atlas CONECTADO com sucesso!'))
-  .catch((err) => console.log('❌ Erro ao conectar MongoDB:', err.message));
+// 🔗 Conectar MongoDB, garantir índices e só então aceitar pedidos
+const { iniciarServidor } = require('./utils/iniciarServidor');
+const Pedido = require('./models/Pedido');
+const TradeIn = require('./models/TradeIn');
+const User = require('./models/User');
+const ConfiguracaoTroca = require('./models/ConfiguracaoTroca');
 
-// 🚀 Iniciar servidor
+async function prepararIndices() {
+  await Promise.all([
+    Produto.syncIndexes(),
+    Pedido.syncIndexes(),
+    TradeIn.syncIndexes(),
+    User.syncIndexes(),
+    ConfiguracaoTroca.syncIndexes(),
+    IfonteSyncExecution.syncIndexes()
+  ]);
+}
+
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`\n🚀 Servidor rodando em: http://localhost:${PORT}`);
-  console.log(`📚 API disponível em: http://localhost:${PORT}/api`);
-  console.log(`🤖 Processador: GROQ | Modelo: ${CONFIG.MODELO}`);
-  console.log(`📦 Lotes: ${CONFIG.TAMANHO_LOTE} linhas | ⏱️ Timeout: ${CONFIG.TIMEOUT_POR_LOTE / 1000}s | 🔄 Retry: ${CONFIG.MAX_TENTATIVAS}x`);
+
+iniciarServidor({
+  conectar: () => mongoose.connect(process.env.MONGODB_URI, { dbName: 'catalogo' })
+    .then(() => console.log('✅ MongoDB Atlas CONECTADO com sucesso!')),
+  prepararIndices,
+  iniciar: () => new Promise((resolve, reject) => {
+    const servidor = app.listen(PORT, err => {
+      if (err) return reject(err);
+      console.log(`\n🚀 Servidor rodando em: http://localhost:${PORT}`);
+      console.log(`📚 API disponível em: http://localhost:${PORT}/api`);
+      console.log(`🤖 Processador: GROQ | Modelo: ${CONFIG.MODELO}`);
+      console.log(`📦 Lotes: ${CONFIG.TAMANHO_LOTE} linhas | ⏱️ Timeout: ${CONFIG.TIMEOUT_POR_LOTE / 1000}s | 🔄 Retry: ${CONFIG.MAX_TENTATIVAS}x`);
+      resolve(servidor);
+    });
+  })
+}).catch(erro => {
+  console.error('❌ Não foi possível iniciar o servidor:', erro.message);
+  process.exit(1);
 });
