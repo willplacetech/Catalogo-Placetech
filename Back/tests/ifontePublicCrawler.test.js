@@ -6,6 +6,7 @@ const { JSDOM } = require('jsdom');
 const {
   IfontePublicCrawler,
   classificarMarca,
+  motivoBloqueioAlvo,
   extrairCartoesDOM,
   extrairDetalhesDOM,
   parseOfertaIfonte,
@@ -139,6 +140,15 @@ test('classifica aliases das três marcas e valida preços/imagens da origem', (
   assert.equal(validarImagemIfonte(IMAGEM), true);
   assert.equal(validarImagemIfonte('https://ifonte.com/imagens/migradas/phone.png'), true);
   assert.equal(validarImagemIfonte('https://example.com/image.jpg'), false);
+});
+
+test('identifica checkpoint de segurança ou domínio estacionado antes de esperar a vitrine', () => {
+  assert.match(motivoBloqueioAlvo({ titulo: 'Vercel Security Checkpoint' }), /checkpoint/i);
+  assert.match(motivoBloqueioAlvo({
+    titulo: 'ifonte.com',
+    textoCorpo: 'This Domain Has Expired, To Renew Please Contact Your Provider.'
+  }), /expiração|parking/i);
+  assert.equal(motivoBloqueioAlvo({ titulo: 'Entrar | Ifonte', textoCorpo: 'iPhone 17 Pro R$ 8.030,00' }), null);
 });
 
 test('continua rolando enquanto a vitrine carrega cartões progressivamente', async () => {

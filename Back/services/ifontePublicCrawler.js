@@ -137,6 +137,17 @@ function erroHttp(status, mensagem) {
   return erro;
 }
 
+function motivoBloqueioAlvo({ titulo = '', textoCorpo = '' } = {}) {
+  const conjunto = `${titulo}\n${textoCorpo}`;
+  if (/vercel security checkpoint|security checkpoint/i.test(conjunto)) {
+    return 'A página pública exibiu o checkpoint de segurança da hospedagem; a vitrine não foi carregada.';
+  }
+  if (/this domain has expired|domain has expired/i.test(conjunto)) {
+    return 'O domínio público da iFonte está em expiração/parking; a vitrine não foi carregada.';
+  }
+  return null;
+}
+
 function chaveCartao(produto) {
   return `${normalizarBusca(produto.nome)}|${texto(produto.imagem)}`;
 }
@@ -189,6 +200,7 @@ function failureCodeFor(error) {
   if (/preço|imagem|incomplet|produto sem marca|cartão .*não reapareceu/i.test(error?.message || '')) {
     return 'INVALID_PRODUCT';
   }
+  if (/checkpoint|domain has expired|expirad|parking/i.test(error?.message || '')) return 'TARGET_BLOCKED';
   if (/cobertura|categoria|condição/i.test(error?.message || '')) return 'COVERAGE_INCOMPLETE';
   return 'COLLECTION_FAILED';
 }
@@ -254,6 +266,13 @@ class IfontePublicCrawler {
         await consentimento.click();
       }
 
+      const bloqueio = await this._detectarBloqueioFrontal();
+      if (bloqueio) {
+        const erro = new Error(bloqueio);
+        erro.failureCode = 'TARGET_BLOCKED';
+        throw erro;
+      }
+
       await this.page.locator('.vn-busca-campo').waitFor({
         state: 'visible',
         timeout: TIMEOUT_RESPOSTA
@@ -266,6 +285,14 @@ class IfontePublicCrawler {
       await this.fechar();
       throw erro;
     }
+  }
+
+  async _detectarBloqueioFrontal() {
+    const titulo = await this.page.title().catch(() => '');
+    const textoCorpo = await this.page.locator('body')
+      .innerText({ timeout: 3000 })
+      .catch(() => '');
+    return motivoBloqueioAlvo({ titulo, textoCorpo });
   }
 
   async _listarCategorias() {
@@ -987,6 +1014,7 @@ async function criarColetorPublico(opcoes) {
 
 module.exports = {
   classificarMarca,
+  motivoBloqueioAlvo,
   validarImagemIfonte,
   parsePrecoBRL,
   extrairCartoesDOM,

@@ -2,7 +2,7 @@ name: Monitor iFonte
 
 on:
   schedule:
-    - cron: '0 14 * * 1-6'
+    - cron: '0 14 * * *'
   workflow_dispatch:
     inputs:
       query:

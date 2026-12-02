@@ -1,3 +1,4 @@
+require('dotenv').config();
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
@@ -12,6 +13,7 @@ const {
 const MARCAS = ['Apple', 'Xiaomi', 'Garmin'];
 const FAILURE_CODES = new Set([
   'RATE_LIMITED',
+  'TARGET_BLOCKED',
   'RESULT_LIMIT',
   'AMBIGUOUS_IDENTITY',
   'INVALID_PRODUCT',
@@ -284,7 +286,9 @@ async function main() {
         ...payload,
         trigger: 'scheduled'
       }, config),
-      caminhoSnapshot: path.resolve(__dirname, '../../produtos.json')
+      caminhoSnapshot: process.env.IFONTE_SNAPSHOT_PATH
+        ? path.resolve(process.env.IFONTE_SNAPSHOT_PATH)
+        : path.resolve(__dirname, '../../produtos.json')
     });
     console.log(JSON.stringify({
       snapshotChanged: resultado.snapshotChanged,

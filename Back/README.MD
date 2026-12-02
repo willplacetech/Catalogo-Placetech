@@ -52,13 +52,29 @@ O primeiro teste deve ser uma prévia, nunca `--apply`. O mecanismo ainda não f
 
 Para os workflows agendado e manual do GitHub Actions, a variável do repositório `IFONTE_BROWSER_ENGINE=obscura` ativa a instalação do binário Linux v0.2.8, validado por SHA-256. Sem essa variável, os workflows seguem usando Playwright.
 
-O monitoramento agendado roda pelo GitHub Actions de segunda a sábado às 11h de São Paulo (14h UTC), e também pode ser iniciado manualmente. Configure na API `IFONTE_SYNC_TOKEN`, no GitHub Secret o mesmo nome `IFONTE_SYNC_TOKEN` e no GitHub Variable `IFONTE_API_URL` com a URL HTTPS completa de `POST /api/ifonte/snapshot`.
+O monitoramento agendado roda diariamente pelo GitHub Actions às 11h de São Paulo (14h UTC), e também pode ser iniciado manualmente; com o checkpoint da hospedagem bloqueando runners de datacenter, o Agendador de Tarefas local (acima) é a via ativa de coleta diária. Configure na API `IFONTE_SYNC_TOKEN`, no GitHub Secret o mesmo nome `IFONTE_SYNC_TOKEN` e no GitHub Variable `IFONTE_API_URL` com a URL HTTPS completa de `POST /api/ifonte/snapshot`.
 
 O workflow envia snapshots completos à API do projeto. Alterações de preço/imagem e novos produtos permanecem indisponíveis como rascunhos até revisão administrativa. `produtos.json` e o resumo do job só refletem diferenças reais; o snapshot só é salvo após confirmação da API. O workflow não recebe `MONGODB_URI` nem credenciais da iFonte.
 
 #### Pausa polida de navegação
 
 `IFONTE_POLITE_DELAY_MS` (opcional, padrão `0`) define uma pausa com pequena variação aleatória entre buscas da vitrine e entre aberturas de detalhe na coleta real. Os testes não aplicam espera; o workflow usa `1800` ms no monitor agendado e `1200` ms na recuperação manual. A pausa apenas reduz a frequência de navegação: ela nunca força retry em HTTP 429. Ao detectar limite, a coleta interrompe, registra o diagnóstico e não grava; não use stealth, proxy ou contorno de bloqueio.
+
+#### Coleta diária local (Agendador de Tarefas do Windows)
+
+Quando o runner do GitHub Actions recebe o checkpoint de segurança da hospedagem (Vercel) e não consegue carregar a vitrine, a coleta diária ativa roda na máquina local, cujo IP residencial acessa a interface pública. Os scripts `Back/scripts/executar-monitor-local.ps1` e `Back/scripts/agendar-monitor-ifonte.ps1` fornecem o agendamento diário.
+
+1. Copie os valores de `.env.ifonte.example` para `Back/.env` (gitignored) e preencha: `IFONTE_API_URL=https://back-ka2g.onrender.com/api/ifonte/snapshot` e `IFONTE_SYNC_TOKEN` com o mesmo valor do Render e do GitHub Secret.
+2. Teste manualmente: `npm run ifonte:monitor` (em `Back`).
+3. Agende a execução diária:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File Back/scripts/agendar-monitor-ifonte.ps1
+# horário personalizado: -Horario '08:30'
+# remover: -Remover
+```
+
+O agendador usa `Back/logs/produtos-local.json` para o snapshot de comparação e grava logs diários em `Back/logs/`; nada é escrito no catálogo local e os rascunhos continuam sendo enviados à API do Render para revisão administrativa. Se a página exibir checkpoint ou domínio estacionado, a coleta interrompe com o diagnóstico `TARGET_BLOCKED`, não grava dados e não tenta contornar o bloqueio. O GitHub Actions permanece como caminho de fallback quando a hospedagem pública liberar os runners.
 
 ### Recuperação manual de produtos ausentes
 

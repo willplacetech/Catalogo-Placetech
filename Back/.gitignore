@@ -4,6 +4,7 @@ node_modules/
 yarn.lock
 *.log
 uploads/
+logs/
 tmp/
 backups/
 .DS_Store
