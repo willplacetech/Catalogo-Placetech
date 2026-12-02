@@ -11,6 +11,7 @@ const CONSULTAS_MARCA = {
 const LIMITE_RESULTADOS_VITRINE = 20;
 const MAX_ROLAGENS = 30;
 const TIMEOUT_RESPOSTA = 20000;
+const PAUSA_POLITA_BASE_MS = Number(process.env.IFONTE_POLITE_DELAY_MS || 0);
 
 function classificarMarca(nome) {
   const valor = String(nome || '').trim().toLowerCase();
@@ -207,9 +208,11 @@ function anotarErroColeta(error, scope) {
 }
 
 class IfontePublicCrawler {
-  constructor({ chromium, allowProductFailures = false } = {}) {
+  constructor({ chromium, allowProductFailures = false, pausaMs = PAUSA_POLITA_BASE_MS } = {}) {
     this.chromium = chromium;
     this.allowProductFailures = allowProductFailures;
+    this.pausaBase = Number.isFinite(Number(pausaMs)) && Number(pausaMs) >= 0
+      ? Number(pausaMs) : 0;
     this.browser = null;
     this.context = null;
     this.page = null;
@@ -219,6 +222,18 @@ class IfontePublicCrawler {
     this.falhasDeProduto = [];
     this.catalogoPublicoPorMarca = null;
     this.paginasCatalogo = 0;
+  }
+
+  async _pausar(milisegundos = this.pausaBase) {
+    const base = Number.isFinite(Number(milisegundos)) && Number(milisegundos) > 0
+      ? Number(milisegundos) : 0;
+    if (!base) return;
+    const valor = base + Math.floor(Math.random() * 600);
+    if (this.page && typeof this.page.waitForTimeout === 'function') {
+      await this.page.waitForTimeout(valor);
+      return;
+    }
+    await new Promise(resolver => setTimeout(resolver, valor));
   }
 
   async _abrirPagina() {
