@@ -828,7 +828,7 @@ class IfontePublicCrawler {
       await this._abrirPagina();
       const categorias = await this._listarCategorias();
       const condicoes = ['Todos', ...await this._listarCondicoes()];
-      if (!categorias.includes(escopo.category)) {
+      if (escopo.category !== 'Todas' && !categorias.includes(escopo.category)) {
         throw new Error(`Categoria pública inválida: "${escopo.category}".`);
       }
       if (!condicoes.includes(escopo.condition)) {
