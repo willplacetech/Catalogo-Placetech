@@ -172,8 +172,8 @@ export default function Catalogo() {
                 className="search"
                 value={busca}
                 onChange={(e) => atualizarBusca(e.target.value)}
-                aria-label="Buscar aparelho"
-                placeholder="Buscar por modelo, linha ou memória..."
+                aria-label="Buscar produtos e acessórios"
+                placeholder="Buscar por modelo, marca ou acessório..."
               />
 
               <FiltrosCatalogo filtros={filtros} opcoes={opcoes} onChange={atualizarFiltro} onLimpar={limparFiltros} />

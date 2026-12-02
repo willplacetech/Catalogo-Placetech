@@ -3,6 +3,7 @@
 O wizard público fica em `/troca`, com links na navegação e no hero do catálogo.
 
 - Modelos e variantes vêm de `GET /api/produtos`, a mesma fonte usada pelo catálogo.
+- O cadastro aceita somente modelos iPhone a partir da geração definida em Configurações (padrão: iPhone 14). A API também aplica essa validação.
 - Os quatro passos usam react-hook-form. A descrição é opcional; modelo, capacidade, cor, cinco fotos, IMEI e contato são obrigatórios.
 - Fotos aceitas: JPEG, PNG e WebP, até 5 MB cada. O navegador verifica tamanho, tipo e assinatura antes do envio. A API repete a validação.
 - O IMEI precisa de 15 dígitos e dígito verificador válido, conforme a API existente.

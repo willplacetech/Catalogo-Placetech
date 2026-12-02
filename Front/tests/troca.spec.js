@@ -6,7 +6,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 const ARQUIVO = { name: 'aparelho.png', mimeType: 'image/png', buffer: PNG };
 const PRODUTOS = [{ _id: 'iphone15', nome: 'iPhone 15', marca: 'Apple', categoria: 'iPhones Lacrados', precoAPartir: 3500, cores: ['Azul', 'Preto'], capacidades: ['128GB', '256GB'], variants: [
   { capacidade: '128GB', cor: 'Azul' }, { capacidade: '256GB', cor: 'Preto' }
-] }, { _id: 'iphone14', nome: 'iPhone 14', marca: 'Apple', categoria: 'iPhones Lacrados', precoAPartir: 2500, cores: ['Branco'], capacidades: ['128GB'], variants: [{ capacidade: '128GB', cor: 'Branco' }] }];
+] }, { _id: 'iphone14', nome: 'iPhone 14', marca: 'Apple', categoria: 'iPhones Lacrados', precoAPartir: 2500, cores: ['Branco'], capacidades: ['128GB'], variants: [{ capacidade: '128GB', cor: 'Branco' }] },
+{ _id: 'iphone13', nome: 'iPhone 13', marca: 'Apple', categoria: 'iPhones Lacrados', cores: ['Azul'], capacidades: ['128GB'], variants: [{ capacidade: '128GB', cor: 'Azul' }] },
+{ _id: 'magic-keyboard', nome: 'Magic Keyboard', marca: 'Apple', categoria: 'Acessórios', cores: ['Branco'], capacidades: ['Padrão'], variants: [{ capacidade: 'Padrão', cor: 'Branco' }] },
+{ _id: 'galaxy-s24', nome: 'Galaxy S24', marca: 'Samsung', categoria: 'Smartphones', cores: ['Preto'], capacidades: ['256GB'], variants: [{ capacidade: '256GB', cor: 'Preto' }] }];
 
 async function preparar(page, { user = null, falhaEnvio = 0 } = {}) {
   const enviados = [];
@@ -16,7 +19,7 @@ async function preparar(page, { user = null, falhaEnvio = 0 } = {}) {
     if (caminho === '/api/produtos') return route.fulfill({ json: PRODUTOS });
     if (caminho === '/api/filtros') return route.fulfill({ json: { modelos: ['iPhone 15', 'iPhone 14'] } });
     if (caminho === '/api/auth/me') return route.fulfill({ json: { user } });
-    if (caminho === '/api/troca/configuracoes') return route.fulfill({ json: { checklist: ['Remova a capinha antes das fotos'] } });
+    if (caminho === '/api/troca/configuracoes') return route.fulfill({ json: { checklist: ['Remova a capinha antes das fotos'], modeloMinimoAceito: 'iPhone 14' } });
     if (caminho === '/api/troca') {
       enviados.push(route.request().postDataBuffer().toString());
       return falhaEnvio ? route.fulfill({ status: falhaEnvio, json: { error: falhaEnvio === 409 ? 'Já existe uma solicitação para este IMEI' : 'Não foi possível processar as fotos. Tente novamente.' } })
@@ -26,6 +29,8 @@ async function preparar(page, { user = null, falhaEnvio = 0 } = {}) {
   });
   await page.goto('/troca');
   await expect(page.getByText('Carregando modelos do catálogo…')).toBeHidden();
+  const modelos = await page.locator('#modelos-troca option').evaluateAll(options => options.map(option => option.value));
+  expect(modelos).toEqual(['iPhone 14', 'iPhone 15']);
   return enviados;
 }
 
@@ -99,7 +104,7 @@ test('bloqueia modelo fora do catálogo, campos vazios, foto ausente e IMEI inv�
   await expect(page.getByText('Selecione o modelo do seu aparelho.')).toBeVisible();
   await page.locator('#modeloAparelho').fill('Modelo inexistente');
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-  await expect(page.getByText('Selecione um modelo da lista do catálogo.')).toBeVisible();
+  await expect(page.getByText('Selecione um iPhone da lista a partir de iPhone 14.')).toBeVisible();
   await aparelho(page);
   for (const campo of CAMPOS.slice(0, 4)) await page.locator(`#foto-${campo}`).setInputFiles(ARQUIVO);
   await expect(page.getByText('4 de 6 fotos adicionadas')).toBeVisible();

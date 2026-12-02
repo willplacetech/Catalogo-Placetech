@@ -5,6 +5,7 @@ const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQV
 
 async function preparar(page, { admin = true, autenticado = true } = {}) {
   let checklist = ['Remova a capinha antes de fotografar'];
+  let modeloMinimoAceito = 'iPhone 14';
   let troca = { _id: ID, nome: 'Cliente teste', email: 'cliente@example.com', telefone: '11999999999',
     modeloAparelho: 'iPhone 15', cor: 'Azul', capacidade: '128GB', imei: '490154203237518', descricaoEstado: 'Tela sem riscos',
     createdAt: '2026-10-02T10:00:00Z', status: 'pendente', valorOferta: null, motivoRejeicao: '',
@@ -15,10 +16,10 @@ async function preparar(page, { admin = true, autenticado = true } = {}) {
   await page.route('https://fotos.test/**', r => r.fulfill({ contentType: 'image/png', body: FOTO }));
   await page.route('**/api/**', async route => {
     const caminho = new URL(route.request().url()).pathname;
-    if (caminho === '/api/troca/configuracoes' && route.request().method() === 'GET') return route.fulfill({ json: { checklist } });
+    if (caminho === '/api/troca/configuracoes' && route.request().method() === 'GET') return route.fulfill({ json: { checklist, modeloMinimoAceito } });
     if (caminho === '/api/troca/configuracoes' && route.request().method() === 'PUT') {
-      checklist = route.request().postDataJSON().checklist;
-      return route.fulfill({ json: { sucesso: true, checklist } });
+      ({ checklist, modeloMinimoAceito } = route.request().postDataJSON());
+      return route.fulfill({ json: { sucesso: true, checklist, modeloMinimoAceito } });
     }
     if (caminho === '/api/auth/me') return route.fulfill({ json: { user: admin ? null : { nome: 'Cliente teste', email: 'cliente@example.com', telefone: '11999999999' } } });
     if (caminho === '/api/auth/admin') return route.fulfill({ status: admin ? 200 : 403, json: admin ? { admin: true } : { error: 'Acesso exclusivo de administrador' } });
@@ -39,12 +40,14 @@ async function preparar(page, { admin = true, autenticado = true } = {}) {
 test('admin gerencia checklist exibido ao cliente durante a troca', async ({ page }) => {
   await preparar(page);
   await page.goto('/loja/configuracoes');
-  await expect(page.getByRole('heading', { name: 'Checklist do cliente' })).toBeVisible();
-  await expect(page.getByLabel('Item 1')).toHaveValue('Remova a capinha antes de fotografar');
+  await expect(page.getByRole('heading', { name: 'Configurações da troca' })).toBeVisible();
+  await expect(page.getByLabel('Modelo mínimo aceito')).toHaveValue('iPhone 14');
+  await page.getByLabel('Modelo mínimo aceito').fill('iPhone 15');
+  await expect(page.getByRole('textbox', { name: /Item 1/ })).toHaveValue('Remova a capinha antes de fotografar');
   await page.getByRole('button', { name: 'Adicionar item' }).click();
-  await page.getByLabel('Item 2').fill('Envie fotos com boa iluminação');
-  await page.getByRole('button', { name: 'Salvar checklist' }).click();
-  await expect(page.getByRole('status')).toContainText('já está disponível no cadastro do cliente');
+  await page.getByRole('textbox', { name: /Item 2/ }).fill('Envie fotos com boa iluminação');
+  await page.getByRole('button', { name: 'Salvar configurações' }).click();
+  await expect(page.getByRole('status')).toContainText('disponíveis no cadastro do cliente');
 });
 
 test('admin vê contador, galeria com zoom, muda status e exporta filtro', async ({ page }) => {

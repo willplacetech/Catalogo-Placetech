@@ -62,6 +62,16 @@ export function modelosDoCatalogo(produtos) {
   return [...modelos.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
 }
 
+export function modelosIphoneElegiveis(modelos, modeloMinimoAceito = 'iPhone 14') {
+  const minimo = String(modeloMinimoAceito).match(/^iPhone\s+(\d{1,2})$/i);
+  if (!minimo) return [];
+  const numeroMinimo = Number(minimo[1]);
+  return modelos.filter(({ nome }) => {
+    const numero = String(nome).match(/^iPhone\s+(\d{1,2})(?:e|\s+(?:mini|plus|pro(?:\s+max)?|air))?$/i);
+    return numero && Number(numero[1]) >= numeroMinimo;
+  });
+}
+
 export function opcoesDoModelo(modelo, capacidade = '') {
   const variantes = modelo?.variantes || [];
   return {

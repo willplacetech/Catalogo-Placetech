@@ -10,6 +10,7 @@ A área administrativa valida a sessão em `GET /api/auth/admin` antes de exibir
 
 ## API e histórico
 
+- Em `/loja/configuracoes`, administradores definem o modelo mínimo aceito na troca e o checklist do cliente. O limite é uma geração base de iPhone (por exemplo, iPhone 14); somente iPhones dessa geração ou mais recentes são aceitos pelo formulário e pela API.
 - `GET /api/troca/admin?status=pendente`: filtro administrativo opcional.
 - `GET /api/troca/admin/:id`: detalhe administrativo.
 - `GET /api/troca/admin/exportar?status=aprovado`: CSV UTF-8 com BOM, separador `;`, campos escapados e proteção contra fórmulas. Datas da exportação em UTC; telas usam America/Sao_Paulo.

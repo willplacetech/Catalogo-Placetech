@@ -4,6 +4,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const TradeIn = require('../models/TradeIn');
+const ConfiguracaoTroca = require('../models/ConfiguracaoTroca');
 const User = require('../models/User');
 const cloudinary = require('../utils/cloudinaryTroca');
 const { CAMPOS_FOTOS } = require('../middleware/uploadTroca');
@@ -12,6 +13,10 @@ test('HTTP troca: perfil autenticado, upload completo, protocolo, pendência e v
   const userId = new mongoose.Types.ObjectId();
   const salvos = [];
   const assets = [];
+  let modeloMinimoAceito = 'iPhone 14';
+  t.mock.method(ConfiguracaoTroca, 'findOne', () => ({
+    lean: async () => ({ modeloMinimoAceito })
+  }));
   const subir = t.mock.method(cloudinary, 'subirFotos', async (files, id) => {
     assert.deepEqual(Object.keys(files).sort(), [...CAMPOS_FOTOS].sort());
     return { fotos: Object.fromEntries(CAMPOS_FOTOS.map(campo => [campo, `https://example.com/${id}/${campo}.png`])), assets };
@@ -73,10 +78,17 @@ test('HTTP troca: perfil autenticado, upload completo, protocolo, pendência e v
   assert.equal(semNome.status, 400);
   const imeiInvalido = await fetch(`${base}/troca`, { method: 'POST', body: corpo({ imei: '123' }) });
   assert.equal(imeiInvalido.status, 400);
+  const iphoneAntigo = await fetch(`${base}/troca`, { method: 'POST', body: corpo({ modeloAparelho: 'iPhone 13' }) });
+  assert.equal(iphoneAntigo.status, 400);
+  const aparelhoNaoIphone = await fetch(`${base}/troca`, { method: 'POST', body: corpo({ modeloAparelho: 'Galaxy S24' }) });
+  assert.equal(aparelhoNaoIphone.status, 400);
+  modeloMinimoAceito = 'iPhone 16';
+  const abaixoDoLimiteConfigurado = await fetch(`${base}/troca`, { method: 'POST', body: corpo({ modeloAparelho: 'iPhone 15' }) });
+  assert.equal(abaixoDoLimiteConfigurado.status, 400);
   assert.equal(subir.mock.callCount(), 2);
 
   t.mock.method(TradeIn, 'exists', async () => true);
-  const duplicado = await fetch(`${base}/troca`, { method: 'POST', body: corpo() });
+  const duplicado = await fetch(`${base}/troca`, { method: 'POST', body: corpo({ modeloAparelho: 'iPhone 16' }) });
   assert.equal(duplicado.status, 409);
   assert.equal(subir.mock.callCount(), 2);
 });

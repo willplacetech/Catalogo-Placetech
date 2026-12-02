@@ -5,8 +5,10 @@ const ConfiguracaoTroca = require('../models/ConfiguracaoTroca');
 const { isAdmin } = require('../middleware/auth');
 const cloudinaryTroca = require('../utils/cloudinaryTroca');
 const { trocasCsv } = require('../utils/trocasCsv');
+const { numeroMinimoIphone, iphoneElegivel } = require('../utils/modeloIphone');
 
 const STATUS = ['pendente', 'em_avaliacao', 'aprovado', 'rejeitado', 'concluido'];
+const MODELO_MINIMO_TROCA_PADRAO = 'iPhone 14';
 const hashToken = token => crypto.createHash('sha256').update(token).digest('hex');
 
 function erroHttp(status, message) { return Object.assign(new Error(message), { status }); }
@@ -49,6 +51,11 @@ exports.criar = async (req, res) => {
   let assets = [];
   try {
     const body = req.body || {};
+    const configuracao = await ConfiguracaoTroca.findOne({ chave: 'troca' }).lean();
+    const modeloMinimoAceito = configuracao?.modeloMinimoAceito || MODELO_MINIMO_TROCA_PADRAO;
+    if (!iphoneElegivel(body.modeloAparelho, modeloMinimoAceito)) {
+      throw erroHttp(400, `A troca aceita somente iPhones a partir de ${modeloMinimoAceito}.`);
+    }
     const acessoToken = req.user ? null : crypto.randomBytes(32).toString('hex');
     const id = new mongoose.Types.ObjectId();
     const solicitacao = new TradeIn({
@@ -118,7 +125,10 @@ exports.exportarCsv = async (req, res) => {
 exports.obterConfiguracoes = async (req, res) => {
   try {
     const configuracao = await ConfiguracaoTroca.findOne({ chave: 'troca' }).lean();
-    res.json({ checklist: configuracao?.checklist || [] });
+    res.json({
+      checklist: configuracao?.checklist || [],
+      modeloMinimoAceito: configuracao?.modeloMinimoAceito || MODELO_MINIMO_TROCA_PADRAO
+    });
   } catch (erro) { responderErro(res, erro); }
 };
 
@@ -129,6 +139,13 @@ exports.atualizarConfiguracoes = async (req, res) => {
       checklist.some(item => typeof item !== 'string' || !item.trim() || item.trim().length > 200)) {
       throw erroHttp(400, 'Informe até 30 itens de checklist, cada um com 1 a 200 caracteres.');
     }
+    const atual = await ConfiguracaoTroca.findOne({ chave: 'troca' }).lean();
+    const modeloMinimoAceito = req.body?.modeloMinimoAceito === undefined
+      ? atual?.modeloMinimoAceito || MODELO_MINIMO_TROCA_PADRAO
+      : String(req.body.modeloMinimoAceito).trim();
+    if (!numeroMinimoIphone(modeloMinimoAceito)) {
+      throw erroHttp(400, 'Informe um modelo mínimo no formato iPhone 14.');
+    }
     const itens = checklist.map(item => item.trim());
     const normalizados = itens.map(item => item.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().replace(/\s+/g, ' '));
     if (new Set(normalizados).size !== normalizados.length) {
@@ -136,10 +153,10 @@ exports.atualizarConfiguracoes = async (req, res) => {
     }
     const configuracao = await ConfiguracaoTroca.findOneAndUpdate(
       { chave: 'troca' },
-      { $set: { checklist: itens }, $setOnInsert: { chave: 'troca' } },
+      { $set: { checklist: itens, modeloMinimoAceito }, $setOnInsert: { chave: 'troca' } },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     ).lean();
-    res.json({ sucesso: true, checklist: configuracao.checklist });
+    res.json({ sucesso: true, checklist: configuracao.checklist, modeloMinimoAceito: configuracao.modeloMinimoAceito });
   } catch (erro) { responderErro(res, erro); }
 };
 

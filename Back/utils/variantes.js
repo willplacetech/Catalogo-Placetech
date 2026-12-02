@@ -51,10 +51,12 @@ function identificarProduto(produto) {
   if (qualificador && !/nao ativado|sem lacre/.test(normalizar(qualificador[1]))) nome = `${nome} (${qualificador[1]})`;
   // Condição no nome não é parte do modelo, mas nunca misturamos Lacrado/CPO/Watch.
   const categoriaTexto = normalizar(`${produto.categoria} ${produto.nome}`);
+  const acessorio = /acessorios|accessories|magic keyboard|magic mouse|magic trackpad|apple pencil/.test(categoriaTexto);
   const categoria = /watch|garmin|fitbit|relogio/.test(categoriaTexto) ? 'Watch'
-    : /\bcpo\b|seminovo|recondicionado/.test(categoriaTexto) ? 'CPO' : 'Lacrado';
+    : /\bcpo\b|seminovo|recondicionado/.test(categoriaTexto) ? 'CPO'
+      : acessorio ? 'Acessórios' : 'Lacrado';
   nome = limpar(nome.replace(/\b(CPO|lacrados?|seminovos?|recondicionados?)\b/gi, ''));
-  const marca = produto.marca || (/iphone|ipad|apple|macbook|airpods|airtag/i.test(nome) ? 'Apple'
+  const marca = produto.marca || (/iphone|ipad|apple|macbook|airpods|airtag|magic keyboard|magic mouse|magic trackpad/i.test(nome) ? 'Apple'
     : /xiaomi|redmi|poco/i.test(nome) ? 'Xiaomi'
     : /samsung|galaxy/i.test(nome) ? 'Samsung'
     : /garmin/i.test(nome) ? 'Garmin' : /fitbit/i.test(nome) ? 'Fitbit' : 'Outras');
@@ -254,7 +256,8 @@ function filtrarProdutos(produtos, filtros = {}) {
       (!filtros.cor || normalizar(v.cor) === normalizar(filtros.cor)) &&
       (!filtros.capacidade || normalizar(v.capacidade) === normalizar(filtros.capacidade)));
     if (!variants.length) return [];
-    if (filtros.busca && !normalizar([produto.nome, produto.marca, produto.descricao, ...variants.map(v => `${v.cor} ${v.capacidade}`)].join(' ')).includes(normalizar(filtros.busca))) return [];
+    if (filtros.busca && !normalizar([produto.nome, produto.marca, produto.descricao, produto.categoria, produto.categoriaOriginal,
+      ...variants.map(v => `${v.cor} ${v.capacidade}`)].join(' ')).includes(normalizar(filtros.busca))) return [];
     return [resumirProduto({ ...produto, variants })];
   });
 }

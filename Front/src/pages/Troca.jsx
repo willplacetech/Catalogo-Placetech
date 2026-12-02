@@ -8,7 +8,7 @@ import api from '../services/api';
 import { useAuth } from '../context/auth';
 import FotoSlot, { FotoPreview } from '../components/FotosTroca';
 import { CAMPOS_CONTATO, CAMPOS_PASSOS, FOTOS_TROCA, dadosParaEnvio, modelosDoCatalogo,
-  opcoesDoModelo, validarFoto, validarImei } from '../utils/troca';
+  modelosIphoneElegiveis, opcoesDoModelo, validarFoto, validarImei } from '../utils/troca';
 import './Troca.css';
 import { lembrarTroca, retornoDaComparacao } from '../utils/comparar';
 
@@ -32,6 +32,7 @@ export default function Troca() {
   const [passo, setPasso] = useState(0);
   const [catalogo, setCatalogo] = useState({ modelos: [], carregando: true, erro: '' });
   const [checklist, setChecklist] = useState({ itens: [], erro: '' });
+  const [modeloMinimo, setModeloMinimo] = useState({ valor: '', carregando: true, erro: '' });
   const [tentativa, setTentativa] = useState(0);
   const [enviando, setEnviando] = useState(false);
   const [progresso, setProgresso] = useState(0);
@@ -45,7 +46,8 @@ export default function Troca() {
       ...(comparacao ? { modeloAparelho: params.get('modelo') || '', capacidade: params.get('capacidade') || '',
         cor: params.get('cor') || '', descricaoEstado: params.get('estado') || '' } : {}) }, mode: 'onTouched', shouldUnregister: false });
   const dados = useWatch({ control });
-  const modelo = catalogo.modelos.find(item => item.nome === dados.modeloAparelho);
+  const modelosAceitos = modelosIphoneElegiveis(catalogo.modelos, modeloMinimo.valor);
+  const modelo = modelosAceitos.find(item => item.nome === dados.modeloAparelho);
   const { capacidades, cores } = opcoesDoModelo(modelo, dados.capacidade);
   const fotos = dados.fotos || {};
   const totalFotos = FOTOS_TROCA.filter(({ campo }) => fotos[campo]).length;
@@ -66,9 +68,13 @@ export default function Troca() {
     const controle = new AbortController();
     api.get('/troca/configuracoes', { signal: controle.signal }).then(({ data }) => {
       setChecklist({ itens: Array.isArray(data.checklist) ? data.checklist : [], erro: '' });
+      setModeloMinimo({ valor: data.modeloMinimoAceito || '', carregando: false, erro: '' });
     }).catch(error => {
-      if (!controle.signal.aborted) setChecklist({ itens: [],
-        erro: error.response?.data?.error || 'Não foi possível carregar as orientações da troca.' });
+      if (!controle.signal.aborted) {
+        const erro = error.response?.data?.error || 'Não foi possível carregar as configurações da troca.';
+        setChecklist({ itens: [], erro });
+        setModeloMinimo({ valor: '', carregando: false, erro });
+      }
     });
     return () => controle.abort();
   }, []);
@@ -179,18 +185,22 @@ export default function Troca() {
             <fieldset className="troca-form-body" disabled={enviando}>
               <section className="troca-panel" hidden={passo !== 0} aria-label="Aparelho">
                 {catalogo.carregando && <p className="troca-notice" role="status">Carregando modelos do catálogo…</p>}
+                {modeloMinimo.carregando && <p className="troca-notice" role="status">Carregando os critérios de troca…</p>}
                 {catalogo.erro && <div className="troca-notice troca-notice-error" role="alert"><p>{catalogo.erro}</p>
                   <button type="button" onClick={reenviarCatalogo}>Tentar novamente</button></div>}
+                {modeloMinimo.erro && <p className="troca-notice troca-notice-error" role="alert">{modeloMinimo.erro}</p>}
                 <label className="troca-field" htmlFor="modeloAparelho">Modelo do aparelho <span>*</span>
-                  <input id="modeloAparelho" type="search" list="modelos-troca" placeholder="Busque seu modelo, ex.: iPhone 15"
-                    autoComplete="off" disabled={catalogo.carregando || Boolean(catalogo.erro)} {...atributos('modeloAparelho')}
+                  <input id="modeloAparelho" type="search" list="modelos-troca" placeholder={`Busque seu iPhone, a partir de ${modeloMinimo.valor || '…'}`}
+                    autoComplete="off" disabled={catalogo.carregando || Boolean(catalogo.erro) || modeloMinimo.carregando || Boolean(modeloMinimo.erro)} {...atributos('modeloAparelho')}
                     {...register('modeloAparelho', { required: 'Selecione o modelo do seu aparelho.',
-                      validate: valor => catalogo.modelos.some(item => item.nome === valor) || 'Selecione um modelo da lista do catálogo.',
+                      validate: valor => modelosAceitos.some(item => item.nome === valor) || `Selecione um iPhone da lista a partir de ${modeloMinimo.valor}.`,
                       onChange: () => { setValue('capacidade', ''); setValue('cor', ''); clearErrors(['capacidade', 'cor']); } })} />
                 </label>
-                <datalist id="modelos-troca">{catalogo.modelos.map(item => <option key={item.nome} value={item.nome} />)}</datalist>
+                <datalist id="modelos-troca">{modelosAceitos.map(item => <option key={item.nome} value={item.nome} />)}</datalist>
                 <ErroCampo nome="modeloAparelho" errors={errors} />
-                <p className="troca-help">Busque e selecione um dos modelos do nosso catálogo.</p>
+                {!catalogo.carregando && !catalogo.erro && !modeloMinimo.carregando && !modeloMinimo.erro && !modelosAceitos.length &&
+                  <p className="troca-notice troca-notice-error" role="status">Não há iPhones a partir de {modeloMinimo.valor} disponíveis para troca no catálogo.</p>}
+                <p className="troca-help">Aceitamos somente iPhones a partir de {modeloMinimo.valor || '…'}.</p>
                 <div className="troca-fields-row">
                   <div><label className="troca-field" htmlFor="capacidade">Capacidade <span>*</span>
                     <Controller control={control} name="capacidade" rules={{ required: 'Selecione a capacidade.',
@@ -206,7 +216,7 @@ export default function Troca() {
                       <option value="">Selecione a cor</option>{cores.map(valor => <option key={valor} value={valor}>{valor}</option>)}
                     </select>} /></label><ErroCampo nome="cor" errors={errors} /></div>
                 </div>
-                <div className="troca-inline-tip"><DevicePhoneMobileIcon /><p>Você encontra o modelo e a capacidade em <strong>Ajustes → Geral → Sobre</strong> no iPhone ou em <strong>Configurações → Sobre o telefone</strong> no Android.</p></div>
+                <div className="troca-inline-tip"><DevicePhoneMobileIcon /><p>Você encontra o modelo e a capacidade em <strong>Ajustes → Geral → Sobre</strong> no iPhone.</p></div>
               </section>
               <section className="troca-panel" hidden={passo !== 1} aria-label="Fotos do aparelho">
                 <div className="troca-photo-instructions"><p>Use boa iluminação e enquadre todo o aparelho. Os desenhos mostram o ângulo de cada foto.</p>

@@ -6,16 +6,18 @@ const ConfiguracaoTroca = require('../models/ConfiguracaoTroca');
 
 test('configuração do checklist é pública para leitura e somente admin pode atualizar', async t => {
   let checklist = ['Remova a capinha antes de fotografar'];
+  let modeloMinimoAceito = 'iPhone 14';
   let atualizacoes = 0;
   t.mock.method(ConfiguracaoTroca, 'findOne', filtro => {
     assert.deepEqual(filtro, { chave: 'troca' });
-    return { lean: async () => ({ checklist }) };
+    return { lean: async () => ({ checklist, modeloMinimoAceito }) };
   });
   t.mock.method(ConfiguracaoTroca, 'findOneAndUpdate', (filtro, atualizacao) => {
     atualizacoes++;
     assert.deepEqual(filtro, { chave: 'troca' });
     checklist = atualizacao.$set.checklist;
-    return { lean: async () => ({ checklist }) };
+    modeloMinimoAceito = atualizacao.$set.modeloMinimoAceito;
+    return { lean: async () => ({ checklist, modeloMinimoAceito }) };
   });
 
   const app = express();
@@ -33,18 +35,23 @@ test('configuração do checklist é pública para leitura e somente admin pode 
 
   const leitura = await fetch(base);
   assert.equal(leitura.status, 200);
-  assert.deepEqual(await leitura.json(), { checklist });
+  assert.deepEqual(await leitura.json(), { checklist, modeloMinimoAceito });
   assert.equal((await fetch(base, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ checklist: [] }) })).status, 401);
   assert.equal((await fetch(base, { method: 'PUT', headers: { ...cliente, 'Content-Type': 'application/json' },
     body: JSON.stringify({ checklist: [] }) })).status, 403);
 
-  const salvar = async itens => fetch(base, { method: 'PUT',
-    headers: { ...admin, 'Content-Type': 'application/json' }, body: JSON.stringify({ checklist: itens }) });
+  const salvar = async (itens, modelo = 'iPhone 15') => fetch(base, { method: 'PUT',
+    headers: { ...admin, 'Content-Type': 'application/json' }, body: JSON.stringify({ checklist: itens, modeloMinimoAceito: modelo }) });
   const resposta = await salvar(['  Retire a capinha  ', 'Fotografe o aparelho com boa iluminação']);
   assert.equal(resposta.status, 200);
-  assert.deepEqual((await resposta.json()).checklist, ['Retire a capinha', 'Fotografe o aparelho com boa iluminação']);
+  assert.deepEqual(await resposta.json(), {
+    sucesso: true,
+    checklist: ['Retire a capinha', 'Fotografe o aparelho com boa iluminação'],
+    modeloMinimoAceito: 'iPhone 15'
+  });
   assert.equal((await salvar(['Item repetido', ' item repetido '])).status, 400);
   assert.equal((await salvar(Array(31).fill('Item'))).status, 400);
+  assert.equal((await salvar([], 'Galaxy S24')).status, 400);
   assert.equal(atualizacoes, 1);
 });

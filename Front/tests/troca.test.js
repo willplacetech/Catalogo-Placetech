@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dadosParaEnvio, FOTOS_TROCA, LIMITE_FOTO, modelosDoCatalogo, opcoesDoModelo, validarConteudoFoto, validarFoto, validarImei } from '../src/utils/troca.js';
+import { dadosParaEnvio, FOTOS_TROCA, LIMITE_FOTO, modelosDoCatalogo, modelosIphoneElegiveis, opcoesDoModelo, validarConteudoFoto, validarFoto, validarImei } from '../src/utils/troca.js';
 
 test('fotos: exige arquivo, tipo suportado, conteúdo coerente e limite de 5 MB', async () => {
   assert.notEqual(validarFoto(null), true);
@@ -31,6 +31,18 @@ test('modelos usam o catálogo e não misturam cores entre capacidades', () => {
   assert.deepEqual(lista.map(item => item.nome), ['iPhone 14', 'iPhone 15']);
   assert.deepEqual(opcoesDoModelo(lista[1], '128GB'), { capacidades: ['128GB', '256GB', '1TB'], cores: ['Azul'] });
   assert.deepEqual(opcoesDoModelo(null), { capacidades: [], cores: [] });
+});
+
+test('troca filtra o catálogo para iPhones a partir da geração configurada', () => {
+  const modelos = modelosDoCatalogo([
+    { nome: 'iPhone 13', variants: [{ capacidade: '128GB', cor: 'Azul' }] },
+    { nome: 'iPhone 14', variants: [{ capacidade: '128GB', cor: 'Preto' }] },
+    { nome: 'iPhone 16e', variants: [{ capacidade: '128GB', cor: 'Preto' }] },
+    { nome: 'Magic Keyboard', variants: [{ capacidade: 'Padrão', cor: 'Branco' }] },
+    { nome: 'Galaxy S24', variants: [{ capacidade: '256GB', cor: 'Preto' }] }
+  ]);
+  assert.deepEqual(modelosIphoneElegiveis(modelos, 'iPhone 14').map(({ nome }) => nome), ['iPhone 14', 'iPhone 16e']);
+  assert.deepEqual(modelosIphoneElegiveis(modelos, 'iPhone inválido'), []);
 });
 
 test('envio usa multipart com as seis chaves da API e os dados de contato', () => {

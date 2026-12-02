@@ -73,6 +73,22 @@ test('filtros em cascata consideram somente combinações da mesma variante e se
   assert.equal(filtrarProdutos(produtos, { cor: 'Prata', capacidade: '256GB' }).length, 0);
 });
 
+test('busca e filtro Apple incluem acessórios Apple como Magic Keyboard', () => {
+  const [acessorio] = agruparProdutos([{
+    _id: '000000000000000000000088',
+    nome: 'Magic Keyboard com Teclado Numérico e Touch ID',
+    categoria: 'Acessórios',
+    preco: 1400,
+    disponivel: true
+  }]);
+
+  assert.equal(acessorio.marca, 'Apple');
+  assert.equal(acessorio.categoria, 'Acessórios');
+  assert.equal(filtrarProdutos([acessorio], { busca: 'Magic Keyboard' }).length, 1);
+  assert.equal(filtrarProdutos([acessorio], { busca: 'acessórios' }).length, 1);
+  assert.equal(filtrarProdutos([acessorio], { marca: 'Apple' }).length, 1);
+});
+
 test('pedido preserva variantes separadas, recalcula preço, agrega quantidades e aceita carrinhos antigos', () => {
   const legados = produtosMatriz();
   const [produto] = agruparProdutos(legados);

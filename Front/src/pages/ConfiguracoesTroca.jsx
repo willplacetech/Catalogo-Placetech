@@ -10,6 +10,7 @@ const LIMITE_CARACTERES = 200;
 export default function ConfiguracoesTroca() {
   const [resultado, setResultado] = useState({ checklist: [], carregando: true, erro: '' });
   const [itens, setItens] = useState([]);
+  const [modeloMinimoAceito, setModeloMinimoAceito] = useState('iPhone 14');
   const [salvando, setSalvando] = useState(false);
   const [erroSalvar, setErroSalvar] = useState('');
   const [aviso, setAviso] = useState('');
@@ -20,6 +21,7 @@ export default function ConfiguracoesTroca() {
       .then(({ data }) => {
         const checklist = Array.isArray(data.checklist) ? data.checklist : [];
         setItens(checklist);
+        setModeloMinimoAceito(data.modeloMinimoAceito || 'iPhone 14');
         setResultado({ checklist, carregando: false, erro: '' });
       })
       .catch(error => {
@@ -42,10 +44,11 @@ export default function ConfiguracoesTroca() {
     setAviso('');
     try {
       const checklist = itens.map(item => item.trim());
-      const { data } = await api.put('/troca/configuracoes', { checklist });
+      const { data } = await api.put('/troca/configuracoes', { checklist, modeloMinimoAceito });
       setItens(data.checklist);
+      setModeloMinimoAceito(data.modeloMinimoAceito);
       setResultado(atual => ({ ...atual, checklist: data.checklist }));
-      setAviso('Checklist da troca salvo. Ele já está disponível no cadastro do cliente.');
+      setAviso('Configurações da troca salvas e disponíveis no cadastro do cliente.');
     } catch (error) {
       setErroSalvar(error.response?.data?.error || 'Não foi possível salvar o checklist. Tente novamente.');
     } finally {
@@ -53,15 +56,23 @@ export default function ConfiguracoesTroca() {
     }
   };
 
-  return <LayoutAdmin titulo="Configurações" subtitulo="Configure as orientações exibidas no cadastro de troca">
+  return <LayoutAdmin titulo="Configurações" subtitulo="Defina os modelos aceitos e as orientações exibidas no cadastro de troca">
     <section className="trocas-admin">
       <div className="trocas-titulo"><div><span className="trocas-eyebrow">EXPERIÊNCIA DE TROCA</span>
-        <h1>Checklist do cliente</h1>
+        <h1>Configurações da troca</h1>
         <p>Os itens cadastrados aparecem para o cliente na etapa de confirmação da troca.</p>
       </div></div>
       {resultado.carregando ? <p className="trocas-box" role="status">Carregando configurações…</p> : <>
         {resultado.erro && <div className="trocas-erro" role="alert"><p>{resultado.erro}</p></div>}
         {!resultado.erro && <form className="trocas-box" onSubmit={salvar}>
+          <label className="config-troca-item" htmlFor="modeloMinimoAceito">
+            <span>Modelo mínimo aceito</span>
+            <input id="modeloMinimoAceito" type="text" required pattern="iPhone\s+[0-9]{1,2}"
+              title="Informe um modelo base, por exemplo: iPhone 14" value={modeloMinimoAceito}
+              onChange={event => { setModeloMinimoAceito(event.target.value); setAviso(''); }}
+              placeholder="Ex.: iPhone 14" />
+          </label>
+          <p className="trocas-muted">A troca aceita somente iPhones desta geração ou mais recentes.</p>
           <p className="trocas-muted">Cadastre até {LIMITE_ITENS} orientações curtas. Cada item pode ter até {LIMITE_CARACTERES} caracteres.</p>
           <div className="config-troca-itens">
             {itens.map((item, indice) => <label className="config-troca-item" key={indice}>
@@ -83,7 +94,7 @@ export default function ConfiguracoesTroca() {
                 setAviso('');
               }}><PlusIcon /> Adicionar item</button>
             <button type="submit" className="trocas-btn" disabled={salvando}>
-              {salvando ? 'Salvando…' : 'Salvar checklist'}
+              {salvando ? 'Salvando…' : 'Salvar configurações'}
             </button>
           </div>
           {erroSalvar && <p className="trocas-erro" role="alert">{erroSalvar}</p>}

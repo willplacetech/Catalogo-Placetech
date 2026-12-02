@@ -5,6 +5,13 @@ const ConfiguracaoTrocaSchema = new mongoose.Schema({
   checklist: {
     type: [{ type: String, trim: true, maxlength: 200 }],
     default: []
+  },
+  modeloMinimoAceito: {
+    type: String,
+    trim: true,
+    default: 'iPhone 14',
+    maxlength: 20,
+    match: /^iPhone\s+\d{1,2}$/i
   }
 }, { timestamps: true });
 

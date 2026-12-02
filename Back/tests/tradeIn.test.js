@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
 const TradeIn = require('../models/TradeIn');
 const { imeiValido } = require('../utils/imei');
+const { numeroMinimoIphone, iphoneElegivel } = require('../utils/modeloIphone');
 
 const dadosValidos = () => ({
   nome: 'Cliente teste', email: 'CLIENTE@example.com', telefone: '11999999999',
@@ -17,6 +18,15 @@ test('IMEI exige 15 dígitos e checksum Luhn correto', () => {
   for (const imei of ['490154203237519', '49015420323751', '4901542032375180', '49015420323751x', ' 490154203237518', 490154203237518, null]) {
     assert.equal(imeiValido(imei), false);
   }
+});
+
+test('troca aceita somente gerações iPhone iguais ou acima do mínimo configurado', () => {
+  assert.equal(numeroMinimoIphone('iPhone 14'), 14);
+  assert.equal(numeroMinimoIphone('Galaxy S24'), null);
+  assert.equal(iphoneElegivel('iPhone 14 Pro Max', 'iPhone 14'), true);
+  assert.equal(iphoneElegivel('iPhone 16e', 'iPhone 14'), true);
+  assert.equal(iphoneElegivel('iPhone 13', 'iPhone 14'), false);
+  assert.equal(iphoneElegivel('Galaxy S24', 'iPhone 14'), false);
 });
 
 test('schema valida contato de visitante, seis URLs, status e índice único', async () => {
