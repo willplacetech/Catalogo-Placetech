@@ -54,7 +54,8 @@ def validar_imagem_ifonte(url: str) -> bool:
         from urllib.parse import urlparse
         u = urlparse(url)
         return u.scheme == 'https' and u.hostname == 'cbtxozpvwesjbbqeefmb.supabase.co' and u.path.startswith('/storage/v1/object/public/produtos/')
-    except:
+    except Exception as e:
+        logger.error(f"Erro ao validar imagem iFonte: {e}")
         return False
 
 
@@ -71,63 +72,70 @@ async def fetch_pagina(url: str, cliente: httpx.AsyncClient) -> str:
         return ""
 
 
+def extrair_nome_produto(el) -> Optional[str]:
+    """Extrai o nome do produto de um elemento HTML."""
+    nome_elem = el.select_one('.name, .product-name, h3, h4') or el.find(['h3', 'h4', 'h2'])
+    return nome_elem.get_text(strip=True) if nome_elem else None
+
+def extrair_id_produto(el) -> str:
+    """Extrai o ID do produto da URL do link."""
+    link = el.select_one('a') or el.find('a')
+    if not link or not link.get('href'):
+        return ''
+    href = link['href']
+    id_match = re.search(r'[?&]id=([^&]+)', href)
+    if id_match:
+        return id_match.group(1)
+    id_match2 = re.search(r'/produto/([^/]+)', href)
+    if id_match2:
+        return id_match2.group(1)
+    return ''
+
+def extrair_imagem_produto(el) -> tuple:
+    """Extrai e valida a imagem do produto."""
+    img_elem = el.select_one('img.product-image, img') or el.find('img')
+    imagem = img_elem['src'] if img_elem and img_elem.get('src') else ''
+    img_valida = validar_imagem_ifonte(imagem) if imagem else False
+    return imagem, img_valida
+
+def extrair_preco_produto(el) -> float:
+    """Extrai o preço do produto."""
+    preco_elem = el.select_one('.price, .product-price, .current-price') or el.find(class_=lambda x: x and 'price' in x.lower())
+    preco = 0
+    if preco_elem:
+        preco_texto = preco_elem.get_text()
+        preco_num = re.sub(r'[^\d.,]', '', preco_texto)
+        try:
+            preco = float(preco_num.replace(',', '.'))
+        except:
+            preco = 0
+    return preco
+
 def parse_html_lista(html: str, marca_busca: str) -> List[Dict]:
     """Parseia o HTML da página de lista da iFonte"""
     soup = BeautifulSoup(html, 'html.parser')
     produtos = []
     
-    # Procurar por elementos de produto - estrutura baseada na observação do sistema
-    # O site iFonte tem produtos com class="product" ou similar
+    # Procurar por elementos de produto
     product_elements = soup.select('.product, .produto, .item-product') or soup.find_all('div', class_=lambda x: x and 'product' in x.lower())
     
     if not product_elements:
-        # Fallback: tentar encontrar por padrão de nome de produto
         product_elements = soup.find_all(['div', 'article'], class_=True)
     
     for el in product_elements:
         try:
-            # Tentar extrair nome do produto
-            nome_elem = el.select_one('.name, .product-name, h3, h4') or el.find(['h3', 'h4', 'h2'])
-            nome = nome_elem.get_text(strip=True) if nome_elem else None
-            
+            nome = extrair_nome_produto(el)
             if not nome:
                 continue
             
-            # Classificar marca
             marca = classificar_marca(nome)
             if marca_busca and marca != marca_busca:
                 continue
             
-            # Extrair ID/URL do produto
-            link = el.select_one('a') or el.find('a')
-            source_product_id = ''
-            if link and link.get('href'):
-                # Extrair ID da URL
-                href = link['href']
-                id_match = re.search(r'[?&]id=([^&]+)', href)
-                if id_match:
-                    source_product_id = id_match.group(1)
-                else:
-                    # Tentar extrair do path
-                    id_match2 = re.search(r'/produto/([^/]+)', href)
-                    if id_match2:
-                        source_product_id = id_match2.group(1)
+            source_product_id = extrair_id_produto(el)
+            imagem, img_valida = extrair_imagem_produto(el)
             
-            # Extrair imagem
-            img_elem = el.select_one('img.product-image, img') or el.find('img')
-            imagem = img_elem['src'] if img_elem and img_elem.get('src') else ''
-            img_valida = validar_imagem_ifonte(imagem) if imagem else False
-            
-            # Extrair preço
-            preco_elem = el.select_one('.price, .product-price, .current-price') or el.find(class_=lambda x: x and 'price' in x.lower())
-            preco = 0
-            if preco_elem:
-                preco_texto = preco_elem.get_text()
-                preco_num = re.sub(r'[^\d.,]', '', preco_texto)
-                try:
-                    preco = float(preco_num.replace(',', '.'))
-                except:
-                    preco = 0
+            preco = extrair_preco_produto(el)
             
             produtos.append({
                 'sourceProductId': source_product_id,

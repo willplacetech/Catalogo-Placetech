@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { moeda } from '../utils/variantes';
 import { produtosMaisRecentes } from '../utils/catalogoDestaques';
@@ -5,13 +6,20 @@ import ImagemProduto from './ImagemProduto';
 
 const LIMITE_DESTAQUES = 12;
 
-function ProdutoDestaque({ produto, query, textoAtualizacao }) {
+function ProdutoDestaque({ produto, query, textoAtualizacao, indice, total, duplicado = false }) {
   const detalhe = `/produto/${produto._id}${query ? `?${query}` : ''}`;
   const imagem = produto.variants?.flatMap(variante => variante.imagens || [])[0] ||
     produto.imagem || produto.galeria?.[0];
 
   return (
-    <article className="catalog-feature-slide" role="listitem">
+    <article
+      className="catalog-feature-slide"
+      role="group"
+      aria-roledescription="slide"
+      aria-label={`${indice + 1} de ${total}`}
+      aria-hidden={duplicado || undefined}
+      inert={duplicado || undefined}
+    >
       <div className="catalog-feature-copy">
         <span className="catalog-feature-eyebrow">Atualizados recentemente</span>
         <h2>{produto.nome}</h2>
@@ -39,27 +47,33 @@ function ProdutoDestaque({ produto, query, textoAtualizacao }) {
   );
 }
 
-function GrupoProdutos({ produtos, query, textoAtualizacao, duplicado = false }) {
-  return (
-    <div className="catalog-marquee-group" role="list" aria-hidden={duplicado || undefined} inert={duplicado || undefined}>
-      {produtos.map(produto => (
-        <ProdutoDestaque
-          key={produto._id || produto.nome}
-          produto={produto}
-          query={query}
-          textoAtualizacao={textoAtualizacao}
-        />
-      ))}
-    </div>
-  );
-}
-
 export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtualizacao }) {
   const destaques = produtosMaisRecentes(produtos, LIMITE_DESTAQUES);
-  const larguraDoSlide = typeof window === 'undefined'
-    ? 1200
-    : Math.min(window.innerWidth, 1600) - 32;
-  const duracaoPorSlide = Math.max(6, larguraDoSlide / 52);
+  const [indiceAtual, setIndiceAtual] = useState(0);
+  const [transicaoAtiva, setTransicaoAtiva] = useState(true);
+
+  useEffect(() => {
+    if (destaques.length < 2) return undefined;
+
+    const temporizador = window.setInterval(() => {
+      setIndiceAtual(indice => Math.min(indice + 1, destaques.length));
+    }, 4000);
+    return () => window.clearInterval(temporizador);
+  }, [destaques.length]);
+
+  const finalizarTransicao = event => {
+    if (
+      event.target !== event.currentTarget ||
+      event.propertyName !== 'transform' ||
+      indiceAtual < destaques.length
+    ) return;
+
+    setTransicaoAtiva(false);
+    setIndiceAtual(0);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setTransicaoAtiva(true));
+    });
+  };
 
   if (destaques.length < 2) return null;
 
@@ -78,14 +92,26 @@ export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtual
         aria-label="Produtos atualizados recentemente"
       >
         <div
-          className="catalog-marquee-track"
-          style={{ '--marquee-duration': `${destaques.length * duracaoPorSlide}s` }}
+          className={`catalog-marquee-track${transicaoAtiva ? '' : ' is-resetting'}`}
+          style={{ transform: `translateX(-${Math.min(indiceAtual, destaques.length) * 100}%)` }}
+          onTransitionEnd={finalizarTransicao}
         >
-          <GrupoProdutos produtos={destaques} query={query} textoAtualizacao={textoAtualizacao} />
-          <GrupoProdutos
-            produtos={destaques}
+          {destaques.map((produto, indice) => (
+            <ProdutoDestaque
+              key={produto._id || produto.nome}
+              produto={produto}
+              query={query}
+              textoAtualizacao={textoAtualizacao}
+              indice={indice}
+              total={destaques.length}
+            />
+          ))}
+          <ProdutoDestaque
+            produto={destaques[0]}
             query={query}
             textoAtualizacao={textoAtualizacao}
+            indice={0}
+            total={destaques.length}
             duplicado
           />
         </div>

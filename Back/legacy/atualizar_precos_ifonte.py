@@ -55,7 +55,8 @@ def validar_imagem(url):
         from urllib.parse import urlparse
         u = urlparse(url)
         return u.scheme == 'https' and u.hostname == HOST_IMAGENS and u.path.startswith('/storage/v1/object/public/produtos/')
-    except:
+    except Exception as e:
+        logger.error(f"Erro ao validar imagem: {e}")
         return False
 
 

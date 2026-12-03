@@ -25,10 +25,18 @@ function uploadTroca(req, res, next) {
   if (!req.is('multipart/form-data')) return res.status(415).json({ sucesso: false, error: 'Envie multipart/form-data com as seis fotos' });
   receber(req, res, erro => {
     if (erro) {
-      const mensagem = erro.code === 'LIMIT_FILE_SIZE' ? 'Cada foto deve ter no máximo 5 MB'
-        : erro instanceof multer.MulterError ? 'Upload inválido: envie uma foto por campo e respeite os limites do formulário'
-          : erro.status ? erro.message : 'Não foi possível receber as fotos';
-      return res.status(erro.code === 'LIMIT_FILE_SIZE' ? 413 : erro.status || 400).json({ sucesso: false, error: mensagem });
+      let mensagem;
+      if (erro.code === 'LIMIT_FILE_SIZE') {
+        mensagem = 'Cada foto deve ter no máximo 5 MB';
+      } else if (erro instanceof multer.MulterError) {
+        mensagem = 'Upload inválido: envie uma foto por campo e respeite os limites do formulário';
+      } else if (erro.status) {
+        mensagem = erro.message;
+      } else {
+        mensagem = 'Não foi possível receber as fotos';
+      }
+      const status = erro.code === 'LIMIT_FILE_SIZE' ? 413 : erro.status || 400;
+      return res.status(status).json({ sucesso: false, error: mensagem });
     }
     if (CAMPOS_FOTOS.some(campo => !req.files?.[campo]?.[0])) return res.status(400).json({ sucesso: false, error: `Envie as seis fotos: ${CAMPOS_FOTOS.join(', ')}` });
     for (const campo of CAMPOS_FOTOS) {

@@ -1,10 +1,14 @@
 const mongoose = require('mongoose');
 const { imeiValido } = require('../utils/imei');
+const logger = require('../utils/logger');
 
 const contatoObrigatorio = function () { return !this.userId; };
 const urlFoto = valor => {
   try { return ['http:', 'https:'].includes(new URL(valor).protocol); }
-  catch { return false; }
+  catch (e) {
+    logger.error(`Erro ao validar URL da foto: ${e.message}`);
+    return false;
+  }
 };
 const foto = () => ({ type: String, required: true, maxlength: 2048, validate: { validator: urlFoto, message: 'Foto deve ser uma URL HTTP/HTTPS.' } });
 
