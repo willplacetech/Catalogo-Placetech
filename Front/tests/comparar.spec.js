@@ -176,7 +176,7 @@ test('catálogo oferece recuperação quando a busca não encontra aparelhos', a
   await expect(page).toHaveURL('/');
 });
 
-test('catálogo exibe um produto por vez em tela cheia e mantém todos na grade', async ({ page }) => {
+test('catálogo exibe um produto por vez com largura responsiva e mantém todos na grade', async ({ page }) => {
   const catalogoComImagem = produtos.map((produto, indice) => (
     indice === 0 ? { ...produto, imagem: '/LogoEscrthinny.jpg' } : produto
   ));
@@ -194,10 +194,15 @@ test('catálogo exibe um produto por vez em tela cheia e mantém todos na grade'
   await expect(page.locator('.pt-header .pt-wordmark--escuro')).toHaveCSS('border-radius', '999px');
   await expect(page.locator('.catalog-page footer .pt-wordmark--escuro')).toHaveCSS('border-radius', '999px');
 
-  const larguraViewport = await page.evaluate(() => window.innerWidth);
-  const larguraFaixa = await trilha.evaluate(elemento => Math.round(elemento.getBoundingClientRect().width));
-  expect(larguraFaixa).toBeGreaterThanOrEqual(larguraViewport - 40);
-  expect(larguraFaixa).toBeLessThanOrEqual(larguraViewport);
+  const larguraBanner = await destaques.evaluate(elemento => elemento.getBoundingClientRect().width);
+  const dimensoesViewport = await page.evaluate(() => ({ largura: window.innerWidth }));
+  if (dimensoesViewport.largura > 820) {
+    expect(larguraBanner).toBeLessThanOrEqual(dimensoesViewport.largura * 0.61);
+    expect(larguraBanner).toBeGreaterThanOrEqual(dimensoesViewport.largura * 0.5);
+  } else {
+    expect(larguraBanner).toBeGreaterThanOrEqual(dimensoesViewport.largura * 0.9);
+    expect(larguraBanner).toBeLessThanOrEqual(dimensoesViewport.largura);
+  }
   await expect(trilha).not.toContainText('Pausar movimento');
 
   const imagem = destaques.locator('.catalog-feature-product-image').first();
