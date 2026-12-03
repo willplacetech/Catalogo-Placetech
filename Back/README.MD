@@ -40,6 +40,8 @@ Produtos existentes com correspondência exata de modelo/variante recebem soment
 
 `--allow-partial` é opt-in e a primeira execução permanece em prévia. Ele pode aplicar apenas produtos revalidados individualmente após divergência de cobertura ou falhas de coleta (`COLLECTION_FAILED`, `RESULT_LIMIT` ou `COVERAGE_INCOMPLETE`), e continua tentando as marcas seguintes. A gravação exige ao menos um produto validado e falhas explícitas; produtos ambíguos ou inválidos não são aplicados. A execução fica marcada como parcial e não implica que a lista esteja completa. HTTP 429 e bloqueios da origem continuam impedindo todas as gravações. A aplicação usa o MongoDB do catálogo, mantendo alterações em rascunhos para revisão; não chama API da iFonte nem altera `produtos.json`. Confira a prévia antes de usar `ifonte:sync:apply`.
 
+Quando a coleta agendada do GitHub valida o snapshot mas a API Render falha, o workflow guarda o payload por sete dias. A recuperação reenvia o mesmo snapshot, sem nova coleta; o fallback local continua sendo prévia primeiro e aplicação explícita. Consulte [o plano de contingência iFonte](./docs/desbloqueio-pipeline-ifonte.md) para os três níveis e critérios de parada.
+
 #### Obscura como mecanismo opcional do navegador
 
 O coletor também pode usar o [Obscura oficial](https://github.com/h4ckf0r0day/obscura/releases) por CDP, sem alterar os passos de navegação do crawler. Playwright continua sendo o padrão; instale o binário Obscura padrão (não `-stealth`) e selecione-o com `IFONTE_BROWSER_ENGINE=obscura`. `OBSCURA_BIN` pode apontar para o executável quando não estiver no `PATH`. O adaptador inicia `obscura serve` em uma porta local aleatória e usa `--obey-robots`; não ativa `--stealth`, proxy ou fingerprint spoofing.

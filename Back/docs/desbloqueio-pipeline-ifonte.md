@@ -4,9 +4,10 @@ Fluxo: GitHub Actions coleta a interface pública → `POST /api/ifonte/snapshot
 
 ## Estado atual (evidência)
 
-- `POST https://back-ka2g.onrender.com/api/ifonte/snapshot` retorna `404 Cannot POST /api/ifonte/snapshot`; `/api/ifonte/diagnostics` também retorna 404. O build do backend no Render é anterior às rotas iFonte presentes no `server.js` local.
-- `produtos.json` está com `products: []`: o snapshot só é salvo quando a API confirma `status: completed`.
-- Suíte local: 147 testes aprovados / 1 falha conhecida (`tests/iniciarServidor.test.js` depende de `utils/iniciarServidor.js` ausente).
+- Em 2026-12-03, um POST sem credenciais a `/api/ifonte/snapshot` respondeu `401 Token de sincronização inválido ou ausente.`. Isso confirma que a rota e o middleware de autenticação respondem no Render; não confirma que o token do GitHub coincida nem que uma gravação funcione.
+- A coleta local de 2026-12-02 terminou com 279 produtos processados, cobertura completa e zero falhas. O modo local `--allow-partial` grava diretamente no MongoDB; não é o mesmo fluxo que o monitor do GitHub.
+- O workflow principal coleta pela interface pública e envia snapshots completos para a API PlaceTech. Se a coleta completa passar, mas a API falhar, agora preserva o payload por sete dias para replay sem nova coleta.
+- `render.yaml` deste repositório declara somente o serviço `front`; o backend `back-ka2g.onrender.com` é gerenciado separadamente no painel do Render.
 - Os scripts legados que chamavam a RPC interna da iFonte foram arquivados em `Back/legacy/`.
 
 ## Fase A — Render (backend `back-ka2g.onrender.com`)
@@ -29,15 +30,15 @@ Fluxo: GitHub Actions coleta a interface pública → `POST /api/ifonte/snapshot
 
 ### A3. Conferir o deploy (sem enviar segredo)
 
-`POST https://back-ka2g.onrender.com/api/ifonte/snapshot` com corpo `{}`:
+`POST https://back-ka2g.onrender.com/api/ifonte/snapshot` com corpo `{}` e sem token é uma verificação não destrutiva da rota:
 
 | Resposta | Significado | Ação |
 |---|---|---|
-| 404 `Cannot POST` | Build ainda antigo | Repetir A1 |
+| 404 `Cannot POST` | Build ainda antigo ou rota não publicada | Repetir A1 |
 | 503 "Autenticação da sincronização iFonte não está configurada." | `IFONTE_SYNC_TOKEN` ausente no Render | Adicionar a variável (A2) |
 | 401 "Token de sincronização inválido ou ausente." | Token configurado; o valor do Actions diverge | Igualar Render × GitHub Secret (B2) |
 
-O plano free do Render entra em cold start (30–60 s). Se a submissão do Actions der timeout em 60 s, aumente `AbortSignal.timeout(60000)` em `Back/scripts/monitor-ifonte-github.js` para `120000`.
+O plano free do Render pode entrar em cold start. A submissão do Actions aguarda até 120 segundos; não repita a coleta para contornar um timeout de entrega.
 
 ## Fase B — GitHub Actions (repositório `willplacetech/Catalogo-Placetech`)
 
@@ -67,6 +68,14 @@ O plano free do Render entra em cold start (30–60 s). Se a submissão do Actio
 - Após o preview validado, deixar o job `scheduled-monitor` rodar no cron.
 - Falhas `RATE_LIMITED`, `COVERAGE_INCOMPLETE` e `INVALID_PRODUCT` continuam **sem gravar nada**; o `produtos.json` e os rascunhos só avançam quando a API confirma `completed`.
 
+### B6. Recuperar falha de entrega sem coletar novamente
+
+1. Se o job `Monitor iFonte` falhar depois de validar a coleta completa, confirme que o artefato `ifonte-delivery-<run_id>` foi anexado. A coleta incompleta/429 não produz esse artefato.
+2. Corrija a causa no Render antes do replay: `404` exige deploy da API; `401/503` exige conferir token/configuração; `400` de nome/marca exige atualizar a validação do backend. Não reproduza um payload rejeitado sem corrigir o backend.
+3. Execute `Replay iFonte snapshot` informando o ID do run com falha. O workflow verifica que o run pertence a `Monitor iFonte`, baixa o artefato, reenvia o mesmo snapshot e só atualiza `produtos.json` após a API confirmar `completed`.
+
+O artefato contém apenas o snapshot validado e cobertura; não contém o token. Ele expira em sete dias. A repetição da entrega não faz nova navegação na iFonte. Os workflows de coleta e replay compartilham um grupo de concorrência para evitar gravações simultâneas.
+
 ## Fase C — Segurança
 
 1. Rotacionar `MONGODB_URI` no Atlas: criar novo usuário/senha, atualizar o env do Render e revogar o usuário antigo. `Back/.env` já está no `.gitignore`; nunca commitá-lo.
@@ -75,9 +84,10 @@ O plano free do Render entra em cold start (30–60 s). Se a submissão do Actio
 
 ## Fase D — Verificação local
 
-1. `cd Back; npm test` → esperado: 147 aprovados; a única falha deve continuar sendo `iniciarServidor.test.js` até a correção do gate de inicialização.
-2. Coleta local somente em prévia: `npm run ifonte:sync` (sem `--apply`); exige `MONGODB_URI` local e Playwright instalado. Revisar o comparativo antes de qualquer `ifonte:sync:apply`.
-3. Itens faltantes: usar "Recuperar produtos ausentes" no admin (preview → revisão → sync), com escopo abaixo de 20 resultados.
+1. `cd Back; npm test` → a suíte completa deve passar. Na validação desta implementação: 161 testes aprovados, zero falhas.
+2. Fallback local: primeiro executar `npm run ifonte:sync -- --allow-partial --comparison=ifonte-comparativo.json` (prévia); exige `MONGODB_URI` local e Playwright instalado. Revisar candidatos, contagens e falhas antes de aplicar.
+3. Se a prévia tiver produtos validados e não houver HTTP 429/bloqueio, aplicar com `npm run ifonte:sync:apply -- --allow-partial`. Conferir o status e os totais no resultado/histórico; não considerar apenas o código de saída.
+4. Itens faltantes: usar "Recuperar produtos ausentes" no admin (preview → revisão → sync), com escopo abaixo de 20 resultados.
 
 ## Solução de problemas
 
@@ -90,7 +100,8 @@ O plano free do Render entra em cold start (30–60 s). Se a submissão do Actio
 | Log `RATE_LIMITED` / HTTP 429 | Limite da interface pública | Não insistir nem criar retry agressivo; encerrar e aguardar o próximo horário; usar preview manual com escopo pequeno; proibido stealth/proxy/contorno |
 | `COVERAGE_INCOMPLETE` / divergência de cobertura | Leiaute ou filtro da vitrine mudou; união de aliases divergiu do catálogo por categorias | Revisar seletores em `ifontePublicCrawler.js` e aliases em `CONSULTAS_MARCA` |
 | Job verde mas `produtos.json` vazio | API não confirmou `completed` | Conferir histórico iFonte no admin e logs do Render |
-| Timeout na submissão do snapshot | Cold start do Render acima dos 60 s | A3: aumentar `AbortSignal.timeout` |
+| Timeout na submissão do snapshot | Cold start ou indisponibilidade da API | Usar o artefato e o workflow `Replay iFonte snapshot`; não coletar de novo |
+| Workflow falha e não há artefato | Coleta incompleta/429, validação falhou antes do POST ou não houve payload íntegro | Conferir o diagnóstico; não usar replay; seguir para prévia local apenas se não houver 429/bloqueio |
 
 ## O que não resolve o pipeline
 

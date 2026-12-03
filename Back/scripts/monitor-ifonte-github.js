@@ -112,6 +112,29 @@ async function salvarSnapshotAtomico(caminhoSnapshot, snapshot) {
   }
 }
 
+async function salvarEntregaAtomica(caminhoEntrega, entrega) {
+  const diretorio = path.dirname(caminhoEntrega);
+  const temporario = `${caminhoEntrega}.${process.pid}.${randomUUID()}.tmp`;
+  let salvo = false;
+  await fs.mkdir(diretorio, { recursive: true });
+  try {
+    await fs.writeFile(temporario, `${JSON.stringify(entrega, null, 2)}\n`, {
+      encoding: 'utf8',
+      flag: 'wx'
+    });
+    await fs.rename(temporario, caminhoEntrega);
+    salvo = true;
+  } finally {
+    if (!salvo) {
+      try {
+        await fs.unlink(temporario);
+      } catch (erro) {
+        if (erro.code !== 'ENOENT') throw erro;
+      }
+    }
+  }
+}
+
 async function escreverResumo({ texto, caminhoResumo }) {
   if (!caminhoResumo || !texto) return;
   await fs.appendFile(caminhoResumo, texto, 'utf8');
@@ -128,7 +151,7 @@ async function requisitarEndpoint(endpoint, payload, { token, fetchImpl = fetch 
     },
     body: JSON.stringify(payload),
     redirect: 'error',
-    signal: AbortSignal.timeout(60000)
+    signal: AbortSignal.timeout(120000)
   });
   if (!resposta.ok) {
     let detalhe = '';
@@ -198,6 +221,7 @@ async function executarMonitoramento({
   requisitarApi,
   reportarDiagnostico,
   caminhoSnapshot,
+  caminhoEntrega,
   caminhoResumo = process.env.GITHUB_STEP_SUMMARY
 }) {
   if (!coletor || typeof coletor.listarMarca !== 'function') {
@@ -206,6 +230,9 @@ async function executarMonitoramento({
   if (typeof requisitarApi !== 'function') throw new Error('Cliente da API iFonte é obrigatório.');
   if (typeof caminhoSnapshot !== 'string' || !caminhoSnapshot) {
     throw new Error('Caminho do snapshot é obrigatório.');
+  }
+  if (caminhoEntrega !== undefined && (typeof caminhoEntrega !== 'string' || !caminhoEntrega)) {
+    throw new Error('Caminho do artefato de entrega inválido.');
   }
 
   const anterior = await lerSnapshotAnterior(caminhoSnapshot);
@@ -256,9 +283,30 @@ async function executarMonitoramento({
   }
 
   const diferenca = compararSnapshots(anterior, snapshot);
-  const resposta = await requisitarApi({ snapshot, cobertura });
-  if (resposta?.sucesso !== true || resposta.execucao?.status !== 'completed') {
-    throw new Error('A API iFonte não confirmou a aplicação completa do snapshot.');
+  let resposta;
+  try {
+    resposta = await requisitarApi({ snapshot, cobertura });
+    if (resposta?.sucesso !== true || resposta.execucao?.status !== 'completed') {
+      throw new Error('A API do catálogo não confirmou a aplicação completa do snapshot.');
+    }
+  } catch (erroEntrega) {
+    if (caminhoEntrega) {
+      try {
+        await salvarEntregaAtomica(caminhoEntrega, {
+          version: 1,
+          createdAt: new Date().toISOString(),
+          ...(process.env.GITHUB_RUN_ID ? { sourceRunId: process.env.GITHUB_RUN_ID } : {}),
+          snapshot,
+          cobertura
+        });
+      } catch (erroArtefato) {
+        throw new Error(
+          `${erroEntrega.message}; não foi possível preservar snapshot para replay: ${erroArtefato.message}`,
+          { cause: erroEntrega }
+        );
+      }
+    }
+    throw erroEntrega;
   }
 
   if (diferenca.mudou) {
@@ -295,7 +343,10 @@ async function main() {
       }, config),
       caminhoSnapshot: process.env.IFONTE_SNAPSHOT_PATH
         ? path.resolve(process.env.IFONTE_SNAPSHOT_PATH)
-        : path.resolve(__dirname, '../../produtos.json')
+        : path.resolve(__dirname, '../../produtos.json'),
+      ...(process.env.IFONTE_DELIVERY_PATH
+        ? { caminhoEntrega: path.resolve(process.env.IFONTE_DELIVERY_PATH) }
+        : {})
     });
     console.log(JSON.stringify({
       snapshotChanged: resultado.snapshotChanged,
@@ -324,5 +375,8 @@ module.exports = {
   requisitarSnapshot,
   requisitarDiagnostico,
   dadosDiagnostico,
-  salvarSnapshotAtomico
+  lerSnapshotAnterior,
+  escreverResumo,
+  salvarSnapshotAtomico,
+  salvarEntregaAtomica
 };

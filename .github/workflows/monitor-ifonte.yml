@@ -55,9 +55,10 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: monitor-ifonte-public
+  group: ifonte-public-pipeline
   cancel-in-progress: false
 
 jobs:
@@ -66,6 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -99,13 +101,38 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Scrape public catalog and submit snapshot
+        id: monitor
         working-directory: Back
         env:
           IFONTE_API_URL: ${{ vars.IFONTE_API_URL }}
           IFONTE_SYNC_TOKEN: ${{ secrets.IFONTE_SYNC_TOKEN }}
           IFONTE_BROWSER_ENGINE: ${{ vars.IFONTE_BROWSER_ENGINE }}
           IFONTE_POLITE_DELAY_MS: '1800'
+          IFONTE_DELIVERY_PATH: ${{ runner.temp }}/ifonte-delivery/snapshot.json
         run: npm run ifonte:monitor
+
+      - name: Preserve validated snapshot for Render replay
+        if: ${{ failure() && steps.monitor.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ifonte-delivery-${{ github.run_id }}
+          path: ${{ runner.temp }}/ifonte-delivery/snapshot.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Show replay instructions when a snapshot is available
+        if: ${{ failure() && steps.monitor.outcome == 'failure' }}
+        env:
+          DELIVERY_PATH: ${{ runner.temp }}/ifonte-delivery/snapshot.json
+          SOURCE_RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ -f "$DELIVERY_PATH" ]; then
+            {
+              echo "### Snapshot pronto para replay"
+              echo "A coleta completa foi validada, mas a entrega falhou. Após corrigir a API Render, execute o workflow **Replay iFonte snapshot** com \`source_run_id=$SOURCE_RUN_ID\`."
+              echo "O artefato \`ifonte-delivery-$SOURCE_RUN_ID\` expira em 7 dias."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Commit changed snapshot
         if: success()

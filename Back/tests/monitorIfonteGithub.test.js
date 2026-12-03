@@ -58,6 +58,7 @@ async function criarDiretorioTemporario(t) {
   return {
     diretorio,
     caminhoSnapshot: path.join(diretorio, 'produtos.json'),
+    caminhoEntrega: path.join(diretorio, 'entrega', 'snapshot.json'),
     caminhoResumo: path.join(diretorio, 'summary.md')
   };
 }
@@ -78,12 +79,13 @@ test('não grava snapshot se alguma marca tiver coleta incompleta', async t => {
 
   assert.equal(chamadasApi, 0);
   assert.equal(fs.existsSync(caminhos.caminhoSnapshot), false);
+  assert.equal(fs.existsSync(caminhos.caminhoEntrega), false);
   assert.equal(diagnostico.failureCode, 'COLLECTION_FAILED');
   assert.equal(diagnostico.scope.category, 'Xiaomi');
   assert.equal('products' in diagnostico, false);
 });
 
-test('não grava snapshot se a API falhar', async t => {
+test('preserva artefato validado para replay se a API falhar', async t => {
   const caminhos = await criarDiretorioTemporario(t);
 
   await assert.rejects(executarMonitoramento({
@@ -93,6 +95,11 @@ test('não grava snapshot se a API falhar', async t => {
   }), /API indisponível/);
 
   assert.equal(fs.existsSync(caminhos.caminhoSnapshot), false);
+  const entrega = JSON.parse(fs.readFileSync(caminhos.caminhoEntrega, 'utf8'));
+  assert.equal(entrega.version, 1);
+  assert.equal(entrega.snapshot.products.length, 3);
+  assert.deepEqual(Object.keys(entrega.cobertura).sort(), ['Apple', 'Garmin', 'Xiaomi']);
+  assert.equal('token' in entrega, false);
 });
 
 test('mantém snapshot estável sem diferença comercial', async t => {
@@ -109,6 +116,7 @@ test('mantém snapshot estável sem diferença comercial', async t => {
 
   assert.equal(resultado.snapshotChanged, false);
   assert.equal(fs.readFileSync(caminhos.caminhoSnapshot, 'utf8'), conteudoAnterior);
+  assert.equal(fs.existsSync(caminhos.caminhoEntrega), false);
   assert.equal(fs.existsSync(caminhos.caminhoResumo), false);
 });
 
@@ -197,6 +205,7 @@ test('failed automatic collection posts diagnostics without a partial snapshot',
 
   assert.equal(chamadasApi, 0);
   assert.equal(fs.existsSync(caminhos.caminhoSnapshot), false);
+  assert.equal(fs.existsSync(caminhos.caminhoEntrega), false);
   assert.deepEqual(diagnostico.scope, resultados.Apple.scope);
   assert.equal(diagnostico.failureCode, 'RESULT_LIMIT');
   assert.equal('products' in diagnostico, false);

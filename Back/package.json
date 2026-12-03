@@ -10,7 +10,8 @@
     "migrate:variants": "node scripts/migrar-variantes.js",
     "ifonte:sync": "node scripts/sincronizar-ifonte.js",
     "ifonte:sync:apply": "node scripts/sincronizar-ifonte.js --apply",
-    "ifonte:monitor": "node scripts/monitor-ifonte-github.js"
+    "ifonte:monitor": "node scripts/monitor-ifonte-github.js",
+    "ifonte:replay": "node scripts/replay-ifonte-snapshot.js"
   },
   "keywords": [],
   "author": "",
