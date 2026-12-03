@@ -1,16 +1,16 @@
 param(
   [switch]$Remover,
-  [string]$Horario = '11:00'
+  [string]$Horario = '11:30'
 )
 
-# Registers (or removes) the daily iFonte collection in Windows Task Scheduler.
+# Registers (or removes) the daily iFonte verification and local fallback task.
 # Usage:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File Back/scripts/agendar-monitor-ifonte.ps1
-#   powershell -NoProfile -ExecutionPolicy Bypass -File Back/scripts/agendar-monitor-ifonte.ps1 -Horario '08:30'
+#   powershell -NoProfile -ExecutionPolicy Bypass -File Back/scripts/agendar-monitor-ifonte.ps1 -Horario '11:30'
 #   powershell -NoProfile -ExecutionPolicy Bypass -File Back/scripts/agendar-monitor-ifonte.ps1 -Remover
 
 $nome = 'Monitor iFonte diario (Catalogo-Placetech)'
-$script = Join-Path $PSScriptRoot 'executar-monitor-local.ps1'
+$script = Join-Path $PSScriptRoot 'executar-verificacao-diaria-ifonte.ps1'
 
 if ($Remover) {
   Get-ScheduledTask | Where-Object { $_.TaskName -eq $nome } | Unregister-ScheduledTask -Confirm:$false
@@ -22,13 +22,15 @@ if (-not (Test-Path $script)) { throw "Script de coleta nao encontrado: $script"
 
 $acao = New-ScheduledTaskAction -Execute 'powershell.exe' `
   -Argument ("-NoProfile -ExecutionPolicy Bypass -File `"{0}`"" -f $script)
-$trigger = New-ScheduledTaskTrigger -Daily -At $Horario
+$trigger = New-ScheduledTaskTrigger -Weekly `
+  -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday,Saturday `
+  -At $Horario -WeeksInterval 1
 $config = New-ScheduledTaskSettingsSet -StartWhenAvailable `
   -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-  -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+  -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero)
 
 Register-ScheduledTask -TaskName $nome -Action $acao -Trigger $trigger -Settings $config `
-  -Description 'Daily public iFonte collection for the PlaceTech backend (Render); reads Back/.env.' -Force | Out-Null
+  -Description "Verifies today's iFonte sync; if missing, retries local public collection hourly until success. Stops on 429 or block." -Force | Out-Null
 
-Write-Output "Tarefa '$nome' agendada diariamente as $Horario (horario local)."
-Write-Output 'Antes do primeiro agendamento: defina IFONTE_API_URL e IFONTE_SYNC_TOKEN em Back/.env e teste com: npm run ifonte:monitor'
+Write-Output "Tarefa '$nome' agendada de segunda a sabado as $Horario (horario local)."
+Write-Output 'A tarefa confere o Actions nesse horario e inicia o fallback local imediatamente se ainda nao houver sucesso.'

@@ -24,6 +24,8 @@ JWT_SECRET=uma-chave-longa-e-aleatoria
 
 A coleta usa Playwright para navegar pela interface pública da iFonte, sem login, interceptação de respostas ou chamadas a endpoints da iFonte. A cobertura combina categorias, condições e buscas por aliases, incluindo acessórios Apple como Magic Keyboard, Magic Mouse e Magic Trackpad e produtos nomeados como Smart Band Xiaomi e Sonar Striker Cast Garmin; qualquer lista que não estabilize ou cuja cobertura não possa ser comprovada interrompe a execução.
 
+Regra obrigatória para todos os fluxos, inclusive fallback e novas tentativas: acessar a iFonte somente por scraping da interface web pública no navegador. Nunca chamar APIs/endpoints da iFonte. A API própria do catálogo PlaceTech, quando usada para persistir snapshots, é um destino separado e não é uma API da iFonte; o fallback local grava diretamente no MongoDB do catálogo.
+
 O monitor e a API do catálogo validam os mesmos nomes de marca; publique a atualização do backend antes de sincronizar quando novos padrões de nome forem adicionados, ou o endpoint pode rejeitar o snapshot.
 
 ```powershell
@@ -66,19 +68,19 @@ O workflow envia snapshots completos à API do projeto. Alterações de preço/i
 
 #### Coleta diária local (Agendador de Tarefas do Windows)
 
-Quando o runner do GitHub Actions recebe o checkpoint de segurança da hospedagem (Vercel) e não consegue carregar a vitrine, a coleta diária ativa roda na máquina local, cujo IP residencial acessa a interface pública. Os scripts `Back/scripts/executar-monitor-local.ps1` e `Back/scripts/agendar-monitor-ifonte.ps1` fornecem o agendamento diário.
+O Agendador do Windows executa `Back/scripts/executar-verificacao-diaria-ifonte.ps1` de segunda a sábado às 11:30 (horário local), trinta minutos após o cron do GitHub Actions às 11:00. Ele consulta o histórico do dia no MongoDB do catálogo; se ainda não houver execução `scheduled` concluída do Actions/Render, inicia o fallback local imediatamente no MongoDB, sem espera adicional. Configure `MONGODB_URI` em `Back/.env`; não é necessário configurar token da API para esse fallback.
 
-1. Copie os valores de `.env.ifonte.example` para `Back/.env` (gitignored) e preencha: `IFONTE_API_URL=https://back-ka2g.onrender.com/api/ifonte/snapshot` e `IFONTE_SYNC_TOKEN` com o mesmo valor do Render e do GitHub Secret.
-2. Teste manualmente: `npm run ifonte:monitor` (em `Back`).
-3. Agende a execução diária:
+O fallback aplica apenas produtos validados no modo parcial, preservando rascunhos para revisão administrativa. Considera sucesso completo todas as marcas completas; considera parcial aceitável uma maioria estrita das marcas completa e ao menos um produto processado. Em falha transitória `COLLECTION_FAILED` sem escritas, faz três tentativas iniciais, separadas por dez minutos; se todas falharem, continua de hora em hora até conseguir. HTTP 429 (`RATE_LIMITED`) e checkpoint/bloqueio (`TARGET_BLOCKED`) encerram a execução sem novo retry ou gravação. Outras falhas sem maioria e com gravações encerram com erro e aparecem no log diário em `Back/logs/ifonte-diario-AAAA-MM-DD.log`.
+
+Para agendar ou atualizar a tarefa:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File Back/scripts/agendar-monitor-ifonte.ps1
-# horário personalizado: -Horario '08:30'
+# horário personalizado: -Horario '12:00'
 # remover: -Remover
 ```
 
-O agendador usa `Back/logs/produtos-local.json` para o snapshot de comparação e grava logs diários em `Back/logs/`; nada é escrito no catálogo local e os rascunhos continuam sendo enviados à API do Render para revisão administrativa. Se a página exibir checkpoint ou domínio estacionado, a coleta interrompe com o diagnóstico `TARGET_BLOCKED`, não grava dados e não tenta contornar o bloqueio. O GitHub Actions permanece como caminho de fallback quando a hospedagem pública liberar os runners.
+O Agendador requer a sessão interativa do usuário para usar a instalação local do navegador e o `.env`. A tarefa não tem limite de duração e ignora uma nova instância enquanto a anterior ainda estiver tentando; o script legado `executar-monitor-local.ps1` continua disponível para executar manualmente o monitor completo que envia snapshot ao Render.
 
 ### Recuperação manual de produtos ausentes
 

@@ -605,6 +605,8 @@ test('HTTP 429 interrompe a coleta de todas as marcas sem gravar custos', async 
   const resultado = await criarSincronizador(dependencias).executar({ dryRun: false });
 
   assert.equal(resultado.status, 'partial');
+  assert.equal(resultado.failureCode, 'RATE_LIMITED');
+  assert.equal(resultado.falhas[0].failureCode, 'RATE_LIMITED');
   assert.deepEqual(dependencias.chamadasDeMarca, ['Apple']);
   assert.deepEqual(dependencias.escritas, []);
   assert.equal(resultado.brands.every(marca => marca.status === 'failed'), true);

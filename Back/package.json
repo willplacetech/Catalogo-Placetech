@@ -11,7 +11,8 @@
     "ifonte:sync": "node scripts/sincronizar-ifonte.js",
     "ifonte:sync:apply": "node scripts/sincronizar-ifonte.js --apply",
     "ifonte:monitor": "node scripts/monitor-ifonte-github.js",
-    "ifonte:replay": "node scripts/replay-ifonte-snapshot.js"
+    "ifonte:replay": "node scripts/replay-ifonte-snapshot.js",
+    "ifonte:daily": "node scripts/verificar-atualizacao-diaria-ifonte.js"
   },
   "keywords": [],
   "author": "",

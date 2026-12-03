@@ -732,7 +732,9 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
           erroColeta = erro;
           resumo.status = 'failed';
           resumo.falhas.push(erro.message);
-          execucao.falhas.push({ marca, mensagem: erro.message });
+          const failureCode = erro.failureCode ||
+            (erro.status === 429 ? 'RATE_LIMITED' : 'COLLECTION_FAILED');
+          execucao.falhas.push({ marca, failureCode, mensagem: erro.message });
           if (erro.status !== 429) {
             for (const marcaPendente of MARCAS.slice(MARCAS.indexOf(marca) + 1)) {
               resumos.get(marcaPendente).status = 'failed';
@@ -763,7 +765,16 @@ function criarSincronizador({ crawler, repository, clock = () => new Date() }) {
       }
 
       if (erroColeta) {
-        execucao.falhas.push({ marca: null, mensagem: erroColeta.message });
+        const failureCode = erroColeta.failureCode ||
+          (erroColeta.status === 429 ? 'RATE_LIMITED' : 'COLLECTION_FAILED');
+        execucao.failureCode = failureCode;
+        if (!execucao.falhas.some(falha => falha.mensagem === erroColeta.message)) {
+          execucao.falhas.push({
+            marca: null,
+            failureCode,
+            mensagem: erroColeta.message
+          });
+        }
         for (const resumo of execucao.brands) {
           if (resumo.status === 'complete') resumo.status = erroColeta.status === 429 ? 'failed' : 'partial';
         }

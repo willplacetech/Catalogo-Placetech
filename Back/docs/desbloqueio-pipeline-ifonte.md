@@ -84,10 +84,12 @@ O artefato contém apenas o snapshot validado e cobertura; não contém o token.
 
 ## Fase D — Verificação local
 
-1. `cd Back; npm test` → a suíte completa deve passar. Na validação desta implementação: 161 testes aprovados, zero falhas.
-2. Fallback local: primeiro executar `npm run ifonte:sync -- --allow-partial --comparison=ifonte-comparativo.json` (prévia); exige `MONGODB_URI` local e Playwright instalado. Revisar candidatos, contagens e falhas antes de aplicar.
-3. Se a prévia tiver produtos validados e não houver HTTP 429/bloqueio, aplicar com `npm run ifonte:sync:apply -- --allow-partial`. Conferir o status e os totais no resultado/histórico; não considerar apenas o código de saída.
-4. Itens faltantes: usar "Recuperar produtos ausentes" no admin (preview → revisão → sync), com escopo abaixo de 20 resultados.
+**Regra obrigatória em todos os níveis:** a iFonte é acessada exclusivamente por scraping da interface web pública no navegador; não chamar APIs/endpoints da iFonte. O endpoint PlaceTech usado no nível GitHub/Render é somente o destino interno do snapshot, não uma API de coleta iFonte. O fallback local usa o mesmo crawler público e escreve diretamente no MongoDB do catálogo.
+
+1. `cd Back; npm test` → a suíte completa deve passar. Na validação desta implementação: 171 testes aprovados, zero falhas.
+2. De segunda a sábado às 11:30, o verificador consulta a execução diária concluída no histórico MongoDB. Se ela ainda não existir, inicia imediatamente `npm run ifonte:sync:apply -- --allow-partial` diretamente no MongoDB, sem enviar ao Render.
+3. O fallback considera sucesso parcial somente quando a maioria das marcas foi concluída e houve produtos processados. Para `COLLECTION_FAILED` sem gravações, faz três tentativas iniciais com dez minutos entre elas; após a terceira negativa, repete de hora em hora até conseguir. HTTP 429 e `TARGET_BLOCKED` sempre interrompem novas coletas.
+4. Conferir os logs em `Back/logs/ifonte-diario-AAAA-MM-DD.log` e o histórico iFonte. Itens faltantes podem ser tratados no admin em preview → revisão → sync, abaixo de 20 resultados.
 
 ## Solução de problemas
 
