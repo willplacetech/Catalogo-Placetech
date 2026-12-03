@@ -238,11 +238,11 @@ export default function Catalogo() {
 
       <SiteHeader onCarrinho={() => setCarrinhoAberto(true)} />
 
-      <main>
-        {!loading && !erro && (
-          <ProdutosAtualizadosMarquee produtos={produtos} query={query} textoAtualizacao={textoAtualizacao} />
-        )}
+      {!loading && !erro && (
+        <ProdutosAtualizadosMarquee produtos={produtos} query={query} textoAtualizacao={textoAtualizacao} />
+      )}
 
+      <main>
         <section id="catalogo" data-reveal data-parallax="0.035">
           <div className="catalog-wrap">
             <div className="section-head" data-reveal>

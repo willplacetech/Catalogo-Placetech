@@ -176,27 +176,33 @@ test('catálogo oferece recuperação quando a busca não encontra aparelhos', a
   await expect(page).toHaveURL('/');
 });
 
-test('catálogo exibe marquee pausável e mantém todos os produtos na grade', async ({ page }) => {
+test('catálogo exibe marquee automático em tela cheia e mantém todos os produtos na grade', async ({ page }) => {
   await preparar(page);
   await page.goto('/');
 
   const destaques = page.getByRole('region', { name: 'Atualizados recentemente' });
   const trilha = destaques.getByRole('group', { name: 'Produtos atualizados recentemente' });
   await expect(destaques).toBeVisible();
-  await expect(trilha.locator('.catalog-marquee-group').first().locator('.catalog-marquee-card')).toHaveCount(4);
+  await expect(trilha.locator('.catalog-marquee-group').first().locator('.catalog-feature-slide')).toHaveCount(4);
   await expect(destaques).toContainText('Atualizado em');
   await expect(page.locator('.catalog-page .grid .card')).toHaveCount(4);
   await expect(page.locator('.pt-header .pt-wordmark--escuro')).toHaveCSS('border-radius', '999px');
   await expect(page.locator('.catalog-page footer .pt-wordmark--escuro')).toHaveCSS('border-radius', '999px');
 
+  const larguraViewport = await page.evaluate(() => window.innerWidth);
+  const larguraFaixa = await trilha.evaluate(elemento => Math.round(elemento.getBoundingClientRect().width));
+  expect(larguraFaixa).toBeGreaterThanOrEqual(larguraViewport - 40);
+  expect(larguraFaixa).toBeLessThanOrEqual(larguraViewport);
+  await expect(trilha).not.toContainText('Pausar movimento');
+
   const faixa = destaques.locator('.catalog-marquee-track');
   await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('running');
-  await destaques.getByRole('button', { name: 'Pausar movimento' }).click();
-  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('paused');
-  await destaques.getByRole('button', { name: 'Retomar movimento' }).click();
+  const inicio = await faixa.evaluate(elemento => getComputedStyle(elemento).transform);
+  await page.waitForTimeout(300);
+  const depois = await faixa.evaluate(elemento => getComputedStyle(elemento).transform);
+  expect(depois).not.toBe(inicio);
+  await faixa.getByRole('link', { name: 'Ver produto' }).first().focus();
   await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('running');
-  await faixa.locator('.catalog-marquee-card a').first().focus();
-  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('paused');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.evaluate(async () => {
     const passo = Math.max(1, Math.round(window.innerHeight * 0.75));
@@ -284,7 +290,13 @@ test('catálogo desativa animações e conteúdo duplicado com movimento reduzid
   await expect(faixaEstatica).toHaveAttribute('tabindex', '0');
   await expect(faixa.locator('.catalog-marquee-group')).toHaveCount(1);
   await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationName)).toBe('none');
-  await expect(destaques.getByRole('button', { name: 'Pausar movimento' })).toHaveCount(0);
+  const rolagem = await faixaEstatica.evaluate(elemento => ({
+    largura: elemento.clientWidth,
+    larguraConteudo: elemento.scrollWidth,
+    barraHorizontal: elemento.offsetHeight - elemento.clientHeight
+  }));
+  expect(rolagem.larguraConteudo).toBeGreaterThan(rolagem.largura);
+  expect(rolagem.barraHorizontal).toBe(0);
   await page.screenshot({
     path: test.info().outputPath(`catalog-reduced-${test.info().project.name}.png`),
     fullPage: true

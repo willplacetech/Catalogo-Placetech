@@ -6,27 +6,35 @@ import ImagemProduto from './ImagemProduto';
 
 const LIMITE_DESTAQUES = 12;
 
-function ProdutoDestaque({ produto, query, textoAtualizacao, duplicado = false }) {
+function ProdutoDestaque({ produto, query, textoAtualizacao }) {
   const detalhe = `/produto/${produto._id}${query ? `?${query}` : ''}`;
   const imagem = produto.variants?.flatMap(variante => variante.imagens || [])[0] ||
     produto.imagem || produto.galeria?.[0];
 
   return (
-    <article className="catalog-marquee-card" role="listitem">
-      <Link to={detalhe} tabIndex={duplicado ? -1 : undefined} aria-label={`Ver produto ${produto.nome}`}>
-        <span className="catalog-marquee-image">
-          <ImagemProduto src={imagem} alt="" tratamentoFundo loading="lazy" decoding="async" />
+    <article className="catalog-feature-slide" role="listitem">
+      <div className="catalog-feature-copy">
+        <span className="catalog-feature-eyebrow">Atualizados recentemente</span>
+        <h2>{produto.nome}</h2>
+        <span className="catalog-feature-price-label">A partir de</span>
+        <strong className="catalog-feature-price">{moeda(produto.precoAPartir)}</strong>
+        <span className={`ifonte-status ifonte-status--${produto.ifonteAtualizacao?.status || 'not_updated'}`}>
+          {textoAtualizacao(produto.ifonteAtualizacao)}
         </span>
-        <span className="catalog-marquee-copy">
-          <span className="catalog-marquee-eyebrow">Atualizado recentemente</span>
-          <strong className="catalog-marquee-name">{produto.nome}</strong>
-          <span className="catalog-marquee-price">{moeda(produto.precoAPartir)}</span>
-          <span className={`ifonte-status ifonte-status--${produto.ifonteAtualizacao?.status || 'not_updated'}`}>
-            {textoAtualizacao(produto.ifonteAtualizacao)}
-          </span>
-          <span className="catalog-marquee-action">Ver produto <span aria-hidden="true">→</span></span>
-        </span>
-      </Link>
+        <Link className="catalog-feature-action" to={detalhe}>
+          Ver produto <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+      <div className="catalog-feature-image">
+        <ImagemProduto
+          src={imagem}
+          alt={produto.nome}
+          semFallback
+          tratamentoFundo
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </article>
   );
 }
@@ -40,7 +48,6 @@ function GrupoProdutos({ produtos, query, textoAtualizacao, duplicado = false })
           produto={produto}
           query={query}
           textoAtualizacao={textoAtualizacao}
-          duplicado={duplicado}
         />
       ))}
     </div>
@@ -49,7 +56,10 @@ function GrupoProdutos({ produtos, query, textoAtualizacao, duplicado = false })
 
 export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtualizacao }) {
   const destaques = produtosMaisRecentes(produtos, LIMITE_DESTAQUES);
-  const [pausado, setPausado] = useState(false);
+  const larguraDoSlide = typeof window === 'undefined'
+    ? 1200
+    : Math.min(window.innerWidth, 1600) - 32;
+  const duracaoPorSlide = Math.max(6, larguraDoSlide / 52);
   const [movimentoReduzido, setMovimentoReduzido] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -71,29 +81,18 @@ export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtual
       aria-labelledby="catalog-highlights-title"
       data-reveal
     >
-      <div className="catalog-highlights-heading">
-        <div>
-          <span className="catalog-marquee-kicker">Seleção PlaceTech</span>
-          <h2 id="catalog-highlights-title">Atualizados recentemente</h2>
-        </div>
-        {!movimentoReduzido && (
-          <button
-            type="button"
-            className="catalog-marquee-toggle"
-            onClick={() => setPausado(value => !value)}
-          >
-            {pausado ? 'Retomar movimento' : 'Pausar movimento'}
-          </button>
-        )}
-      </div>
+      <h2 id="catalog-highlights-title" className="visually-hidden">Produtos atualizados recentemente</h2>
 
       <div
-        className={`catalog-marquee${pausado ? ' is-paused' : ''}`}
+        className={`catalog-marquee${movimentoReduzido ? ' is-static' : ''}`}
         role="group"
         aria-label="Produtos atualizados recentemente"
         tabIndex={movimentoReduzido ? 0 : undefined}
       >
-        <div className="catalog-marquee-track">
+        <div
+          className="catalog-marquee-track"
+          style={{ '--marquee-duration': `${destaques.length * duracaoPorSlide}s` }}
+        >
           <GrupoProdutos produtos={destaques} query={query} textoAtualizacao={textoAtualizacao} />
           {!movimentoReduzido && (
             <GrupoProdutos
