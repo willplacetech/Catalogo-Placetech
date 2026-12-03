@@ -1,22 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-let indiceSlideMaisProximo;
 let produtosMaisRecentes;
-try {
-  ({ indiceSlideMaisProximo, produtosMaisRecentes } = await import('../src/utils/catalogoCarrossel.js'));
-} catch {
-  // Keep the missing implementation as an assertion failure during TDD.
-}
+({ produtosMaisRecentes } = await import('../src/utils/catalogoDestaques.js'));
 
-test('identifica o slide mais próximo do centro visível do carrossel', () => {
-  assert.equal(typeof indiceSlideMaisProximo, 'function');
-  assert.equal(indiceSlideMaisProximo(198, [100, 200, 300]), 1);
-  assert.equal(indiceSlideMaisProximo(251, [100, 200, 300]), 2);
-  assert.equal(indiceSlideMaisProximo(100, []), -1);
-});
-
-test('prioriza atualizações confirmadas mais recentes do iFonte', () => {
+test('prioriza atualizações confirmadas mais recentes do iFonte sem alterar a lista original', () => {
   const criacaoRecente = {
     _id: '674000000000000000000001',
     ifonteAtualizacao: { updatedAt: null }
@@ -30,10 +18,12 @@ test('prioriza atualizações confirmadas mais recentes do iFonte', () => {
     ifonteAtualizacao: { updatedAt: '2026-11-29T12:00:00.000Z' }
   };
 
+  const entrada = [criacaoRecente, atualizadoAntigo, atualizadoRecente];
   assert.deepEqual(
-    produtosMaisRecentes([criacaoRecente, atualizadoAntigo, atualizadoRecente]),
+    produtosMaisRecentes(entrada),
     [atualizadoRecente, atualizadoAntigo, criacaoRecente]
   );
+  assert.deepEqual(entrada, [criacaoRecente, atualizadoAntigo, atualizadoRecente]);
 });
 
 test('usa data de criação como desempate quando a atualização não existe', () => {

@@ -176,19 +176,117 @@ test('catálogo oferece recuperação quando a busca não encontra aparelhos', a
   await expect(page).toHaveURL('/');
 });
 
-test('catálogo exibe carrossel acessível e mantém todos os produtos na grade', async ({ page }) => {
+test('catálogo exibe marquee pausável e mantém todos os produtos na grade', async ({ page }) => {
   await preparar(page);
   await page.goto('/');
 
-  const carrossel = page.getByRole('region', { name: 'Destaques do catálogo' });
-  const trilha = carrossel.getByRole('group', { name: 'Produtos em destaque' });
-  await expect(carrossel).toBeVisible();
-  await expect(trilha.locator('.catalog-feature-slide')).toHaveCount(4);
-  await expect(carrossel).toContainText('Atualizado em');
+  const destaques = page.getByRole('region', { name: 'Atualizados recentemente' });
+  const trilha = destaques.getByRole('group', { name: 'Produtos atualizados recentemente' });
+  await expect(destaques).toBeVisible();
+  await expect(trilha.locator('.catalog-marquee-group').first().locator('.catalog-marquee-card')).toHaveCount(4);
+  await expect(destaques).toContainText('Atualizado em');
   await expect(page.locator('.catalog-page .grid .card')).toHaveCount(4);
+  await expect(page.locator('.pt-header .pt-wordmark--escuro')).toHaveCSS('border-radius', '999px');
+  await expect(page.locator('.catalog-page footer .pt-wordmark--escuro')).toHaveCSS('border-radius', '999px');
 
-  const posicaoInicial = await trilha.evaluate(elemento => elemento.scrollLeft);
-  await carrossel.getByRole('button', { name: 'Próximo destaque' }).click();
-  await expect.poll(() => trilha.evaluate(elemento => elemento.scrollLeft)).toBeGreaterThan(posicaoInicial);
-  await expect(carrossel.getByRole('status')).toContainText('Destaque');
+  const faixa = destaques.locator('.catalog-marquee-track');
+  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('running');
+  await destaques.getByRole('button', { name: 'Pausar movimento' }).click();
+  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('paused');
+  await destaques.getByRole('button', { name: 'Retomar movimento' }).click();
+  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('running');
+  await faixa.locator('.catalog-marquee-card a').first().focus();
+  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('paused');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.evaluate(async () => {
+    const passo = Math.max(1, Math.round(window.innerHeight * 0.75));
+    for (let posicao = 0; posicao < document.documentElement.scrollHeight; posicao += passo) {
+      window.scrollTo(0, posicao);
+      await new Promise(resolve => window.setTimeout(resolve, 40));
+    }
+    window.scrollTo(0, 0);
+  });
+  await expect(page.locator('.catalog-page .grid .card').first()).toHaveClass(/is-revealed/);
+  await page.screenshot({
+    path: test.info().outputPath(`catalog-${test.info().project.name}.png`),
+    fullPage: true
+  });
+});
+
+test('catálogo mantém skeleton enquanto os produtos carregam', async ({ page }) => {
+  await preparar(page);
+  await page.route('**/api/produtos', async route => {
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    await route.fulfill({ json: produtos });
+  });
+  await page.goto('/');
+
+  const skeletons = page.locator('.catalog-page .catalog-skeleton');
+  await expect(page.getByRole('status')).toContainText('Carregando modelos...');
+  await expect(skeletons).toHaveCount(6);
+  await expect(skeletons.first()).toHaveAttribute('aria-hidden', 'true');
+  await expect(skeletons).toHaveCount(0);
+  await expect(page.locator('.catalog-page .grid .card')).toHaveCount(4);
+});
+
+test('catálogo mostra erro recuperável sem manter skeleton', async ({ page }) => {
+  await preparar(page);
+  await page.route('**/api/produtos', route => route.fulfill({
+    status: 503,
+    json: { error: 'Catálogo temporariamente indisponível.' }
+  }));
+  await page.goto('/');
+
+  await expect(page.getByRole('alert')).toHaveText('Catálogo temporariamente indisponível.');
+  await expect(page.locator('.catalog-page .catalog-skeleton')).toHaveCount(0);
+  await expect(page.locator('.catalog-page .grid .card')).toHaveCount(0);
+  await expect(page.locator('.catalog-highlights')).toHaveCount(0);
+});
+
+test('catálogo preserva o status de atualização parcial do produto', async ({ page }) => {
+  const produtoParcial = {
+    ...produtos[0],
+    ifonteAtualizacao: { status: 'partial' }
+  };
+  await preparar(page, { catalogo: [produtoParcial] });
+  await page.goto('/');
+
+  const card = page.locator('.catalog-page .grid .card').first();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card).toContainText('Atualização parcial');
+  await expect(page.locator('.catalog-highlights')).toHaveCount(0);
+});
+
+test('parallax acompanha o scroll sem ultrapassar o deslocamento definido', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/');
+
+  const vantagens = page.locator('#vantagens');
+  await vantagens.scrollIntoViewIfNeeded();
+  const deslocamentoInicial = await vantagens.evaluate(elemento => elemento.style.getPropertyValue('--parallax-offset'));
+  await page.evaluate(() => window.scrollBy(0, 100));
+  await page.waitForTimeout(100);
+  const deslocamentoFinal = await vantagens.evaluate(elemento => elemento.style.getPropertyValue('--parallax-offset'));
+
+  expect(deslocamentoFinal).not.toBe(deslocamentoInicial);
+  expect(Math.abs(Number.parseFloat(deslocamentoFinal))).toBeLessThanOrEqual(28);
+});
+
+test('catálogo desativa animações e conteúdo duplicado com movimento reduzido', async ({ page }) => {
+  await preparar(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const destaques = page.getByRole('region', { name: 'Atualizados recentemente' });
+  const faixaEstatica = destaques.locator('.catalog-marquee');
+  const faixa = destaques.locator('.catalog-marquee-track');
+  await expect(destaques).toBeVisible();
+  await expect(faixaEstatica).toHaveAttribute('tabindex', '0');
+  await expect(faixa.locator('.catalog-marquee-group')).toHaveCount(1);
+  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationName)).toBe('none');
+  await expect(destaques.getByRole('button', { name: 'Pausar movimento' })).toHaveCount(0);
+  await page.screenshot({
+    path: test.info().outputPath(`catalog-reduced-${test.info().project.name}.png`),
+    fullPage: true
+  });
 });

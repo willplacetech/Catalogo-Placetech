@@ -3,13 +3,28 @@ import { Link, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import SiteHeader from '../components/SiteHeader';
 import LogoPlacetech from '../components/logocss';
-import CarrosselDestaques from '../components/CarrosselDestaques';
+import ProdutosAtualizadosMarquee from '../components/ProdutosAtualizadosMarquee';
 import './Catalogo.css';
 import Carrinho from '../components/carrinho';
 import FiltrosCatalogo from '../components/FiltrosCatalogo';
 import { moeda } from '../utils/variantes';
 
 const IMAGEM_FALLBACK = '/LogoEscrthinny.jpg';
+const SKELETONS_CATALOGO = 6;
+
+function SkeletonProdutos() {
+  return Array.from({ length: SKELETONS_CATALOGO }, (_, indice) => (
+    <article className="card catalog-skeleton" key={`skeleton-${indice}`} aria-hidden="true">
+      <span className="catalog-skeleton-block catalog-skeleton-badge" />
+      <span className="catalog-skeleton-block catalog-skeleton-image" />
+      <span className="catalog-skeleton-block catalog-skeleton-title" />
+      <span className="catalog-skeleton-block catalog-skeleton-description" />
+      <span className="catalog-skeleton-block catalog-skeleton-specs" />
+      <span className="catalog-skeleton-block catalog-skeleton-price" />
+      <span className="catalog-skeleton-block catalog-skeleton-footer" />
+    </article>
+  ));
+}
 
 const textoAtualizacao = atualizacao => {
   if (atualizacao?.status === 'updated' && atualizacao.updatedAt) {
@@ -126,6 +141,77 @@ export default function Catalogo() {
     return () => document.removeEventListener('keydown', fecharComEscape);
   }, [menuAberto, mobile]);
 
+  useEffect(() => {
+    const alvos = [...document.querySelectorAll('.catalog-page [data-reveal]')];
+    if (!alvos.length) return undefined;
+
+    const revelarTudo = () => alvos.forEach(alvo => alvo.classList.add('is-revealed'));
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      revelarTudo();
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(entradas => {
+      entradas.forEach(entrada => {
+        if (!entrada.isIntersecting) return;
+        entrada.target.classList.add('is-revealed');
+        observer.unobserve(entrada.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+
+    alvos.forEach(alvo => {
+      alvo.classList.remove('is-revealed');
+      alvo.classList.add('is-reveal-pending');
+      observer.observe(alvo);
+    });
+
+    return () => observer.disconnect();
+  }, [erro, loading, produtos.length]);
+
+  useEffect(() => {
+    const alvos = [...document.querySelectorAll('.catalog-page [data-parallax]')];
+    if (!alvos.length) return undefined;
+
+    const movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let quadro = 0;
+    const atualizar = () => {
+      quadro = 0;
+      if (movimentoReduzido.matches) {
+        alvos.forEach(alvo => alvo.style.removeProperty('--parallax-offset'));
+        return;
+      }
+
+      alvos.forEach(alvo => {
+        const limites = alvo.getBoundingClientRect();
+        const centro = limites.top + limites.height / 2;
+        const intensidade = Number(alvo.dataset.parallax) || 0.04;
+        const deslocamento = Math.max(-28, Math.min(28, (window.innerHeight / 2 - centro) * intensidade));
+        alvo.style.setProperty('--parallax-offset', `${deslocamento.toFixed(2)}px`);
+      });
+    };
+    const agendarAtualizacao = () => {
+      if (!quadro) quadro = window.requestAnimationFrame(atualizar);
+    };
+    const aoAlterarPreferencia = () => {
+      if (movimentoReduzido.matches && quadro) {
+        window.cancelAnimationFrame(quadro);
+        quadro = 0;
+      }
+      agendarAtualizacao();
+    };
+
+    atualizar();
+    window.addEventListener('scroll', agendarAtualizacao, { passive: true });
+    window.addEventListener('resize', agendarAtualizacao);
+    movimentoReduzido.addEventListener('change', aoAlterarPreferencia);
+    return () => {
+      if (quadro) window.cancelAnimationFrame(quadro);
+      window.removeEventListener('scroll', agendarAtualizacao);
+      window.removeEventListener('resize', agendarAtualizacao);
+      movimentoReduzido.removeEventListener('change', aoAlterarPreferencia);
+    };
+  }, []);
+
   const filtrados = produtos;
   const limparFiltros = () => { if (!query) return; setLoading(true); setParams({}, { replace: true }); };
   const fecharMenu = () => setMenuAberto(false);
@@ -154,12 +240,12 @@ export default function Catalogo() {
 
       <main>
         {!loading && !erro && (
-          <CarrosselDestaques produtos={produtos} query={query} textoAtualizacao={textoAtualizacao} />
+          <ProdutosAtualizadosMarquee produtos={produtos} query={query} textoAtualizacao={textoAtualizacao} />
         )}
 
-        <section id="catalogo">
+        <section id="catalogo" data-reveal data-parallax="0.035">
           <div className="catalog-wrap">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <div>
                 <span className="hero-badge">Catálogo Placetech</span>
                 <h2>Encontre seu próximo aparelho.</h2>
@@ -179,8 +265,10 @@ export default function Catalogo() {
               <FiltrosCatalogo filtros={filtros} opcoes={opcoes} onChange={atualizarFiltro} onLimpar={limparFiltros} />
             </div>
 
-            {(loading || erro) && <p className="variant-status" role="status">{erro || 'Carregando modelos...'}</p>}
-            <div className="grid">
+            {erro && <p className="variant-status" role="alert">{erro}</p>}
+            {loading && !erro && <p className="variant-status" role="status">Carregando modelos...</p>}
+            <div className="grid" aria-busy={loading}>
+            {loading && !erro && <SkeletonProdutos />}
               {!loading && !erro && filtrados.length > 0 ? filtrados.map((prod) => {
                 const precoExib = prod.precoAPartir;
                 const badge = prod.categoria || 'Destaque';
@@ -192,7 +280,7 @@ export default function Catalogo() {
                 const detalhe = `/produto/${prod._id}${query ? `?${query}` : ''}`;
 
                 return (
-                  <article className="card" key={prod._id || prod.nome}>
+                  <article className="card" key={prod._id || prod.nome} data-reveal>
                     <span className="badge">{badge}</span>
                     <Link to={detalhe} className="variant-card-link" aria-label={`Ver variantes de ${prod.nome}`}>
                     <div className="img-wrap">
@@ -238,9 +326,9 @@ export default function Catalogo() {
           </div>
         </section>
 
-        <section className="why" id="vantagens">
+        <section className="why" id="vantagens" data-reveal data-parallax="0.045">
           <div className="catalog-wrap">
-            <div className="section-head">
+            <div className="section-head" data-reveal>
               <div>
                 <span className="hero-badge">Compra segura</span>
                 <h2>Mais que um aparelho.</h2>
@@ -248,18 +336,18 @@ export default function Catalogo() {
               <p>Uma experiência de compra com orientação técnica do primeiro contato ao pós-venda.</p>
             </div>
 
-            <div className="benefits">
-              <div className="benefit"><b>Procedência</b><span>Produtos selecionados e informações transparentes.</span></div>
-              <div className="benefit"><b>Garantia</b><span>Segurança e suporte especializado após a compra.</span></div>
-              <div className="benefit"><b>Atendimento humano</b><span>Recomendação conforme seu uso e investimento.</span></div>
-              <div className="benefit"><b>Entrega nacional</b><span>Logística para atender clientes em todo o Brasil.</span></div>
+            <div className="benefits" data-reveal>
+              <div className="benefit" data-reveal><b>Procedência</b><span>Produtos selecionados e informações transparentes.</span></div>
+              <div className="benefit" data-reveal><b>Garantia</b><span>Segurança e suporte especializado após a compra.</span></div>
+              <div className="benefit" data-reveal><b>Atendimento humano</b><span>Recomendação conforme seu uso e investimento.</span></div>
+              <div className="benefit" data-reveal><b>Entrega nacional</b><span>Logística para atender clientes em todo o Brasil.</span></div>
             </div>
           </div>
         </section>
 
-        <section id="contato">
+        <section id="contato" data-reveal>
           <div className="catalog-wrap">
-            <div className="cta-panel">
+            <div className="cta-panel" data-reveal>
               <div>
                 <h2>Qual modelo combina com você?</h2>
                 <p>Fale com nossa equipe e receba uma recomendação personalizada, com condição atualizada e disponibilidade em tempo real.</p>
@@ -274,7 +362,7 @@ export default function Catalogo() {
         <div className="foot">
           <div>
             <a className="brand" href="#" aria-label="PlaceTech, início">
-              <LogoPlacetech altura="42px" />
+              <LogoPlacetech altura="42px" tema="escuro" />
             </a>
             <small>Soluções em Tecnologia · Lindóia — SP</small>
           </div>
