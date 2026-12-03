@@ -106,31 +106,30 @@ function custoAtualDaCorrespondencia(produto, resultado) {
   return Number(variante?.precoCusto);
 }
 
-function validarAplicacaoParcial(snapshot, failures) {
+function validarSnapshotParcial(snapshot) {
   if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.products)) {
     throw new Error('Schema do snapshot parcial inválido.');
   }
   if (!snapshot.products.length) {
     throw new Error('A aplicação parcial exige ao menos um produto validado.');
   }
-  if (!Array.isArray(failures) || !failures.length) {
-    throw new Error('A aplicação parcial exige falhas explícitas de produto.');
-  }
+}
 
+function validarIdsProdutos(snapshotProducts) {
   const ids = new Set();
-  for (const produto of snapshot.products) {
-    const erro = validarProdutoManualIfonte(produto);
-    if (erro) throw new Error(`${erro} Produto: ${produto?.sourceProductId || 'sem ID'}.`);
+  for (const produto of snapshotProducts) {
     if (ids.has(produto.sourceProductId)) {
       throw new Error(`ID público de produto duplicado: ${produto.sourceProductId}.`);
     }
     ids.add(produto.sourceProductId);
   }
+}
 
+function validarFalhasParciais(failures) {
+  const codigosValidos = ['INVALID_PRODUCT', 'COVERAGE_INCOMPLETE', 'COLLECTION_FAILED', 'RESULT_LIMIT'];
   for (const failure of failures) {
     if (!failure || !MARCAS.includes(failure.brand) ||
-        !['INVALID_PRODUCT', 'COVERAGE_INCOMPLETE', 'COLLECTION_FAILED', 'RESULT_LIMIT']
-          .includes(failure.failureCode) ||
+        !codigosValidos.includes(failure.failureCode) ||
         typeof failure.message !== 'string' || !failure.message.trim() ||
         failure.message.length > 500 ||
         (failure.name !== undefined &&
@@ -138,6 +137,16 @@ function validarAplicacaoParcial(snapshot, failures) {
       throw new Error('A lista de falhas da aplicação parcial é inválida.');
     }
   }
+}
+
+function validarAplicacaoParcial(snapshot, failures) {
+  validarSnapshotParcial(snapshot);
+  validarIdsProdutos(snapshot.products);
+  for (const produto of snapshot.products) {
+    const erro = validarProdutoManualIfonte(produto);
+    if (erro) throw new Error(`${erro} Produto: ${produto?.sourceProductId || 'sem ID'}.`);
+  }
+  validarFalhasParciais(failures);
 }
 
 function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
@@ -226,7 +235,6 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
             fontePorProduto.set(produtoId, { sourceProductId: produtoFonte.sourceProductId, resumo });
           }
         }
-        const correspondenciasExatas = correspondencias.filter(item => item.resultado.status === 'matched');
         const porProduto = new Map();
 
         for (const item of correspondenciasExatas) {
@@ -334,11 +342,13 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
             ? custo.precoAnterior : Number(variante?.precoCusto);
           const precoVendaAtual = custo.tipo === 'legado'
             ? custo.precoVendaAtual : Number(variante?.preco);
-          const margemAtual = Number.isFinite(custo.margemAtual)
-            ? custo.margemAtual
-            : Number.isFinite(precoVendaAtual)
-              ? precoVendaAtual - (custoAtual > 0 ? custoAtual : custo.precoCusto)
-              : null;
+const margemAtual = (() => {
+  if (!Number.isFinite(custo.margemAtual)) {
+    if (!Number.isFinite(precoVendaAtual)) return null;
+    return precoVendaAtual - (custoAtual > 0 ? custoAtual : custo.precoCusto);
+  }
+  return custo.margemAtual;
+})();
           comparativo.push({
             tipo: 'produto_existente',
             marca: escrita.brand,
@@ -401,7 +411,7 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
 
       const execucao = {
         mode: dryRun ? 'dry_run' : 'apply',
-        status: allowPartial ? 'partial' : dryRun ? 'dry_run' : 'completed',
+        const statusExecucao = allowPartial ? 'partial' : dryRun ? 'dry_run' : 'completed';
         startedAt: inicio,
         completedAt: clock(),
         brands: marcas,

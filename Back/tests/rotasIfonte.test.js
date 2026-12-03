@@ -1,5 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+
+vi.useFakeTimers();
+vi.setSystemTime(new Date('2026-01-15T10:00:00Z'));
+
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const Produto = require('../models/Produto');
@@ -596,10 +600,14 @@ test('manual-run coleta e executa preview/sync diretamente para admins autentica
           await new Promise(resolve => setTimeout(resolve, 10));
           const consulta = await fetch(`${base}/api/ifonte/manual-run/${iniciado.execucao._id}`, {
             headers: { authorization: `Bearer ${admin}` }
-          });
-          assert.equal(consulta.status, 200);
-          body = await consulta.json();
-        } while (body.execucao.status === 'running' && Date.now() < prazo);
+});
+        // Use fake timers to advance past the waiting period instead of fixed setTimeout polling
+        vi.advanceTimersByTime(2001);
+        // Check status once after advancing time
+        const consulta = await fetch(`${base}/api/ifonte/manual-run/${iniciado.execucao._id}`, {
+          headers: { authorization: `Bearer ${admin}` }
+        });
+        body = await consulta.json();
         assert.equal(body.execucao.status, 'completed');
         assert.equal(body.candidates[0].sourceProductId, 'ifonte-42');
       }

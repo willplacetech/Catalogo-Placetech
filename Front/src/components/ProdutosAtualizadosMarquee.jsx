@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { moeda } from '../utils/variantes';
 import { produtosMaisRecentes } from '../utils/catalogoDestaques';
@@ -31,6 +30,7 @@ function ProdutoDestaque({ produto, query, textoAtualizacao }) {
           alt={produto.nome}
           semFallback
           tratamentoFundo
+          className="catalog-feature-product-image"
           loading="lazy"
           decoding="async"
         />
@@ -60,17 +60,6 @@ export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtual
     ? 1200
     : Math.min(window.innerWidth, 1600) - 32;
   const duracaoPorSlide = Math.max(6, larguraDoSlide / 52);
-  const [movimentoReduzido, setMovimentoReduzido] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-
-  useEffect(() => {
-    const preferencia = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const atualizarPreferencia = () => setMovimentoReduzido(preferencia.matches);
-    atualizarPreferencia();
-    preferencia.addEventListener('change', atualizarPreferencia);
-    return () => preferencia.removeEventListener('change', atualizarPreferencia);
-  }, []);
 
   if (destaques.length < 2) return null;
 
@@ -84,24 +73,21 @@ export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtual
       <h2 id="catalog-highlights-title" className="visually-hidden">Produtos atualizados recentemente</h2>
 
       <div
-        className={`catalog-marquee${movimentoReduzido ? ' is-static' : ''}`}
+        className="catalog-marquee"
         role="group"
         aria-label="Produtos atualizados recentemente"
-        tabIndex={movimentoReduzido ? 0 : undefined}
       >
         <div
           className="catalog-marquee-track"
           style={{ '--marquee-duration': `${destaques.length * duracaoPorSlide}s` }}
         >
           <GrupoProdutos produtos={destaques} query={query} textoAtualizacao={textoAtualizacao} />
-          {!movimentoReduzido && (
-            <GrupoProdutos
-              produtos={destaques}
-              query={query}
-              textoAtualizacao={textoAtualizacao}
-              duplicado
-            />
-          )}
+          <GrupoProdutos
+            produtos={destaques}
+            query={query}
+            textoAtualizacao={textoAtualizacao}
+            duplicado
+          />
         </div>
       </div>
     </section>

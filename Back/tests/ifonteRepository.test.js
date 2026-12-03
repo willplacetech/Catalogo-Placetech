@@ -1,6 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
+vi.useFakeTimers();
+vi.setSystemTime(new Date('2026-01-15T10:00:00Z'));
+
 let criarRepositorioIfonte;
 try {
   ({ criarRepositorioIfonte } = require('../services/ifonteRepository'));

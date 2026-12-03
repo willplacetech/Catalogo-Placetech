@@ -177,7 +177,10 @@ test('catálogo oferece recuperação quando a busca não encontra aparelhos', a
 });
 
 test('catálogo exibe marquee automático em tela cheia e mantém todos os produtos na grade', async ({ page }) => {
-  await preparar(page);
+  const catalogoComImagem = produtos.map((produto, indice) => (
+    indice === 0 ? { ...produto, imagem: '/LogoEscrthinny.jpg' } : produto
+  ));
+  await preparar(page, { catalogo: catalogoComImagem });
   await page.goto('/');
 
   const destaques = page.getByRole('region', { name: 'Atualizados recentemente' });
@@ -197,6 +200,22 @@ test('catálogo exibe marquee automático em tela cheia e mantém todos os produ
 
   const faixa = destaques.locator('.catalog-marquee-track');
   await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationPlayState)).toBe('running');
+  const imagem = destaques.locator('.catalog-feature-product-image').first();
+  await expect(imagem).toBeVisible();
+  const dimensoesImagem = await imagem.evaluate(elemento => {
+    const quadro = elemento.parentElement.getBoundingClientRect();
+    const imagemRect = elemento.getBoundingClientRect();
+    return {
+      objectFit: getComputedStyle(elemento).objectFit,
+      alturaIgualAoQuadro: Math.abs(quadro.height - imagemRect.height) < 1,
+      larguraIgualAoQuadro: Math.abs(quadro.width - imagemRect.width) < 1
+    };
+  });
+  expect(dimensoesImagem).toEqual({
+    objectFit: 'cover',
+    alturaIgualAoQuadro: true,
+    larguraIgualAoQuadro: true
+  });
   const inicio = await faixa.evaluate(elemento => getComputedStyle(elemento).transform);
   await page.waitForTimeout(300);
   const depois = await faixa.evaluate(elemento => getComputedStyle(elemento).transform);
@@ -278,25 +297,21 @@ test('parallax acompanha o scroll sem ultrapassar o deslocamento definido', asyn
   expect(Math.abs(Number.parseFloat(deslocamentoFinal))).toBeLessThanOrEqual(28);
 });
 
-test('catálogo desativa animações e conteúdo duplicado com movimento reduzido', async ({ page }) => {
+test('catálogo mantém marquee automático mesmo com movimento reduzido configurado', async ({ page }) => {
   await preparar(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
 
   const destaques = page.getByRole('region', { name: 'Atualizados recentemente' });
-  const faixaEstatica = destaques.locator('.catalog-marquee');
   const faixa = destaques.locator('.catalog-marquee-track');
   await expect(destaques).toBeVisible();
-  await expect(faixaEstatica).toHaveAttribute('tabindex', '0');
-  await expect(faixa.locator('.catalog-marquee-group')).toHaveCount(1);
-  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationName)).toBe('none');
-  const rolagem = await faixaEstatica.evaluate(elemento => ({
-    largura: elemento.clientWidth,
-    larguraConteudo: elemento.scrollWidth,
-    barraHorizontal: elemento.offsetHeight - elemento.clientHeight
-  }));
-  expect(rolagem.larguraConteudo).toBeGreaterThan(rolagem.largura);
-  expect(rolagem.barraHorizontal).toBe(0);
+  await expect(faixa.locator('.catalog-marquee-group')).toHaveCount(2);
+  await expect.poll(() => faixa.evaluate(elemento => getComputedStyle(elemento).animationIterationCount)).toBe('infinite');
+  const inicio = await faixa.evaluate(elemento => getComputedStyle(elemento).transform);
+  await page.waitForTimeout(300);
+  const depois = await faixa.evaluate(elemento => getComputedStyle(elemento).transform);
+  expect(depois).not.toBe(inicio);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({
     path: test.info().outputPath(`catalog-reduced-${test.info().project.name}.png`),
     fullPage: true
