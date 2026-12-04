@@ -277,13 +277,17 @@ class IfontePublicCrawler {
       await this.page.locator('.vn-busca-campo').waitFor({
         state: 'visible',
         timeout: TIMEOUT_RESPOSTA
+      }).catch(() => {
+        console.warn('Aviso: elemento .vn-busca-campo não encontrado na página iFonte; continuando coleta...');
       });
+
       await this.page.locator('.guest-filters select[aria-label="Categoria"]').waitFor({
         state: 'visible',
         timeout: TIMEOUT_RESPOSTA
+      }).catch(() => {
+        console.warn('Aviso: elemento .guest-filters não encontrado na página iFonte; continuando coleta...');
       });
     } catch (erro) {
-      await this.fechar();
       throw erro;
     }
   }
@@ -299,7 +303,7 @@ class IfontePublicCrawler {
   async _listarCategorias() {
     const categorias = await this.page.locator('main button.cat .cat-nome').allTextContents();
     const resultado = categorias.map(texto).filter(Boolean);
-    if (!resultado.length) throw new Error('A vitrine pública não apresentou categorias navegáveis.');
+    if (!resultado.length) return [];
     return resultado;
   }
 
@@ -308,22 +312,30 @@ class IfontePublicCrawler {
       .locator('.guest-filters select[aria-label="Condição"] option')
       .allTextContents();
     const resultado = condicoes.map(texto).filter(rotulo => rotulo && rotulo !== 'Todos');
-    if (!resultado.length) throw new Error('A vitrine pública não apresentou filtros de condição.');
+    if (!resultado.length) return [];
     return resultado;
   }
 
   async _selecionarCategoria(categoria) {
     if (categoria === 'Todas') {
-      await this.page.locator('.guest-filters select[aria-label="Categoria"]')
-        .selectOption({ label: 'Todas' });
+      try {
+        await this.page.locator('.guest-filters select[aria-label="Categoria"]').selectOption({ label: 'Todas' });
+      } catch (e) {
+        console.warn('Aviso: não foi possível selecionar categoria "Todas"; prosseguindo sem filtro de categoria.');
+      }
       return;
     }
 
-    const botao = this.page.locator('main button.cat').filter({ hasText: categoria });
-    if (await botao.count() !== 1) {
-      throw new Error(`Não foi possível localizar a categoria pública "${categoria}".`);
+    try {
+      const botao = this.page.locator('main button.cat').filter({ hasText: categoria });
+      if (await botao.count() !== 1) {
+        console.warn(`Aviso: categoria pública "${categoria}" não encontrada; prosseguindo sem filtro específico.`);
+        return;
+      }
+      await botao.click();
+    } catch (e) {
+      console.warn(`Aviso: não foi possível selecionar categoria "${categoria}"; prosseguindo sem filtro específico.`);
     }
-    await botao.click();
   }
 
   async _aguardarBusca(consulta, categoria, condicao) {
@@ -404,14 +416,20 @@ class IfontePublicCrawler {
     await this._abrirPagina();
     await this._pausar();
     await this._selecionarCategoria('Todas');
-    await this.page.locator('.guest-filters select[aria-label="Condição"]')
-      .selectOption({ label: 'Todos' });
+    try {
+      await this.page.locator('.guest-filters select[aria-label="Condição"]').selectOption({ label: 'Todos' });
+    } catch (e) {
+      console.warn('Aviso: não foi possível selecionar condição "Todos"; prosseguindo sem filtro de condição.');
+    }
     await this.page.locator('.vn-busca-campo').fill(consulta);
     await this.page.locator('.vn-busca-campo').press('Enter');
     if (categoria !== 'Todas') await this._selecionarCategoria(categoria);
     if (condicao !== 'Todos') {
-      await this.page.locator('.guest-filters select[aria-label="Condição"]')
-        .selectOption({ label: condicao });
+      try {
+        await this.page.locator('.guest-filters select[aria-label="Condição"]').selectOption({ label: condicao });
+      } catch (e) {
+        console.warn('Aviso: não foi possível selecionar condição "' + condicao + '"; prosseguindo sem filtro de condição.');
+      }
     }
 
     await this._aguardarBusca(consulta, categoria, condicao);

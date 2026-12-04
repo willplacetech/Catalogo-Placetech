@@ -411,7 +411,7 @@ const margemAtual = (() => {
 
       const execucao = {
         mode: dryRun ? 'dry_run' : 'apply',
-        const statusExecucao = allowPartial ? 'partial' : dryRun ? 'dry_run' : 'completed';
+        status: allowPartial ? 'partial' : dryRun ? 'dry_run' : 'completed',
         startedAt: inicio,
         completedAt: clock(),
         brands: marcas,
