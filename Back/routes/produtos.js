@@ -359,6 +359,7 @@ router.get('/:id', produtoController.buscarPorId);
 router.post('/', requireAuth, produtoController.criar);
 router.put('/:id', requireAuth, produtoController.atualizar);
 router.put('/:id/variants/:variantId', requireAuth, produtoController.atualizarVariante);
+router.post('/publicar-pendentes', requireAdmin, produtoController.publicarRascunhosPendentes);
 router.post('/:id/publicar', requireAdmin, produtoController.publicarRascunho);
 router.delete('/:id', requireAuth, produtoController.excluir);
 

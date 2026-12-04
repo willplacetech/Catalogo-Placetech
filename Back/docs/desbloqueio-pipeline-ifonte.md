@@ -54,7 +54,7 @@ O plano free do Render pode entrar em cold start. A submissão do Actions aguard
 ### B3. Habilitar e conferir o workflow
 
 - Aba Actions: se aparecer o banner "I understand my workflows, go ahead and enable them", habilitar os workflows agendados (o GitHub desabilita cron em repositórios inativos).
-- Conferir `Monitor iFonte` com cron `0 14 * * 1-6` (11h de São Paulo, segunda a sábado).
+- Conferir `Monitor iFonte` com cron `0 14 * * *` (11h de São Paulo, diariamente).
 - Não definir `IFONTE_BROWSER_ENGINE=obscura` enquanto o Playwright padrão não estiver validado.
 
 ### B4. Teste primeiro em prévia (sem gravar)
@@ -87,8 +87,8 @@ O artefato contém apenas o snapshot validado e cobertura; não contém o token.
 **Regra obrigatória em todos os níveis:** a iFonte é acessada exclusivamente por scraping da interface web pública no navegador; não chamar APIs/endpoints da iFonte. O endpoint PlaceTech usado no nível GitHub/Render é somente o destino interno do snapshot, não uma API de coleta iFonte. O fallback local usa o mesmo crawler público e escreve diretamente no MongoDB do catálogo.
 
 1. `cd Back; npm test` → a suíte completa deve passar. Na validação desta implementação: 171 testes aprovados, zero falhas.
-2. De segunda a sábado às 11:30, o verificador consulta a execução diária concluída no histórico MongoDB. Se ela ainda não existir, inicia imediatamente `npm run ifonte:sync:apply -- --allow-partial` diretamente no MongoDB, sem enviar ao Render.
-3. O fallback considera sucesso parcial somente quando a maioria das marcas foi concluída e houve produtos processados. Para `COLLECTION_FAILED` sem gravações, faz três tentativas iniciais com dez minutos entre elas; após a terceira negativa, repete de hora em hora até conseguir. HTTP 429 e `TARGET_BLOCKED` sempre interrompem novas coletas.
+2. Diariamente às 11:30, o verificador consulta a execução concluída no histórico MongoDB. Se ela ainda não existir, inicia imediatamente `npm run ifonte:sync:apply -- --allow-partial` diretamente no MongoDB, sem enviar ao Render. No Windows, a tarefa usa o caminho absoluto do PowerShell, diretório de trabalho explícito e `StartWhenAvailable`; por usar o token interativo atual, o usuário precisa estar conectado no horário. O computador também precisa estar ligado e com acesso à rede.
+3. O fallback considera sucesso parcial somente quando a maioria das marcas foi concluída e houve produtos processados. Para `COLLECTION_FAILED` sem gravações, faz três tentativas iniciais com dez minutos entre elas; após a terceira negativa, repete de hora em hora até conseguir. HTTP 429, HTTP 404 (`SOURCE_UNAVAILABLE`) e `TARGET_BLOCKED` interrompem novas coletas; uma origem indisponível será verificada novamente no próximo agendamento diário.
 4. Conferir os logs em `Back/logs/ifonte-diario-AAAA-MM-DD.log` e o histórico iFonte. Itens faltantes podem ser tratados no admin em preview → revisão → sync, abaixo de 20 resultados.
 
 ## Solução de problemas
@@ -100,6 +100,7 @@ O artefato contém apenas o snapshot validado e cobertura; não contém o token.
 | 401 token inválido/ausente | Token do GitHub ≠ token do Render | B2 |
 | Erro no início do job: "Configure IFONTE_API_URL e IFONTE_SYNC_TOKEN" | Variable/Secret ausentes | B1–B2 |
 | Log `RATE_LIMITED` / HTTP 429 | Limite da interface pública | Não insistir nem criar retry agressivo; encerrar e aguardar o próximo horário; usar preview manual com escopo pequeno; proibido stealth/proxy/contorno |
+| Tarefa local com `LastTaskResult` `0x80070002` | Ação do Agendador não localizou o executável ou arquivo configurado | Reexecutar `Back/scripts/agendar-monitor-ifonte.ps1` para registrar a ação com caminhos absolutos; confirmar `Back/logs/ifonte-diario-AAAA-MM-DD.log` |
 | `COVERAGE_INCOMPLETE` / divergência de cobertura | Leiaute ou filtro da vitrine mudou; união de aliases divergiu do catálogo por categorias | Revisar seletores em `ifontePublicCrawler.js` e aliases em `CONSULTAS_MARCA` |
 | Job verde mas `produtos.json` vazio | API não confirmou `completed` | Conferir histórico iFonte no admin e logs do Render |
 | Timeout na submissão do snapshot | Cold start ou indisponibilidade da API | Usar o artefato e o workflow `Replay iFonte snapshot`; não coletar de novo |

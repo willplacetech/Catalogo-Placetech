@@ -8,7 +8,7 @@ const INTERVALO_VERIFICACAO_MS = 5 * 60 * 1000;
 const INTERVALO_RETRY_MS = 10 * 60 * 1000;
 const INTERVALO_RETRY_HORARIO_MS = 60 * 60 * 1000;
 const MAX_TENTATIVAS_LOCAIS = 3;
-const FALHAS_SEM_RETRY = new Set(['RATE_LIMITED', 'TARGET_BLOCKED']);
+const FALHAS_SEM_RETRY = new Set(['RATE_LIMITED', 'TARGET_BLOCKED', 'SOURCE_UNAVAILABLE']);
 
 function mensagemSegura(erro) {
   return String(erro?.message || erro)

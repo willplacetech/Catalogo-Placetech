@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import { CarrinhoProvider } from './context/carrinhocontext';
 import { AuthProvider } from './context/authcontext';
 import Catalogo from './pages/catalogo';
@@ -20,7 +21,10 @@ function App() {
           <Route path="/carrinho" element={<CarrinhoPagina />} />
           <Route path="/produto/:id" element={<ProdutoDetalhe />} />
           <Route path="/*" element={<Catalogo />} />
-          <Route path="/loja/*" element={<LojaDashboard />} />
+          <Route
+            path="/loja/*"
+            element={Capacitor.isNativePlatform() ? <Navigate to="/" replace /> : <LojaDashboard />}
+          />
         </Routes>
       </CarrinhoProvider>
     </AuthProvider>

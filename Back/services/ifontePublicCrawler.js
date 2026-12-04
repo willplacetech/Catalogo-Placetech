@@ -196,6 +196,7 @@ function coberturaVazia() {
 function failureCodeFor(error) {
   if (error?.failureCode) return error.failureCode;
   if (error?.status === 429) return 'RATE_LIMITED';
+  if (error?.status === 404) return 'SOURCE_UNAVAILABLE';
   if (/limite|resultado/i.test(error?.message || '')) return 'RESULT_LIMIT';
   if (/ambig|duplicad|identidade|id público/i.test(error?.message || '')) return 'AMBIGUOUS_IDENTITY';
   if (/preço|imagem|incomplet|produto sem marca|cartão .*não reapareceu/i.test(error?.message || '')) {

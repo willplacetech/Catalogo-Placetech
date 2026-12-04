@@ -115,6 +115,7 @@ export default function ProdutosCrud() {
   const [erroRecuperacaoIfonte, setErroRecuperacaoIfonte] = useState('');
   const [recuperacaoIfontePendenteId, setRecuperacaoIfontePendenteId] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
+  const [publicandoPendentes, setPublicandoPendentes] = useState(false);
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
   const [listaBruta, setListaBruta] = useState('');
@@ -485,6 +486,33 @@ export default function ProdutosCrud() {
     }
   };
 
+  const publicarTodosPendentes = async () => {
+    const quantidadePendentes = produtos.filter(produto => produto.catalogoStatus === 'rascunho').length;
+    if (!quantidadePendentes) return;
+    const confirmado = window.confirm(
+      `Publicar ${quantidadePendentes} ${quantidadePendentes === 1 ? 'produto pendente' : 'produtos pendentes'} sem revisar?\n\n` +
+      'O status será marcado como publicado e o produto como disponível. Preços, estoque e disponibilidade das variantes não serão alterados; itens sem variante comprável continuarão indisponíveis para venda.'
+    );
+    if (!confirmado) return;
+
+    setPublicandoPendentes(true);
+    try {
+      const resposta = await api.post('/produtos/publicar-pendentes');
+      if (!Number.isInteger(resposta.data?.publicados)) {
+        throw new Error('O servidor não retornou a quantidade de produtos publicados.');
+      }
+      alert(
+        `${resposta.data.publicados} ${resposta.data.publicados === 1 ? 'produto publicado' : 'produtos publicados'}. ` +
+        'Preços, estoque e disponibilidade das variantes não foram alterados.'
+      );
+      carregar();
+    } catch (erro) {
+      alert(erro.response?.data?.error || erro.message || 'Não foi possível publicar os produtos pendentes.');
+    } finally {
+      setPublicandoPendentes(false);
+    }
+  };
+
   const executarRecuperacaoIfonte = async event => {
     event.preventDefault();
     setExecutandoRecuperacaoIfonte(true);
@@ -644,6 +672,7 @@ export default function ProdutosCrud() {
     const correspondeTexto = !filtro || Object.values(produto).join(' ').toLowerCase().includes(filtro.toLowerCase());
     return correspondeCategoria && correspondeTexto;
   });
+  const quantidadePendentes = produtos.filter(produto => produto.catalogoStatus === 'rascunho').length;
 
   const todosFiltradosSelecionados = produtosFiltrados.length > 0 && produtosFiltrados.every(p => selecionados.includes(p._id));
 
@@ -919,6 +948,22 @@ export default function ProdutosCrud() {
           </label>
         </div>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          {quantidadePendentes > 0 && (
+            <button
+              type="button"
+              onClick={publicarTodosPendentes}
+              disabled={publicandoPendentes}
+              aria-busy={publicandoPendentes}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 18px',
+                background: 'var(--bg-surface)', color: 'var(--text-primary)',
+                border: '1px solid var(--brand)', borderRadius: '12px',
+                fontSize: '14px', fontWeight: 700, cursor: publicandoPendentes ? 'wait' : 'pointer'
+              }}
+            >
+              {publicandoPendentes ? 'Publicando pendentes…' : `Publicar todos sem revisar (${quantidadePendentes})`}
+            </button>
+          )}
           <button
             onClick={() => {
               setMostrarProcessador(!mostrarProcessador);

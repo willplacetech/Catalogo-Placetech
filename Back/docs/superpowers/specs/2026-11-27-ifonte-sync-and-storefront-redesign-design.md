@@ -17,7 +17,7 @@ Depois da sincronização, adaptar à identidade Placetech a estrutura comercial
 - Pesquisar cada marca, validar quantos resultados públicos foram carregados e comparar todos esses resultados com o catálogo.
 - Pesquisar os produtos individualmente antes de alterar custos ou cadastrar um produto novo.
 - Atualizar apenas custos confirmados; manter inalterados preços de venda, estoque, disponibilidade e pedidos.
-- Cadastrar novidades como rascunhos indisponíveis, sujeitos à revisão administrativa antes de aparecerem para clientes.
+- Cadastrar novidades como rascunhos indisponíveis, sujeitos à revisão administrativa antes de aparecerem para clientes; um administrador também pode optar explicitamente por publicar todos os rascunhos sem revisão.
 - Usar a URL direta da foto pública da iFonte em novos rascunhos, com carregamento direto e fallback se a URL falhar.
 - Sinalizar a atualização no catálogo do cliente e fornecer estado detalhado no painel administrativo.
 - Refazer a organização visual da vitrine depois de concluir a sincronização.
@@ -81,7 +81,7 @@ Os produtos legados devem apresentar um estado compatível sem exigir migração
 ## Painel administrativo
 
 - Mostrar estado por variante, horário da última confirmação, origem consultada e motivo de pendência/falha.
-- Mostrar novidades em rascunho com ação explícita de revisar/editar/publicar.
+- Mostrar novidades em rascunho com ação individual de revisar/editar/publicar e opção administrativa de publicar todos sem revisão. A ação em lote exige perfil de administrador, marca o produto como publicado e disponível, mas não altera preços, estoque ou disponibilidade das variantes; itens sem variante comprável continuam indisponíveis para venda.
 - Disponibilizar histórico resumido das execuções, incluindo cobertura por marca e erros. Uma execução parcial ou falha nunca deve aparentar sucesso completo.
 - Não alterar a navegação existente do painel administrativo; a barra fixa à direita é da vitrine pública.
 
