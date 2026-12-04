@@ -481,6 +481,15 @@ test('modo parcial ignora somente o produto inválido e mantém o erro explícit
     crawler429._processarCartoes('Apple', 'Apple', 'Fones', 'Novo', [cartaoValido]),
     error => error.status === 429
   );
+
+  const crawler404 = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  crawler404._detalharCartao = async () => {
+    throw Object.assign(new Error('A vitrine respondeu HTTP 404.'), { status: 404 });
+  };
+  await assert.rejects(
+    crawler404._processarCartoes('Apple', 'Apple', 'Fones', 'Novo', [cartaoValido]),
+    error => error.status === 404 && error.failureCode === 'SOURCE_UNAVAILABLE'
+  );
 });
 
 test('listarMarca informa produtos validados e escopo parcial sem declarar cobertura completa', async () => {

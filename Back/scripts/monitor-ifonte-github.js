@@ -14,6 +14,7 @@ const MARCAS = ['Apple', 'Xiaomi', 'Garmin'];
 const FAILURE_CODES = new Set([
   'RATE_LIMITED',
   'TARGET_BLOCKED',
+  'SOURCE_UNAVAILABLE',
   'RESULT_LIMIT',
   'AMBIGUOUS_IDENTITY',
   'INVALID_PRODUCT',

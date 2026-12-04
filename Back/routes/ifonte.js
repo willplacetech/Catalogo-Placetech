@@ -27,7 +27,8 @@ function criarRotasIfonte(modeloExecucao = IfonteSyncExecution, {
     'AMBIGUOUS_IDENTITY',
     'INVALID_PRODUCT',
     'COVERAGE_INCOMPLETE',
-    'COLLECTION_FAILED'
+    'COLLECTION_FAILED',
+    'SOURCE_UNAVAILABLE'
   ]);
   const triggers = new Set(['scheduled', 'manual_preview', 'manual_sync']);
   let manualRunAtivo = false;
@@ -239,8 +240,10 @@ function criarRotasIfonte(modeloExecucao = IfonteSyncExecution, {
         failureCode: body.failureCode,
         falhas: [{ failureCode: body.failureCode, mensagem: body.message.trim() }]
       });
+      return res.status(201).json({ sucesso: true });
     } catch (erro) {
       console.error('Erro ao registrar diagnóstico iFonte:', erro.message);
+      return res.status(500).json({ erro: 'Não foi possível registrar o diagnóstico iFonte.' });
     }
   });
 

@@ -70,6 +70,27 @@ test('não tenta novamente após HTTP 429 mesmo sem gravações', () => {
   assert.equal(avaliacao.podeTentarNovamente, false);
 });
 
+test('interrompe o fallback diário se a origem responder HTTP 404', async () => {
+  let chamadasLocais = 0;
+  let esperas = 0;
+  await assert.rejects(verificarAtualizacaoDiaria({
+    consultarExecucao: async () => null,
+    executarLocal: async () => {
+      chamadasLocais++;
+      return resultadoLocal({
+        statusMarcas: ['failed', 'failed', 'failed'],
+        processed: 0,
+        updated: 0,
+        failureCode: 'SOURCE_UNAVAILABLE',
+        falhas: [{ failureCode: 'SOURCE_UNAVAILABLE', mensagem: 'HTTP 404' }]
+      });
+    },
+    aguardar: async () => { esperas++; }
+  }), /interrompido por SOURCE_UNAVAILABLE/);
+  assert.equal(chamadasLocais, 1);
+  assert.equal(esperas, 0);
+});
+
 test('usa o sucesso remoto do dia sem iniciar coleta local', async () => {
   let chamadasLocais = 0;
   const execucao = { mode: 'apply', status: 'completed', trigger: 'scheduled' };

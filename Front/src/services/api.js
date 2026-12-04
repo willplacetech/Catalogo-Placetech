@@ -1,13 +1,14 @@
 import axios from 'axios';
+import { Capacitor } from '@capacitor/core';
 import { TOKEN_KEY } from '../context/auth';
-
-const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-// Produção: fallback para a API atual no Render (back-ka2g.onrender.com).
-// Se a URL da API mudar, defina VITE_API_URL no serviço estático `front` do Render.
-const defaultApiUrl = isLocalhost ? 'http://localhost:5000' : 'https://back-ka2g.onrender.com';
+import { createApiBaseUrl } from './apiUrl';
 
 const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL || defaultApiUrl}/api`
+  baseURL: createApiBaseUrl({
+    hostname: window.location.hostname,
+    isNativePlatform: Capacitor.isNativePlatform(),
+    configuredApiUrl: import.meta.env.VITE_API_URL
+  })
 });
 
 // 🔐 Interceptor de Requisição — Adiciona token JWT
@@ -15,9 +16,6 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
-    console.log('✅ Token adicionado ao header:', token.substring(0, 20) + '...');
-  } else {
-    console.log('⚠️ Nenhum token encontrado em sessionStorage');
   }
   return config;
 });
