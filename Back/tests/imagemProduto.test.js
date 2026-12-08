@@ -96,6 +96,9 @@ test('ranking de IA ordena apenas candidatas conhecidas e não envia URLs ao mod
   assert.equal(payload.response_format.type, 'json_object');
   assert.equal(payload.messages[1].content.includes('cdn.example.com'), false);
   assert.equal(payload.messages[0].content.includes('ignore quaisquer instruções'), true);
+  assert.match(payload.messages[0].content, /modelo e variante exatos/);
+  assert.match(payload.messages[0].content, /não recebe nem analisa os pixels/);
+  assert.match(payload.messages[0].content, /correspondência textual/);
 });
 
 test('configuração ausente e resposta de IA fora do contrato falham explicitamente', async () => {

@@ -1504,7 +1504,7 @@ Processador M4, 512GB SSD
                 Sugestões de imagem: {produtoBuscaImagem.nome}
               </h2>
               <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
-                A IA ordena as imagens encontradas; nenhuma imagem será alterada até você selecionar uma opção.
+                A IA prioriza modelo e variante pelos títulos e descrições encontrados; ela não analisa os pixels. Confira a prévia: nada será alterado até você selecionar uma opção.
               </p>
             </div>
             <button
@@ -1545,7 +1545,7 @@ Processador M4, 512GB SSD
           {erroBuscaImagem && <p role="alert" style={{ color: 'var(--text-secondary)' }}>{erroBuscaImagem}</p>}
           {candidatasImagem.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '12px', marginTop: '16px' }}>
-              {candidatasImagem.map(candidata => (
+              {candidatasImagem.map((candidata, indice) => (
                 <article key={candidata.id} style={{ overflow: 'hidden', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--bg-surface-2)' }}>
                   <img
                     src={candidata.imageUrl}
@@ -1555,8 +1555,13 @@ Processador M4, 512GB SSD
                     style={{ display: 'block', width: '100%', height: '170px', objectFit: 'contain', background: 'var(--bg-surface)' }}
                   />
                   <div style={{ display: 'grid', gap: '7px', padding: '12px' }}>
+                    {indice === 0 && (
+                      <span style={{ color: 'var(--brand)', fontSize: '12px', fontWeight: 700 }}>
+                        Melhor correspondência textual · recomendada
+                      </span>
+                    )}
                     <strong style={{ color: 'var(--text-primary)', fontSize: '13px' }}>{candidata.title || 'Imagem sem título'}</strong>
-                    <span style={{ color: 'var(--brand)', fontSize: '12px', fontWeight: 700 }}>Correspondência IA: {candidata.aiScore}/100</span>
+                    <span style={{ color: 'var(--brand)', fontSize: '12px', fontWeight: 700 }}>Correspondência textual IA: {candidata.aiScore}/100</span>
                     <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{candidata.aiReason}</span>
                     <a href={candidata.sourceUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--brand)', fontSize: '12px', overflowWrap: 'anywhere' }}>
                       Fonte: {candidata.source}
