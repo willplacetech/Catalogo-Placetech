@@ -35,23 +35,29 @@ async function executar() {
   for (let inicio = 0; inicio < produtosParaAtualizar.length; inicio += 5) {
     const lote = produtosParaAtualizar.slice(inicio, inicio + 5);
     const promessas = lote.map(async produto => {
-      const nomeBusca = produto.nome || 'produto';
-      const imagem = await buscarImagemProduto(nomeBusca, {
-        unsplashKey: process.env.UNSPLASH_ACCESS_KEY,
-        pixabayKey: process.env.PIXABAY_API_KEY,
-        tentarBing: true
-      });
+      try {
+        const nomeBusca = produto.nome || 'produto';
+        const imagem = await buscarImagemProduto(nomeBusca, {
+          unsplashKey: process.env.UNSPLASH_ACCESS_KEY,
+          pixabayKey: process.env.PIXABAY_API_KEY,
+          tentarBing: true
+        });
 
-      if (imagem) {
-        await Produto.updateOne({ _id: produto._id }, { $set: { imagem } });
-        encontrados += 1;
-        console.log(`✅ ${nomeBusca}`);
-        return true;
+        if (imagem) {
+          await Produto.updateOne({ _id: produto._id }, { $set: { imagem } });
+          encontrados += 1;
+          console.log(`✅ ${nomeBusca}`);
+          return true;
+        }
+
+        console.log(`❌ ${nomeBusca}`);
+        semResultado += 1;
+        return false;
+      } catch (erro) {
+        console.error(`Erro ao processar ${produto.nome || 'produto'}:`, erro.message);
+        semResultado += 1;
+        return false;
       }
-
-      console.log(`❌ ${nomeBusca}`);
-      semResultado += 1;
-      return false;
     });
 
     await Promise.all(promessas);
