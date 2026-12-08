@@ -1,57 +1,7 @@
-name: Monitor iFonte
+# Desativado: a origem iFonte foi removida. Mantido apenas como referência histórica.
+name: Monitor iFonte (desativado)
 
-on:
-  schedule:
-    - cron: '0 14 * * *'
-  workflow_dispatch:
-    inputs:
-      query:
-        description: Termo de busca pública (use uma das opções)
-        required: true
-        type: choice
-        default: iPhone
-        options:
-          - iPhone
-          - iPad
-          - Apple
-          - Apple Watch
-          - AirPods
-          - MacBook
-          - Xiaomi
-          - Redmi
-          - POCO
-          - Garmin
-      category:
-        description: Categoria pública; Todas usa a vitrine sem filtro de categoria. Ajuste os rótulos conforme a interface se uma opção for recusada.
-        required: true
-        type: choice
-        default: Todas
-        options:
-          - Todas
-          - Fones
-          - Celulares
-          - Relógios
-          - Tablets
-          - Acessórios
-      condition:
-        description: Condição pública; Todos não filtra estado. Ajuste os rótulos conforme a interface se uma opção for recusada.
-        required: true
-        type: choice
-        default: Todos
-        options:
-          - Todos
-          - Novo
-          - Usado
-          - Seminovo
-          - Recondicionado
-      action:
-        description: Prévia sem gravações ou criação de rascunhos ausentes
-        required: true
-        default: preview
-        type: choice
-        options:
-          - preview
-          - sync
+on: []
 
 permissions:
   contents: read

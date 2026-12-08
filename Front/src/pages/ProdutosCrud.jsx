@@ -6,6 +6,7 @@ import ImportadorPrecos from '../components/ImportadorPrecos';
 import EditorVariantes from '../components/EditorVariantes';
 import { formatarDiagnosticoIfonte } from '../utils/ifonteDiagnostics';
 import { filtrarProdutosPorPublicacao } from '../utils/filtrarProdutosPorPublicacao';
+import { processarImagensPendentes } from '../utils/processarImagensPendentes';
 
 // CORES OFICIAIS
 const AZUL = 'var(--brand)';
@@ -66,14 +67,6 @@ const resumoIfonteProduto = produto => {
   return rotuloEstadoIfonte(status || 'not_checked');
 };
 
-const rotuloCandidatoIfonte = status => ({
-  missing: 'Ausente do catálogo',
-  already_tracked: 'Já acompanhado',
-  catalog_match: 'Corresponde ao catálogo',
-  ambiguous: 'Correspondência ambígua',
-  invalid: 'Inválido'
-}[status] || status);
-
 // ✅ ESTRUTURA PADRÃO DE UM PRODUTO
 const produtoVazio = () => ({
   nome: '',
@@ -104,16 +97,6 @@ export default function ProdutosCrud() {
   const [salvandoPreco, setSalvandoPreco] = useState(false);
   const [execucoesIfonte, setExecucoesIfonte] = useState([]);
   const [erroHistoricoIfonte, setErroHistoricoIfonte] = useState('');
-  const [recuperacaoIfonte, setRecuperacaoIfonte] = useState({
-    query: '',
-    category: 'Todas',
-    condition: 'Todos',
-    action: 'preview'
-  });
-  const [executandoRecuperacaoIfonte, setExecutandoRecuperacaoIfonte] = useState(false);
-  const [resultadoRecuperacaoIfonte, setResultadoRecuperacaoIfonte] = useState(null);
-  const [erroRecuperacaoIfonte, setErroRecuperacaoIfonte] = useState('');
-  const [recuperacaoIfontePendenteId, setRecuperacaoIfontePendenteId] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
   const [publicandoPendentes, setPublicandoPendentes] = useState(false);
   const [produtoBuscaImagem, setProdutoBuscaImagem] = useState(null);
@@ -122,6 +105,8 @@ export default function ProdutosCrud() {
   const [buscandoImagem, setBuscandoImagem] = useState(false);
   const [salvandoImagemId, setSalvandoImagemId] = useState('');
   const [erroBuscaImagem, setErroBuscaImagem] = useState('');
+  const [processandoImagensPendentes, setProcessandoImagensPendentes] = useState(false);
+  const [progressoImagensPendentes, setProgressoImagensPendentes] = useState(null);
   const imagemBuscaRef = useRef(null);
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
@@ -521,6 +506,7 @@ export default function ProdutosCrud() {
   };
 
   const abrirBuscaImagem = produto => {
+    if (processandoImagensPendentes) return;
     setProdutoBuscaImagem(produto);
     setConsultaImagem(produto.nome);
     setCandidatasImagem([]);
@@ -530,7 +516,7 @@ export default function ProdutosCrud() {
 
   const buscarImagensProduto = async event => {
     event.preventDefault();
-    if (!produtoBuscaImagem) return;
+    if (!produtoBuscaImagem || processandoImagensPendentes) return;
     setBuscandoImagem(true);
     setErroBuscaImagem('');
     setCandidatasImagem([]);
@@ -549,7 +535,7 @@ export default function ProdutosCrud() {
   };
 
   const aplicarImagemSugerida = async candidata => {
-    if (!produtoBuscaImagem || !candidata?.imageUrl) return;
+    if (!produtoBuscaImagem || !candidata?.imageUrl || processandoImagensPendentes) return;
     setSalvandoImagemId(candidata.id);
     setErroBuscaImagem('');
     try {
@@ -570,51 +556,56 @@ export default function ProdutosCrud() {
     }
   };
 
-  const executarRecuperacaoIfonte = async event => {
-    event.preventDefault();
-    setExecutandoRecuperacaoIfonte(true);
-    setErroRecuperacaoIfonte('');
-    setResultadoRecuperacaoIfonte(null);
+  const buscarPrimeiraImagemDosPendentes = async () => {
+    const pendentes = produtos.filter(produto =>
+      typeof produto.imagem !== 'string' || !produto.imagem.trim()
+    );
+    if (!pendentes.length || processandoImagensPendentes || buscandoImagem || salvandoImagemId) return;
+    const confirmou = window.confirm(
+      `Buscar imagens para ${pendentes.length} produto(s) sem imagem e aplicar automaticamente a primeira sugestão retornada pela IA, sem revisão individual? ` +
+      'A imagem pode não corresponder ao produto; confira os direitos de uso antes de publicar.'
+    );
+    if (!confirmou) return;
+
+    setProdutoBuscaImagem(null);
+    setProcessandoImagensPendentes(true);
+    setProgressoImagensPendentes({
+      total: pendentes.length,
+      processados: 0,
+      aplicadas: 0,
+      semCandidatas: 0,
+      falhas: [],
+      interrompido: false,
+      restantes: pendentes.length
+    });
     try {
-      let execucaoId = recuperacaoIfontePendenteId;
-      if (!execucaoId) {
-        const resposta = await api.post('/ifonte/manual-run', recuperacaoIfonte);
-        execucaoId = resposta.data.execucao?._id;
-        if (!execucaoId) throw new Error('O servidor não retornou o identificador da execução.');
-        setRecuperacaoIfontePendenteId(execucaoId);
-      }
-
-      const prazo = Date.now() + 10 * 60 * 1000;
-      let resultado;
-      do {
-        await new Promise(resolve => window.setTimeout(resolve, 1500));
-        const resposta = await api.get(`/ifonte/manual-run/${execucaoId}`);
-        resultado = resposta.data;
-      } while (resultado.execucao?.status === 'running' && Date.now() < prazo);
-
-      if (resultado.execucao?.status === 'running') {
-        throw new Error('A execução continua no servidor. Clique em “Consultar recuperação em andamento” para verificar novamente.');
-      }
-
-      setRecuperacaoIfontePendenteId('');
-      setResultadoRecuperacaoIfonte(resultado);
-      await carregarHistoricoIfonte();
-      if (resultado.execucao?.status === 'failed') {
-        setErroRecuperacaoIfonte(resultado.execucao.falhas?.[0]?.mensagem || 'A coleta falhou; confira o histórico.');
-      } else if (['blocked', 'partial'].includes(resultado.execucao?.status)) {
-        setErroRecuperacaoIfonte('A operação foi bloqueada ou concluída parcialmente; confira os resultados antes de tentar novamente.');
-      }
-      if (resultado.execucao?.mode === 'apply' && resultado.execucao?.status === 'completed') await carregar();
+      const resultado = await processarImagensPendentes(pendentes, {
+        buscarCandidatas: async produto => {
+          const resposta = await api.post(`/produtos/${produto._id}/imagens/buscar`, { query: produto.nome });
+          return resposta.data?.candidatas;
+        },
+        aplicarImagem: async (produto, imagem) => {
+          const resposta = await api.put(`/produtos/${produto._id}/imagem`, { imagem });
+          const imagemSalva = resposta.data?.produto?.imagem;
+          if (imagemSalva !== imagem) {
+            throw new Error('O servidor não confirmou a URL da imagem sugerida.');
+          }
+          setProdutos(atuais => atuais.map(item =>
+            item._id === produto._id ? { ...item, imagem: imagemSalva } : item
+          ));
+        },
+        onProgress: setProgressoImagensPendentes
+      });
+      setProgressoImagensPendentes(resultado);
     } catch (erro) {
-      const dados = erro.response?.data;
-      if (erro.response?.status === 409 && dados?.execucaoId) {
-        setRecuperacaoIfontePendenteId(dados.execucaoId);
-      }
-      if (dados?.candidates) setResultadoRecuperacaoIfonte(dados);
-      setErroRecuperacaoIfonte(dados?.erro || erro.message || 'Não foi possível executar a recuperação iFonte.');
-      await carregarHistoricoIfonte();
+      console.error('Erro inesperado ao buscar imagens pendentes:', erro);
+      setProgressoImagensPendentes(atual => ({
+        ...atual,
+        interrompido: true,
+        erroInesperado: erro.message || 'Falha inesperada ao processar imagens pendentes.'
+      }));
     } finally {
-      setExecutandoRecuperacaoIfonte(false);
+      setProcessandoImagensPendentes(false);
     }
   };
 
@@ -730,6 +721,9 @@ export default function ProdutosCrud() {
     return correspondeCategoria && correspondeTexto;
   });
   const quantidadePendentes = produtos.filter(produto => produto.catalogoStatus === 'rascunho').length;
+  const quantidadeSemImagem = produtos.filter(produto =>
+    typeof produto.imagem !== 'string' || !produto.imagem.trim()
+  ).length;
 
   const todosFiltradosSelecionados = produtosFiltrados.length > 0 && produtosFiltrados.every(p => selecionados.includes(p._id));
 
@@ -784,123 +778,13 @@ export default function ProdutosCrud() {
           <div>
             <h2 id="historico-ifonte-titulo" style={{ margin: 0, fontSize: '20px' }}>Sincronização iFonte</h2>
             <p style={{ marginTop: '6px', color: 'var(--text-secondary)', fontSize: '13px' }}>
-              Histórico e cobertura por marca. A rotina prevista é de segunda a sábado, às 11h de São Paulo.
+              A coleta foi desativada porque o site iFonte foi removido. O histórico anterior continua disponível para consulta.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-            <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-              {execucoesIfonte.length ? `${execucoesIfonte.length} execução(ões)` : 'Nenhuma execução registrada'}
-            </span>
-            <button
-              type="submit"
-              form="ifonte-manual-form"
-              disabled={executandoRecuperacaoIfonte}
-              style={{
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                minHeight: '44px', padding: '10px 16px', borderRadius: '999px',
-                border: '1px solid var(--brand)', background: 'var(--brand)',
-                color: 'var(--text-on-brand)', fontWeight: 700,
-                cursor: executandoRecuperacaoIfonte ? 'wait' : 'pointer',
-                opacity: executandoRecuperacaoIfonte ? 0.7 : 1
-              }}
-            >
-              <ArrowPathIcon aria-hidden="true" style={{ width: '16px', height: '16px' }} />
-              {executandoRecuperacaoIfonte
-                ? 'Buscando na iFonte...'
-                : recuperacaoIfontePendenteId ? 'Consultar recuperação em andamento' : 'Recuperar produtos ausentes'}
-            </button>
-          </div>
+          <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+            {execucoesIfonte.length ? `${execucoesIfonte.length} execução(ões) anteriores` : 'Nenhuma execução registrada'}
+          </span>
         </div>
-        <p style={{ margin: '12px 0 0', color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.5 }}>
-          A busca roda diretamente pelo servidor. A prévia não grava; sincronizar cria somente rascunhos indisponíveis para produtos ausentes, sem publicar automaticamente.
-        </p>
-        <form id="ifonte-manual-form" onSubmit={executarRecuperacaoIfonte} style={{
-          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-          alignItems: 'end', gap: '12px', marginTop: '16px'
-        }}>
-          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
-            Termo de busca
-            <input
-              value={recuperacaoIfonte.query}
-              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, query: event.target.value }))}
-              maxLength={200}
-              required
-              placeholder="Ex.: iPad ou Xiaomi"
-              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
-            />
-          </label>
-          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
-            Categoria iFonte
-            <input
-              value={recuperacaoIfonte.category}
-              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, category: event.target.value }))}
-              maxLength={120}
-              required
-              placeholder="Ex.: Todas ou Tablets"
-              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
-            />
-          </label>
-          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
-            Condição iFonte
-            <input
-              value={recuperacaoIfonte.condition}
-              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, condition: event.target.value }))}
-              maxLength={80}
-              required
-              placeholder="Ex.: Todos ou Novo"
-              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
-            />
-          </label>
-          <label style={{ display: 'grid', gap: '6px', color: 'var(--text-primary)', fontSize: '13px', fontWeight: 600 }}>
-            Ação
-            <select
-              value={recuperacaoIfonte.action}
-              onChange={event => setRecuperacaoIfonte(atual => ({ ...atual, action: event.target.value }))}
-              style={{ minHeight: '40px', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-surface)', color: 'var(--text-primary)' }}
-            >
-              <option value="preview">Prévia (não grava)</option>
-              <option value="sync">Sincronizar ausentes</option>
-            </select>
-          </label>
-        </form>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: '12px' }}>
-          Use os nomes exatos exibidos na iFonte. Buscas com 20 ou mais resultados são bloqueadas para evitar coleta incompleta.
-        </p>
-        {executandoRecuperacaoIfonte && (
-          <p role="status" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>
-            A iFonte está sendo consultada; mantenha esta página aberta.
-          </p>
-        )}
-        {erroRecuperacaoIfonte && (
-          <p role="alert" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>{erroRecuperacaoIfonte}</p>
-        )}
-        {resultadoRecuperacaoIfonte && (
-          <div role="status" style={{ marginTop: '12px', padding: '12px', borderRadius: '10px', background: 'var(--bg-surface-2)' }}>
-            <strong>
-              {resultadoRecuperacaoIfonte.execucao?.status === 'completed'
-                ? (resultadoRecuperacaoIfonte.execucao.mode === 'dry_run' ? 'Prévia concluída' : 'Sincronização concluída')
-                : 'Recuperação finalizada para revisão'}
-            </strong>
-            {Object.entries(resultadoRecuperacaoIfonte.execucao?.totals || {}).some(([, valor]) => valor > 0) && (
-              <p style={{ margin: '6px 0' }}>
-                {Object.entries(resultadoRecuperacaoIfonte.execucao.totals)
-                  .filter(([, valor]) => valor > 0)
-                  .map(([nome, valor]) => `${nome}: ${valor}`).join(' · ')}
-              </p>
-            )}
-            {Array.isArray(resultadoRecuperacaoIfonte.candidates) && resultadoRecuperacaoIfonte.candidates.length > 0 && (
-              <ul style={{ margin: '8px 0 0', paddingLeft: '20px' }}>
-                {resultadoRecuperacaoIfonte.candidates.map((candidate, indice) => (
-                  <li key={candidate.sourceProductId || indice}>
-                    {candidate.name || candidate.sourceProductId || 'Produto sem nome'} — {rotuloCandidatoIfonte(candidate.status)}
-                    {candidate.reason ? `: ${candidate.reason}` : ''}
-                    {candidate.created ? ' (rascunho criado)' : ''}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
         {erroHistoricoIfonte && <p role="status" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>{erroHistoricoIfonte}</p>}
         <div style={{ display: 'grid', gap: '12px', marginTop: '16px' }}>
           {execucoesIfonte.map(execucao => {
@@ -926,35 +810,11 @@ export default function ProdutosCrud() {
                 {diagnostico && (
                   <div role="note" aria-label="Diagnóstico da coleta iFonte" style={{ marginTop: '12px' }}>
                     <strong>{diagnostico.title}</strong>
-                    <p style={{ margin: '6px 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
-                      {diagnostico.scope}
-                    </p>
-                    <p style={{ margin: '6px 0', color: 'var(--text-primary)', fontSize: '13px' }}>
-                      {diagnostico.failure}
-                    </p>
-                    <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                      {diagnostico.observed} · limite {diagnostico.limit}
-                    </span>
+                    <p style={{ margin: '6px 0', color: 'var(--text-secondary)', fontSize: '13px' }}>{diagnostico.scope}</p>
+                    <p style={{ margin: '6px 0', color: 'var(--text-primary)', fontSize: '13px' }}>{diagnostico.failure}</p>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{diagnostico.observed} · limite {diagnostico.limit}</span>
                   </div>
                 )}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '8px', marginTop: '12px' }}>
-                  {(execucao.brands || []).map(marca => (
-                    <div key={marca.brand} style={{ padding: '10px', borderRadius: '9px', background: 'var(--bg-surface)' }}>
-                      <strong>{marca.brand}</strong>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                        {marca.status === 'complete' ? 'Cobertura completa' : marca.status === 'failed' ? 'Falha' : 'Cobertura parcial'}
-                        {' · '}{marca.publicProducts || 0} produtos públicos · {marca.pages || 0} páginas
-                      </div>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                        {marca.updated || 0} atualizados · {marca.drafts || 0} rascunhos · {marca.ambiguous || 0} ambíguos · {marca.notFound || 0} não encontrados
-                      </div>
-                      {marca.coverage && <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                        Busca {marca.coverage.resultadosBuscaMarca}/{marca.coverage.resultadosPublicosDaMarca}
-                      </div>}
-                      {marca.falhas?.map((falha, indice) => <p key={`${marca.brand}-${indice}`} style={{ color: 'var(--text-secondary)', fontSize: '12px', marginTop: '6px' }}>{falha}</p>)}
-                    </div>
-                  ))}
-                </div>
                 {falhasPorMarca.length > 0 && (
                   <ul style={{ margin: '10px 0 0', paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '12px' }}>
                     {falhasPorMarca.map((falha, indice) => <li key={`${falha.marca}-${indice}`}>{falha.marca}: {falha.mensagem}</li>)}
@@ -1005,6 +865,25 @@ export default function ProdutosCrud() {
           </label>
         </div>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          {quantidadeSemImagem > 0 && (
+            <button
+              type="button"
+              onClick={buscarPrimeiraImagemDosPendentes}
+              disabled={processandoImagensPendentes || buscandoImagem || Boolean(salvandoImagemId)}
+              aria-busy={processandoImagensPendentes}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 18px',
+                background: 'var(--bg-surface)', color: 'var(--text-primary)',
+                border: '1px solid var(--brand)', borderRadius: '12px',
+                fontSize: '14px', fontWeight: 700,
+                cursor: processandoImagensPendentes || buscandoImagem || salvandoImagemId ? 'wait' : 'pointer'
+              }}
+            >
+              {processandoImagensPendentes
+                ? `Buscando imagens… ${progressoImagensPendentes?.processados || 0}/${progressoImagensPendentes?.total || quantidadeSemImagem}`
+                : `Buscar imagens pendentes (${quantidadeSemImagem})`}
+            </button>
+          )}
           {quantidadePendentes > 0 && (
             <button
               type="button"
@@ -1054,6 +933,41 @@ export default function ProdutosCrud() {
           </button>
         </div>
       </div>
+
+      {progressoImagensPendentes && (
+        <section aria-label="Progresso da busca de imagens pendentes" aria-live="polite" style={{
+          marginBottom: '24px', padding: '16px', borderRadius: '14px',
+          border: '1px solid var(--border)', background: 'var(--bg-surface)'
+        }}>
+          <strong>
+            {processandoImagensPendentes
+              ? `Processando ${progressoImagensPendentes.processados} de ${progressoImagensPendentes.total} produtos`
+              : 'Busca de imagens finalizada'}
+          </strong>
+          <progress
+            max={progressoImagensPendentes.total || 1}
+            value={progressoImagensPendentes.processados}
+            aria-label="Produtos processados"
+            style={{ display: 'block', width: '100%', margin: '10px 0' }}
+          />
+          <p style={{ margin: '6px 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
+            {progressoImagensPendentes.aplicadas} imagem(ns) aplicada(s) · {progressoImagensPendentes.semCandidatas} sem sugestão · {progressoImagensPendentes.falhas.length} falha(s)
+            {progressoImagensPendentes.restantes > 0 ? ` · ${progressoImagensPendentes.restantes} restante(s)` : ''}
+          </p>
+          {progressoImagensPendentes.interrompido && (
+            <p role="alert" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
+              {progressoImagensPendentes.erroInesperado || 'A fila foi interrompida após uma falha sistêmica.'}
+            </p>
+          )}
+          {progressoImagensPendentes.falhas.length > 0 && (
+            <ul aria-label="Falhas ao buscar imagens" style={{ margin: '8px 0 0', paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '12px' }}>
+              {progressoImagensPendentes.falhas.map((falha, indice) => (
+                <li key={`${falha.id}-${indice}`}>{falha.nome}: {falha.mensagem}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* ⚡ ACESSO RÁPIDO ÀS CATEGORIAS */}
       {categorias.length > 0 && (

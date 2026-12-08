@@ -29,6 +29,7 @@ function lerArgumentos(argumentos) {
 }
 
 async function main(argumentos = process.argv.slice(2)) {
+  throw new Error('Sincronização iFonte desativada porque o site de origem foi removido.');
   const opcoes = lerArgumentos(argumentos);
   const { comparisonPath, ...opcoesSync } = opcoes;
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI não está configurada.');

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Python web scraper for iFonte website - directly scraping pages, not API"""
 
+raise SystemExit('Coleta iFonte desativada porque o site de origem foi removido.')
+
 import os
 import sys
 import re

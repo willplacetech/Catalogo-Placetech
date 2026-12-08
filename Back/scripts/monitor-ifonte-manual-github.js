@@ -59,6 +59,7 @@ async function executarRecuperacaoManual({
   reportarDiagnostico,
   caminhoResumo = process.env.GITHUB_STEP_SUMMARY
 }) {
+  throw new Error('Recuperação iFonte desativada porque o site de origem foi removido.');
   const entrada = validarEntradaManual({ query, category, condition, action });
   if (typeof requisitarApi !== 'function') throw new Error('Cliente da API iFonte é obrigatório.');
 
@@ -108,6 +109,7 @@ async function executarManualViaAmbiente({
   fetchImpl = fetch,
   caminhoResumo = env.GITHUB_STEP_SUMMARY
 } = {}) {
+  throw new Error('Recuperação iFonte desativada porque o site de origem foi removido.');
   const entrada = validarEntradaManual({
     query: env.IFONTE_QUERY,
     category: env.IFONTE_CATEGORY,

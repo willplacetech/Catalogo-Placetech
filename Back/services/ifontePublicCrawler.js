@@ -223,6 +223,7 @@ function anotarErroColeta(error, scope) {
 
 class IfontePublicCrawler {
   constructor({ chromium, allowProductFailures = false, pausaMs = PAUSA_POLITA_BASE_MS } = {}) {
+    bloquearColetaIfonte();
     this.chromium = chromium;
     this.allowProductFailures = allowProductFailures;
     this.pausaBase = Number.isFinite(Number(pausaMs)) && Number(pausaMs) >= 0
@@ -1073,8 +1074,12 @@ class IfontePublicCrawler {
   }
 }
 
-async function criarColetorPublico(opcoes) {
-  return new IfontePublicCrawler(opcoes);
+async function criarColetorPublico() {
+  bloquearColetaIfonte();
+}
+
+function bloquearColetaIfonte() {
+  throw new Error('Coleta iFonte desativada porque o site de origem foi removido.');
 }
 
 module.exports = {

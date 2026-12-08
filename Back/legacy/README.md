@@ -2,6 +2,8 @@
 
 Arquivos substituídos pela esteira oficial de coleta iFonte. **Não usar nem referenciar na esteira de produção.** O histórico do git permanece disponível; a pasta apenas evita execução acidental.
 
+> **A coleta iFonte foi desativada** porque o site de origem foi removido. Os scripts abaixo encerram imediatamente; a seção “Entrada oficial atual” é apenas referência histórica. Não há coletor ativo.
+
 ## Motivo do arquivamento
 
 - `atualizar_precos_ifonte.py` — chama diretamente `https://ifonte.com/rpc/ifonte_guest_catalog` (API interna da iFonte). Viola a preferência registrada de coletar somente pela interface web pública no navegador, sem chamadas à API, e recebe HTTP 429 nas três marcas. Substituído por `Back/services/ifontePublicCrawler.js` (Playwright).

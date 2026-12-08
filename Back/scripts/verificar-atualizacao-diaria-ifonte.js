@@ -179,6 +179,7 @@ async function verificarAtualizacaoDiaria({
 }
 
 async function main() {
+  throw new Error('Verificação diária iFonte desativada porque o site de origem foi removido.');
   if (!process.env.IFONTE_POLITE_DELAY_MS?.trim() ||
       !Number.isFinite(Number(process.env.IFONTE_POLITE_DELAY_MS))) {
     process.env.IFONTE_POLITE_DELAY_MS = '1800';

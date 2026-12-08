@@ -323,6 +323,7 @@ async function executarMonitoramento({
 }
 
 async function main() {
+  throw new Error('Monitoramento iFonte desativado porque o site de origem foi removido.');
   const config = {
     url: process.env.IFONTE_API_URL,
     token: process.env.IFONTE_SYNC_TOKEN

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Script Python para sincronização iFonte - versão com handling de rate limit"""
 
+raise SystemExit('Coleta iFonte desativada porque o site de origem foi removido.')
+
 import os
 import sys
 import re

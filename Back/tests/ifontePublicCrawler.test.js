@@ -5,6 +5,7 @@ const test = require('node:test');
 const { JSDOM } = require('jsdom');
 const {
   IfontePublicCrawler,
+  criarColetorPublico,
   classificarMarca,
   motivoBloqueioAlvo,
   extrairCartoesDOM,
@@ -37,7 +38,7 @@ function detalhe(cartao, sourceProductId) {
 }
 
 function criarCrawler({ buscar, detalhes, categorias = ['Celulares', 'Smartwatches'] }) {
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler._abrirPagina = async () => {};
   crawler._listarCategorias = async () => categorias;
   crawler._listarCondicoes = async () => ['Novo', 'Seminovo', 'CPO'];
@@ -47,6 +48,24 @@ function criarCrawler({ buscar, detalhes, categorias = ['Celulares', 'Smartwatch
     produtos: buscar(consulta, categoria, condicao)
   });
   crawler._detalharCartao = async (produto, index) => detalhes(produto, index);
+  return crawler;
+}
+
+function criarCrawlerInstancia(opcoes = {}) {
+  const crawler = Object.create(IfontePublicCrawler.prototype);
+  crawler.chromium = opcoes.chromium;
+  crawler.allowProductFailures = opcoes.allowProductFailures || false;
+  crawler.pausaBase = Number.isFinite(Number(opcoes.pausaMs)) && Number(opcoes.pausaMs) >= 0
+    ? Number(opcoes.pausaMs) : 0;
+  crawler.browser = null;
+  crawler.context = null;
+  crawler.page = null;
+  crawler.detalhesPorId = new Map();
+  crawler.cartoesPorChave = new Map();
+  crawler.cartoesFalhosPorChave = new Map();
+  crawler.falhasDeProduto = [];
+  crawler.catalogoPublicoPorMarca = null;
+  crawler.paginasCatalogo = 0;
   return crawler;
 }
 
@@ -164,7 +183,7 @@ test('continua rolando enquanto a vitrine carrega cartões progressivamente', as
     fill: async () => {},
     press: async () => {}
   };
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler._abrirPagina = async () => {};
   crawler._selecionarCategoria = async () => {};
   crawler._aguardarBusca = async () => {};
@@ -225,7 +244,7 @@ test('reencontra cartão por identidade quando a lista muda de posição ao reca
       return { indice };
     }
   };
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler._lerEstadoLista = async () => ({
     consulta: 'iPhone',
     categoria: 'Celulares',
@@ -270,7 +289,7 @@ test('reaplica filtros públicos antes de falhar se o cartão não reaparecer', 
     }))),
     nth: indice => ({ indice })
   };
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler.page = {
     locator: () => cards,
     evaluate: async () => {},
@@ -316,7 +335,7 @@ test('reconcilia preço atualizado pelo nome exato quando há um único cartão'
     }))),
     nth: indice => ({ indice })
   };
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler.page = {
     locator: () => cards,
     evaluate: async () => {},
@@ -358,7 +377,7 @@ test('falha fechado quando mais de um cartão pode corresponder pelo nome', asyn
     }))),
     nth: indice => ({ indice })
   };
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler.page = { locator: () => cards };
 
   await assert.rejects(
@@ -370,7 +389,7 @@ test('falha fechado quando mais de um cartão pode corresponder pelo nome', asyn
 test('reutiliza o detalhe de um cartão estável se o preço da listagem divergir entre filtros', async () => {
   const cartaoInicial = card('Redmi A7 Pro 4RAM', 'R$ 650,00');
   const cartaoAtualizado = card('Redmi A7 Pro 4RAM', 'R$ 700,00');
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   let detalhesSolicitados = 0;
   crawler._detalharCartao = async produto => {
     detalhesSolicitados++;
@@ -389,7 +408,7 @@ test('reutiliza o detalhe de um cartão estável se o preço da listagem divergi
 
 test('imagem inválida ou divergente não bloqueia a extração do produto', async () => {
   const imagemDivergente = 'https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/outra-imagem.webp';
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler._detalharCartao = async produto => detalhe(produto, 'apple-image-warning');
 
   await crawler._processarCartoes('Apple', 'iPhone', 'Celulares', 'Novo', [
@@ -400,7 +419,7 @@ test('imagem inválida ou divergente não bloqueia a extração do produto', asy
   assert.match(semImagem.avisoImagem, /inválida ou ausente/);
   assert.deepEqual(crawler.falhasDeProduto, []);
 
-  const crawlerDivergente = new IfontePublicCrawler({ chromium: {} });
+  const crawlerDivergente = criarCrawlerInstancia({ chromium: {} });
   crawlerDivergente._detalharCartao = async produto => detalhe(produto, 'apple-image-mismatch');
   await crawlerDivergente._processarCartoes('Apple', 'iPhone', 'Celulares', 'Novo', [
     card('iPhone 17 Pro', 'R$ 5.200,00', IMAGEM),
@@ -413,7 +432,7 @@ test('imagem inválida ou divergente não bloqueia a extração do produto', asy
 });
 
 test('modo parcial ignora somente o produto inválido e mantém o erro explícito', async () => {
-  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawler = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   const cartaoInvalido = card('AirPods Max 1 USB-C');
   const cartaoNaoReapareceu = card('iPad mini 128GB');
   const cartaoValido = card('iPhone 17 Pro');
@@ -450,7 +469,7 @@ test('modo parcial ignora somente o produto inválido e mantém o erro explícit
   ]);
 
   const cartaoDeOutraMarca = card('Xiaomi 15');
-  const crawlerIdentidade = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawlerIdentidade = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   crawlerIdentidade._detalharCartao = async produto => detalhe(produto, 'apple-valid');
   const idsIdentidade = new Set();
   await crawlerIdentidade._processarCartoes(
@@ -467,13 +486,13 @@ test('modo parcial ignora somente o produto inválido e mantém o erro explícit
     failureCode: 'INVALID_PRODUCT'
   }]);
 
-  const crawlerEstrito = new IfontePublicCrawler({ chromium: {} });
+  const crawlerEstrito = criarCrawlerInstancia({ chromium: {} });
   await assert.rejects(
     crawlerEstrito._processarCartoes('Apple', 'iPad', 'Celulares', 'Novo', [cartaoDeOutraMarca]),
     /sem identidade confirmada/
   );
 
-  const crawler429 = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawler429 = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   crawler429._detalharCartao = async () => {
     throw Object.assign(new Error('A vitrine respondeu HTTP 429.'), { status: 429 });
   };
@@ -482,7 +501,7 @@ test('modo parcial ignora somente o produto inválido e mantém o erro explícit
     error => error.status === 429
   );
 
-  const crawler404 = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawler404 = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   crawler404._detalharCartao = async () => {
     throw Object.assign(new Error('A vitrine respondeu HTTP 404.'), { status: 404 });
   };
@@ -494,7 +513,7 @@ test('modo parcial ignora somente o produto inválido e mantém o erro explícit
 
 test('listarMarca informa produtos validados e escopo parcial sem declarar cobertura completa', async () => {
   const produtoValido = detalhe(card('iPhone 17 Pro'), 'apple-valid');
-  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawler = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   crawler._abrirPagina = async () => {};
   crawler._coletarCatalogoPorCategorias = async () => ({
     paginas: 1,
@@ -563,7 +582,7 @@ test('lista uma marca usando aliases, deduplica cartões repetidos e mantém cob
 test('coleta escopo manual por query categoria e condição', async () => {
   const cartao = card('iPhone 17 Pro', 'R$ 5.000,00');
   const produtoDetalhado = detalhe(cartao, 'apple-manual-1');
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   let filtrosUsados;
   crawler._abrirPagina = async () => {};
   crawler._listarCategorias = async () => ['Celulares', 'Fones'];
@@ -592,7 +611,7 @@ test('coleta escopo manual por query categoria e condição', async () => {
 });
 
 test('recusa query vazia e filtros fora da interface', async () => {
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   let buscas = 0;
   crawler._abrirPagina = async () => {};
   crawler._listarCategorias = async () => ['Celulares'];
@@ -623,7 +642,7 @@ test('recusa query vazia e filtros fora da interface', async () => {
 });
 
 test('recusa escopo manual no limite de 20 resultados', async () => {
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler._abrirPagina = async () => {};
   crawler._listarCategorias = async () => ['Celulares'];
   crawler._listarCondicoes = async () => ['Novo'];
@@ -651,7 +670,7 @@ test('recusa escopo manual no limite de 20 resultados', async () => {
 
 test('interrompe escopo manual em 429 ou dados públicos inválidos', async () => {
   const criarCrawlerManual = () => {
-    const crawler = new IfontePublicCrawler({ chromium: {} });
+    const crawler = criarCrawlerInstancia({ chromium: {} });
     crawler._abrirPagina = async () => {};
     crawler._listarCategorias = async () => ['Celulares'];
     crawler._listarCondicoes = async () => ['Novo'];
@@ -687,7 +706,7 @@ test('interrompe escopo manual em 429 ou dados públicos inválidos', async () =
 });
 
 test('listarMarca preserva escopo estruturado quando a coleta automática falha', async () => {
-  const crawler = new IfontePublicCrawler({ chromium: {} });
+  const crawler = criarCrawlerInstancia({ chromium: {} });
   crawler._abrirPagina = async () => {};
   const erro = Object.assign(new Error('A combinação Fones/Novo atingiu o limite.'), {
     failureCode: 'RESULT_LIMIT',
@@ -744,7 +763,7 @@ test('exige igualdade entre o catálogo por categorias e a união das buscas por
 test('modo parcial preserva produtos validados quando buscas completas divergem por aliases', async () => {
   const produtoCatalogo = card('iPhone 17 Pro');
   const produtoBusca = card('Apple Watch SE 2 40mm (WIFI)');
-  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawler = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   crawler._abrirPagina = async () => {};
   crawler._coletarCatalogoPorCategorias = async () => ({
     paginas: 1,
@@ -777,7 +796,7 @@ test('modo parcial preserva produtos validados quando buscas completas divergem 
 test('modo parcial preserva produtos já validados antes de timeout de coleta', async () => {
   const cartao = card('iPhone 17 Pro');
   const produto = detalhe(cartao, 'apple-validated');
-  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawler = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   crawler._abrirPagina = async () => {};
   crawler._coletarCatalogoPorCategorias = async () => {
     crawler.detalhesPorId.set(produto.sourceProductId, produto);
@@ -793,7 +812,7 @@ test('modo parcial preserva produtos já validados antes de timeout de coleta', 
 });
 
 test('modo parcial registra timeout mesmo quando a marca ainda não tem produtos validados', async () => {
-  const crawler = new IfontePublicCrawler({ chromium: {}, allowProductFailures: true });
+  const crawler = criarCrawlerInstancia({ chromium: {}, allowProductFailures: true });
   crawler._abrirPagina = async () => {};
   crawler._coletarCatalogoPorCategorias = async () => {
     throw new Error('page.waitForFunction: Timeout 20000ms exceeded.');
@@ -904,4 +923,9 @@ test('crawler não captura respostas nem faz chamadas diretas a endpoints da iFo
   );
   assert.doesNotMatch(source, /\.on\(['"]response/);
   assert.doesNotMatch(source, /requestApi|apiRequest|\/rpc\/|\.post\(/i);
+});
+
+test('fábrica de crawler falha explicitamente após desativação da origem', async () => {
+  assert.throws(() => new IfontePublicCrawler({ chromium: {} }), /Coleta iFonte desativada/);
+  await assert.rejects(criarColetorPublico(), /Coleta iFonte desativada/);
 });
