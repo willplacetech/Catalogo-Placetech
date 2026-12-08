@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, XMarkIcon, SparklesIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import api from '../services/api';
 import LayoutAdmin from '../components/LayoutAdmin';
 import ImportadorPrecos from '../components/ImportadorPrecos';
 import EditorVariantes from '../components/EditorVariantes';
-import { formatarDiagnosticoIfonte } from '../utils/ifonteDiagnostics';
 import { filtrarProdutosPorPublicacao } from '../utils/filtrarProdutosPorPublicacao';
 import {
   processarImagensEmLote,
@@ -53,15 +52,6 @@ const rotuloEstadoIfonte = status => ({
   not_checked: 'Não verificado'
 }[status] || 'Não verificado');
 
-const formatarDataIfonte = valor => {
-  if (!valor || !Number.isFinite(new Date(valor).getTime())) return '—';
-  return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-    timeZone: 'America/Sao_Paulo'
-  }).format(new Date(valor));
-};
-
 const resumoIfonteProduto = produto => {
   if (produto.catalogoStatus === 'rascunho') return 'Aguardando revisão';
   const estados = (produto.variants || []).map(variante => variante.ifonteSync?.status || 'not_checked');
@@ -99,8 +89,6 @@ export default function ProdutosCrud() {
   const [precoEmEdicao, setPrecoEmEdicao] = useState(null);
   const [valorPrecoEdicao, setValorPrecoEdicao] = useState('');
   const [salvandoPreco, setSalvandoPreco] = useState(false);
-  const [execucoesIfonte, setExecucoesIfonte] = useState([]);
-  const [erroHistoricoIfonte, setErroHistoricoIfonte] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
   const [publicandoPendentes, setPublicandoPendentes] = useState(false);
   const [produtoBuscaImagem, setProdutoBuscaImagem] = useState(null);
@@ -146,15 +134,7 @@ export default function ProdutosCrud() {
       .finally(() => setLoading(false));
   };
 
-  const carregarHistoricoIfonte = useCallback(() => api.get('/ifonte/historico', { params: { limite: 2 } })
-    .then(resposta => {
-      setExecucoesIfonte(resposta.data.execucoes || []);
-      setErroHistoricoIfonte('');
-    })
-    .catch(() => setErroHistoricoIfonte('Não foi possível carregar o histórico de sincronização.')), []);
-
   useEffect(() => { carregar(); }, []);
-  useEffect(() => { carregarHistoricoIfonte(); }, [carregarHistoricoIfonte]);
 
 
 
@@ -789,62 +769,6 @@ export default function ProdutosCrud() {
 
   return (
     <LayoutAdmin titulo="Produtos" subtitulo="Cadastre manualmente ou cole sua lista e a IA extrai tudo automaticamente ✨" contentMaxWidth="1800px">
-
-      <section aria-labelledby="historico-ifonte-titulo" style={{
-        padding: '20px', marginBottom: '24px', border: '1px solid var(--border)',
-        borderRadius: '16px', background: 'var(--bg-surface)', boxShadow: 'var(--e1)'
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: '16px', flexWrap: 'wrap' }}>
-          <div>
-            <h2 id="historico-ifonte-titulo" style={{ margin: 0, fontSize: '20px' }}>Sincronização iFonte</h2>
-            <p style={{ marginTop: '6px', color: 'var(--text-secondary)', fontSize: '13px' }}>
-              A coleta foi desativada porque o site iFonte foi removido. O histórico anterior continua disponível para consulta.
-            </p>
-          </div>
-          <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-            {execucoesIfonte.length ? `${execucoesIfonte.length} execução(ões) anteriores` : 'Nenhuma execução registrada'}
-          </span>
-        </div>
-        {erroHistoricoIfonte && <p role="status" style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>{erroHistoricoIfonte}</p>}
-        <div style={{ display: 'grid', gap: '12px', marginTop: '16px' }}>
-          {execucoesIfonte.map(execucao => {
-            const diagnostico = execucao.failureCode || execucao.mode === 'diagnostic'
-              ? formatarDiagnosticoIfonte(execucao) : null;
-            const statusExecucao = {
-              running: 'Em andamento',
-              dry_run: 'Simulação',
-              completed: 'Concluída',
-              partial: 'Parcial',
-              failed: 'Falhou',
-              blocked: 'Bloqueada'
-            }[execucao.status] || 'Status desconhecido';
-            const falhasPorMarca = execucao.falhas?.filter(falha => falha.marca) || [];
-            return (
-              <article key={execucao._id} style={{ padding: '14px', borderRadius: '12px', background: 'var(--bg-surface-2)', border: '1px solid var(--border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-                  <strong>{statusExecucao}</strong>
-                  <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                    {formatarDataIfonte(execucao.startedAt)} · {execucao.mode === 'dry_run' || execucao.mode === 'diagnostic' ? 'sem gravações de produtos' : 'aplicada'}
-                  </span>
-                </div>
-                {diagnostico && (
-                  <div role="note" aria-label="Diagnóstico da coleta iFonte" style={{ marginTop: '12px' }}>
-                    <strong>{diagnostico.title}</strong>
-                    <p style={{ margin: '6px 0', color: 'var(--text-secondary)', fontSize: '13px' }}>{diagnostico.scope}</p>
-                    <p style={{ margin: '6px 0', color: 'var(--text-primary)', fontSize: '13px' }}>{diagnostico.failure}</p>
-                    <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{diagnostico.observed} · limite {diagnostico.limit}</span>
-                  </div>
-                )}
-                {falhasPorMarca.length > 0 && (
-                  <ul style={{ margin: '10px 0 0', paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '12px' }}>
-                    {falhasPorMarca.map((falha, indice) => <li key={`${falha.marca}-${indice}`}>{falha.marca}: {falha.mensagem}</li>)}
-                  </ul>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      </section>
 
       {/* 🔍 FILTRO + BOTÕES */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
