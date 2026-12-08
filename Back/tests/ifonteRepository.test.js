@@ -1,8 +1,13 @@
-const { test } = require('node:test');
+const { afterEach, beforeEach, mock, test } = require('node:test');
 const assert = require('node:assert/strict');
 
-vi.useFakeTimers();
-vi.setSystemTime(new Date('2026-01-15T10:00:00Z'));
+beforeEach(() => {
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-01-15T10:00:00Z') });
+});
+
+afterEach(() => {
+  mock.timers.reset();
+});
 
 let criarRepositorioIfonte;
 try {

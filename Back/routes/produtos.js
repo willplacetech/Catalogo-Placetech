@@ -8,6 +8,7 @@ const Produto = require('../models/Produto');
 const { salvarOferta } = require('../utils/salvarOferta');
 const { buscarImagemProduto } = require('../utils/imagemSearch');
 const { normalizarPreco, normalizarMargem, calcularPrecoComMargem, calcularMargem } = require('../utils/precoUtils');
+const imagemProdutoController = require('../controllers/imagemProdutoController');
 
 function ipPrivado(ip) {
   if (net.isIPv4(ip)) {
@@ -354,13 +355,15 @@ router.get('/administracao', requireAuth, produtoController.listarAdministracao)
 router.get('/disponiveis', produtoController.listarDisponiveis);
 router.get('/relatorio', requireAuth, produtoController.relatorio);
 router.get('/categoria/:categoria', produtoController.buscarPorCategoria);
-router.get('/:id', produtoController.buscarPorId);
 
 router.post('/', requireAuth, produtoController.criar);
+router.post('/:id/imagens/buscar', requireAdmin, imagemProdutoController.buscar);
+router.put('/:id/imagem', requireAdmin, imagemProdutoController.aplicar);
 router.put('/:id', requireAuth, produtoController.atualizar);
 router.put('/:id/variants/:variantId', requireAuth, produtoController.atualizarVariante);
 router.post('/publicar-pendentes', requireAdmin, produtoController.publicarRascunhosPendentes);
 router.post('/:id/publicar', requireAdmin, produtoController.publicarRascunho);
 router.delete('/:id', requireAuth, produtoController.excluir);
+router.get('/:id', produtoController.buscarPorId);
 
 module.exports = router;

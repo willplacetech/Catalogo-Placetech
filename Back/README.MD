@@ -16,9 +16,12 @@ PORT=5000
 ADMIN_USER=admin
 ADMIN_PASSWORD=uma-senha-forte
 JWT_SECRET=uma-chave-longa-e-aleatoria
+GROQ_API_KEY=chave-da-groq
 ```
 
 `ADMIN_PASSWORD` e `JWT_SECRET` não devem ser commitados nem compartilhados. O frontend pode apontar para outra API usando `VITE_API_URL` no ambiente de build.
+
+No painel administrativo de produtos, **Buscar imagem com IA** pesquisa imagens públicas pelo nome do produto, usa a `GROQ_API_KEY` para ordenar as sugestões e só grava a URL depois que o administrador escolhe uma candidata. Os endpoints de busca e gravação exigem perfil administrador; confirme os direitos de uso da imagem no site de origem antes de publicá-la.
 
 ## Sincronização pública da iFonte
 

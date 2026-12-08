@@ -212,6 +212,8 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
               preco: oferta.preco
             }, catalogo)
           }));
+        const correspondenciasExatas = correspondencias
+          .filter(item => item.resultado.status === 'matched');
         const produtosCandidatos = new Set(correspondencias.flatMap(item =>
           item.resultado.produtoIds || (item.resultado.produtoId ? [item.resultado.produtoId] : [])));
         let mapeamentoAmbiguo = produtosCandidatos.size > 1;

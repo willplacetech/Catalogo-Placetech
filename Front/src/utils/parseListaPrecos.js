@@ -30,7 +30,7 @@ export function parseListaPrecos(texto) {
     const temVirgula = numero.includes(',');
     const temPonto = numero.includes('.');
 
-    let valorNumerico = 0;
+    let valorNumerico;
     if (temVirgula && temPonto) {
       valorNumerico = Number(numero.replace(/\./g, '').replace(',', '.'));
     } else if (temVirgula) {
@@ -97,7 +97,7 @@ export function parseListaPrecos(texto) {
     // DETECTAR CATEGORIAS (linhas com ⬇️)
     if (linha.includes('⬇️')) {
       categoriaAtual = linha
-        .replace(/[⬇️⬜️🟦🟧🟨🟩🟪⬛️🟫—⸻-]/g, '')
+        .replace(/[—⸻-]/g, '')
         .replace(/IPHONE|IPAD|MACBOOK|AIRPODS|APPLE|WATCH|ACESSORIOS/gi, '')
         .trim();
       categoriaAtual = removerEmojis(categoriaAtual).substring(0, 50);
@@ -143,13 +143,6 @@ export function parseListaPrecos(texto) {
 /**
  * Busca imagem do produto na web via Unsplash
  */
-export async function buscarImagemProduto(nomeProduto) {
-  try {
-    // Se não tiver chave do Unsplash, deixa vazio
-    // O backend buscará automaticamente
-    return '';
-  } catch (erro) {
-    console.error('Erro ao buscar imagem:', erro);
-    return '';
-  }
+export async function buscarImagemProduto() {
+  return '';
 }

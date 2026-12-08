@@ -64,8 +64,17 @@ async function processarProdutoSimples(Produto, encontrados, margemEntrada, temV
   resultados.sucesso.push({ indice, nome: atualizado.nome, id: atualizado._id, acao: 'atualizado' });
 }
 
-async function processarProduto(Produto, nome, preco, precoPersonalizado, margem, temVenda, margemEntrada, encontrados, indice, nomeLower, nomes, resultados) {
+async function processarProduto(Produto, nome, preco, precoPersonalizado, temVenda, margemEntrada, encontrados, indice, nomeLower, nomes, resultados) {
   try {
+    if (!nome || !Number.isFinite(preco) || preco <= 0 ||
+        (temVenda && (!Number.isFinite(precoPersonalizado) || precoPersonalizado <= 0))) {
+      throw new Error('Nome e preços válidos são obrigatórios.');
+    }
+
+    const chave = nomeLower;
+    if (nomes.has(chave)) throw new Error('Nome repetido na lista; revise o preço deste item.');
+    nomes.add(chave);
+
     const regex = nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     encontrados = await buscarProduto(Produto, regex);
     if (!encontrados.length) {
@@ -73,9 +82,6 @@ async function processarProduto(Produto, nome, preco, precoPersonalizado, margem
       return;
     }
     if (encontrados.length > 1) throw new Error('Há mais de um produto com este nome no cadastro.');
-    const chave = nomeLower;
-    if (nomes.has(chave)) throw new Error('Nome repetido na lista; revise o preço deste item.');
-    nomes.add(chave);
 
     if (encontrados[0].variants?.length) {
       const variantes = encontrados[0].variants.filter(v => v.nomeLegado?.trim().toLowerCase() === chave);
@@ -105,17 +111,8 @@ module.exports = (Produto) => async (req, res) => {
     const precoPersonalizado = temVenda ? normalizarPreco(item.precoPersonalizado) : undefined;
     const temMargem = item?.margem !== undefined && item.margem !== null && item.margem !== '';
     const margemEntrada = temMargem ? normalizarMargem(item.margem) : undefined;
-    if (!nome || !Number.isFinite(preco) || preco <= 0 || (temVenda && (!Number.isFinite(precoPersonalizado) || precoPersonalizado <= 0))) {
-      throw new Error('Nome e preços válidos são obrigatórios.');
-    }
     const chave = nome.toLowerCase();
-    if (nomes.has(chave)) throw new Error('Nome repetido na lista; revise o preço deste item.');
-    nomes.add(chave);
-
-    const regex = nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    let encontrados = await Produto.find({ nome: { $regex: `^${regex}$`, $options: 'i' } }).limit(2);
-    if (!encontrados.length) encontrados = await Produto.find({ 'variants.nomeLegado': { $regex: `^${regex}$`, $options: 'i' } }).limit(2);
-    await processarProduto(Produto, nome, preco, precoPersonalizado, margem, temVenda, margemEntrada, encontrados, indice, chave, nomes, resultados);
+    await processarProduto(Produto, nome, preco, precoPersonalizado, temVenda, margemEntrada, [], indice, chave, nomes, resultados);
   }
   return res.json({ sucesso: resultados.erros.length === 0, resultados });
 };

@@ -118,7 +118,7 @@ function compararSnapshots(anterior, atual) {
     const alteracoes = filtrarAlteracoesProduto(produto, anteriorProduto, CAMPOS_PRODUTO);
     const alteracoesOfertas = processarOfertas(anteriorProduto, produto);
 
-    if (Object.keys(alteracoes).length) alteracoes.ofertas = alteracoesOfertas;
+    if (alteracoesOfertas.length) alteracoes.ofertas = alteracoesOfertas;
     if (Object.keys(alteracoes).length) alterados.push({ sourceProductId: id, alteracoes });
   }
 

@@ -116,6 +116,13 @@ export default function ProdutosCrud() {
   const [recuperacaoIfontePendenteId, setRecuperacaoIfontePendenteId] = useState('');
   const [publicandoId, setPublicandoId] = useState('');
   const [publicandoPendentes, setPublicandoPendentes] = useState(false);
+  const [produtoBuscaImagem, setProdutoBuscaImagem] = useState(null);
+  const [consultaImagem, setConsultaImagem] = useState('');
+  const [candidatasImagem, setCandidatasImagem] = useState([]);
+  const [buscandoImagem, setBuscandoImagem] = useState(false);
+  const [salvandoImagemId, setSalvandoImagemId] = useState('');
+  const [erroBuscaImagem, setErroBuscaImagem] = useState('');
+  const imagemBuscaRef = useRef(null);
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
   const [listaBruta, setListaBruta] = useState('');
@@ -510,6 +517,56 @@ export default function ProdutosCrud() {
       alert(erro.response?.data?.error || erro.message || 'Não foi possível publicar os produtos pendentes.');
     } finally {
       setPublicandoPendentes(false);
+    }
+  };
+
+  const abrirBuscaImagem = produto => {
+    setProdutoBuscaImagem(produto);
+    setConsultaImagem(produto.nome);
+    setCandidatasImagem([]);
+    setErroBuscaImagem('');
+    window.requestAnimationFrame(() => imagemBuscaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  };
+
+  const buscarImagensProduto = async event => {
+    event.preventDefault();
+    if (!produtoBuscaImagem) return;
+    setBuscandoImagem(true);
+    setErroBuscaImagem('');
+    setCandidatasImagem([]);
+    try {
+      const resposta = await api.post(`/produtos/${produtoBuscaImagem._id}/imagens/buscar`, { query: consultaImagem });
+      if (!Array.isArray(resposta.data?.candidatas)) {
+        throw new Error('O servidor retornou uma resposta inválida para as sugestões de imagem.');
+      }
+      setCandidatasImagem(resposta.data.candidatas);
+      if (!resposta.data.candidatas.length) setErroBuscaImagem('Nenhuma imagem candidata foi encontrada para esta busca.');
+    } catch (erro) {
+      setErroBuscaImagem(erro.response?.data?.error || erro.message || 'Não foi possível buscar imagens para este produto.');
+    } finally {
+      setBuscandoImagem(false);
+    }
+  };
+
+  const aplicarImagemSugerida = async candidata => {
+    if (!produtoBuscaImagem || !candidata?.imageUrl) return;
+    setSalvandoImagemId(candidata.id);
+    setErroBuscaImagem('');
+    try {
+      const resposta = await api.put(`/produtos/${produtoBuscaImagem._id}/imagem`, { imagem: candidata.imageUrl });
+      const imagemSalva = resposta.data?.produto?.imagem;
+      if (imagemSalva !== candidata.imageUrl) {
+        throw new Error('O servidor não confirmou a URL da imagem selecionada.');
+      }
+      setProdutos(atuais => atuais.map(produto =>
+        produto._id === produtoBuscaImagem._id ? { ...produto, imagem: imagemSalva } : produto
+      ));
+      setProdutoBuscaImagem(null);
+      setCandidatasImagem([]);
+    } catch (erro) {
+      setErroBuscaImagem(erro.response?.data?.error || erro.message || 'Não foi possível salvar a imagem selecionada.');
+    } finally {
+      setSalvandoImagemId('');
     }
   };
 
@@ -1460,6 +1517,91 @@ Processador M4, 512GB SSD
         </form>
       )}
 
+      {produtoBuscaImagem && (
+        <section
+          ref={imagemBuscaRef}
+          aria-labelledby="busca-imagem-titulo"
+          style={{ marginBottom: '24px', padding: '18px', borderRadius: '16px', background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+            <div>
+              <h2 id="busca-imagem-titulo" style={{ margin: 0, color: 'var(--text-primary)', fontSize: '18px' }}>
+                Sugestões de imagem: {produtoBuscaImagem.nome}
+              </h2>
+              <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
+                A IA ordena as imagens encontradas; nenhuma imagem será alterada até você selecionar uma opção.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setProdutoBuscaImagem(null); setErroBuscaImagem(''); }}
+              disabled={buscandoImagem || Boolean(salvandoImagemId)}
+              aria-label="Fechar busca de imagens"
+              style={{ border: 0, background: 'transparent', color: 'var(--text-secondary)', cursor: buscandoImagem || salvandoImagemId ? 'not-allowed' : 'pointer', padding: '4px' }}
+            >
+              <XMarkIcon style={{ width: '20px', height: '20px' }} />
+            </button>
+          </div>
+          <form onSubmit={buscarImagensProduto} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '14px' }}>
+            <label htmlFor="consulta-imagem-produto" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
+              Nome ou modelo para buscar
+            </label>
+            <input
+              id="consulta-imagem-produto"
+              value={consultaImagem}
+              onChange={event => setConsultaImagem(event.target.value)}
+              minLength={2}
+              maxLength={180}
+              required
+              style={{ flex: '1 1 260px', minHeight: '42px', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-surface-2)', color: 'var(--text-primary)' }}
+            />
+            <button
+              type="submit"
+              disabled={buscandoImagem || consultaImagem.trim().length < 2}
+              style={{ minHeight: '42px', padding: '9px 14px', border: 0, borderRadius: '8px', background: 'var(--brand)', color: 'var(--text-on-brand)', cursor: buscandoImagem ? 'wait' : 'pointer', fontWeight: 700 }}
+            >
+              {buscandoImagem ? 'Buscando e analisando…' : 'Buscar imagens com IA'}
+            </button>
+          </form>
+          <p role="note" style={{ margin: '10px 0 0', color: 'var(--text-secondary)', fontSize: '12px' }}>
+            Confira os direitos de uso da imagem no site de origem antes de publicá-la.
+          </p>
+          {buscandoImagem && <p role="status" style={{ color: 'var(--text-secondary)' }}>Consultando imagens públicas e avaliando correspondência do produto…</p>}
+          {erroBuscaImagem && <p role="alert" style={{ color: 'var(--text-secondary)' }}>{erroBuscaImagem}</p>}
+          {candidatasImagem.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '12px', marginTop: '16px' }}>
+              {candidatasImagem.map(candidata => (
+                <article key={candidata.id} style={{ overflow: 'hidden', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--bg-surface-2)' }}>
+                  <img
+                    src={candidata.imageUrl}
+                    alt={candidata.title || `Imagem candidata de ${produtoBuscaImagem.nome}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    style={{ display: 'block', width: '100%', height: '170px', objectFit: 'contain', background: 'var(--bg-surface)' }}
+                  />
+                  <div style={{ display: 'grid', gap: '7px', padding: '12px' }}>
+                    <strong style={{ color: 'var(--text-primary)', fontSize: '13px' }}>{candidata.title || 'Imagem sem título'}</strong>
+                    <span style={{ color: 'var(--brand)', fontSize: '12px', fontWeight: 700 }}>Correspondência IA: {candidata.aiScore}/100</span>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{candidata.aiReason}</span>
+                    <a href={candidata.sourceUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--brand)', fontSize: '12px', overflowWrap: 'anywhere' }}>
+                      Fonte: {candidata.source}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => aplicarImagemSugerida(candidata)}
+                      disabled={Boolean(salvandoImagemId)}
+                      style={{ minHeight: '38px', border: 0, borderRadius: '8px', background: 'var(--brand)', color: 'var(--text-on-brand)', cursor: salvandoImagemId ? 'wait' : 'pointer', fontWeight: 700 }}
+                    >
+                      {salvandoImagemId === candidata.id ? 'Salvando…' : 'Usar esta imagem'}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* 📋 TABELA */}
       {loading ? (
         <div style={{ padding: '60px', textAlign: 'center' }}>
@@ -1522,6 +1664,16 @@ Processador M4, 512GB SSD
                       <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>{p.categoria || '-'}</td>
                       <td style={{ padding: '12px 16px', textAlign: 'right', verticalAlign: 'middle' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
+                          <button
+                            type="button"
+                            onClick={() => abrirBuscaImagem(p)}
+                            disabled={buscandoImagem || Boolean(salvandoImagemId)}
+                            title="Buscar sugestões de imagem com IA"
+                            aria-label={`Buscar sugestões de imagem para ${p.nome}`}
+                            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '34px', height: '34px', background: 'rgba(245,165,36,0.12)', color: 'var(--brand)', borderRadius: '8px', cursor: 'pointer', border: '1px solid rgba(245,165,36,0.18)' }}
+                          >
+                            <SparklesIcon style={{ width: '15px', height: '15px' }} />
+                          </button>
                           {p.catalogoStatus === 'rascunho' && (
                             <button type="button" onClick={() => publicarRascunho(p)} disabled={publicandoId === p._id} style={{
                               minHeight: '36px', padding: '8px 10px', background: 'var(--brand)', color: 'var(--text-on-brand)',
