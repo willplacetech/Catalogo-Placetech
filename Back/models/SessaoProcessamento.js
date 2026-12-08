@@ -21,7 +21,7 @@ const sessaoSchema = new mongoose.Schema({
     default: 'iniciada'
   },
   listaBruta: { type: String, required: true },
-  provedorIa: { type: String, enum: ['groq', 'openai'], default: 'groq' },
+  provedorIa: { type: String, enum: ['groq', 'openai', 'google'], default: 'groq' },
   modeloIa: String,
   nomeInstanciaIa: String,
   totalLotes: { type: Number, default: 0 },

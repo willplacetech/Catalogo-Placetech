@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import api from '../services/api';
 import LayoutAdmin from '../components/LayoutAdmin';
+import ConfiguracoesChavesApi from './ConfiguracoesChavesApi';
 import './TrocasAdmin.css';
 
 const LIMITE_ITENS = 30;
@@ -62,6 +63,7 @@ export default function ConfiguracoesTroca() {
         <h1>Configurações da troca</h1>
         <p>Os itens cadastrados aparecem para o cliente na etapa de confirmação da troca.</p>
       </div></div>
+      <ConfiguracoesChavesApi />
       {resultado.carregando ? <p className="trocas-box" role="status">Carregando configurações…</p> : <>
         {resultado.erro && <div className="trocas-erro" role="alert"><p>{resultado.erro}</p></div>}
         {!resultado.erro && <form className="trocas-box" onSubmit={salvar}>

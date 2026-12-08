@@ -141,7 +141,7 @@ async function classificarCandidatasComIA(nomeProduto, candidatas, {
   model = 'openai/gpt-oss-120b'
 } = {}) {
   if (!apiKey) {
-    throw new ImageSearchError('GROQ_API_KEY não está configurada; configure-a para classificar imagens com IA.', 'IMAGE_SEARCH_CONFIG');
+    throw new ImageSearchError('Cadastre a chave Groq em Configurações ou configure GROQ_API_KEY no backend para classificar imagens com IA.', 'IMAGE_SEARCH_CONFIG');
   }
 
   let client;
@@ -192,7 +192,7 @@ async function buscarImagensComIA(nomeProduto, {
   classificar = classificarCandidatasComIA
 } = {}) {
   if (!apiKey) {
-    throw new ImageSearchError('GROQ_API_KEY não está configurada; configure-a para classificar imagens com IA.', 'IMAGE_SEARCH_CONFIG');
+    throw new ImageSearchError('Cadastre a chave Groq em Configurações ou configure GROQ_API_KEY no backend para classificar imagens com IA.', 'IMAGE_SEARCH_CONFIG');
   }
   const candidatas = await buscarCandidatas(nomeProduto);
   if (!Array.isArray(candidatas)) {

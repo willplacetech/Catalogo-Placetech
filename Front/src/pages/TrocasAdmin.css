@@ -68,6 +68,17 @@
 .config-troca-item button svg, .config-troca-acoes svg { width: 16px; height: 16px; }
 .config-troca-acoes { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
 .config-troca-acoes button { display: inline-flex; align-items: center; gap: 8px; }
+.api-keys-box > h2 { margin-bottom: 12px; }
+.api-keys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.api-key-card { display: grid; align-content: start; gap: 12px; border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: var(--bg-surface-2); }
+.api-key-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.api-key-heading h3 { margin: 0; }
+.api-key-card > .trocas-muted { margin: 0; }
+.api-key-label { display: grid; gap: 8px; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.api-key-label input { width: 100%; min-height: 44px; padding: 12px 14px; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.api-key-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.api-key-actions .trocas-btn { flex: 1; }
+.api-keys-note { margin: 18px 0 0; }
 .troca-timeline { list-style: none; padding: 0 0 0 24px; margin: 20px 0; border-left: 1px solid var(--border); }
 .troca-timeline li { position: relative; padding: 0 0 28px; }
 .troca-timeline li:last-child { padding-bottom: 0; }

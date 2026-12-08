@@ -3,7 +3,6 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-const Groq = require('groq-sdk'); // ✅ Groq no lugar do Gemini
 
 // 📥 Importa rotas e modelos
 const produtoRoutes = require('./routes/produtos');
@@ -11,9 +10,12 @@ const pedidoRoutes = require('./routes/pedidos');
 const mlRoutes = require('./routes/mercadolivre');
 const authRoutes = require('./routes/auth');
 const SessaoProcessamento = require('./models/SessaoProcessamento');
-const { requireAuth } = require('./middleware/auth');
-const { validarOpenAI, completarOpenAI } = require('./utils/openaiLista');
+const { requireAdmin } = require('./middleware/auth');
+const { validarOpenAI } = require('./utils/openaiLista');
+const { obterApiKey, ApiKeyVaultError } = require('./utils/apiKeyVault');
+const { processarLoteIa } = require('./utils/processarLoteIa');
 const Produto = require('./models/Produto');
+const ApiKey = require('./models/ApiKey');
 const IfonteSyncExecution = require('./models/IfonteSyncExecution');
 const { criarAplicadorSnapshot, criarAplicadorManualIfonte } = require('./services/ifonteSync');
 const { criarRepositorioIfonte } = require('./services/ifonteRepository');
@@ -44,22 +46,11 @@ app.use('/api/ifonte', rotasIfonte);
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// 🤖 Inicializa GROQ de forma opcional para não impedir a API de catálogo
-const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
-
-function garantirGroqDisponivel() {
-  if (!groq) {
-    throw new Error('GROQ_API_KEY ausente. Configure a chave para usar processamento de listas com IA.');
-  }
-}
-
 // ✅ CONFIGURAÇÕES DE PROCESSAMENTO
 const CONFIG = {
   TAMANHO_LOTE: 15,          // 📦 15 linhas por lote (econômico e rápido)
   TIMEOUT_POR_LOTE: 60000,   // ⏱️ 60 segundos por lote
   MAX_TENTATIVAS: 2,         // 🔄 2 tentativas por lote
-  TEMPERATURA: 0.05,         // 🔥 Baixa = mais preciso
-  MAX_TOKENS: 4096,          // 📏 Limite de tokens de saída
   MODELO: 'openai/gpt-oss-120b' // 🤖 Modelo Groq
 };
 
@@ -89,44 +80,6 @@ function dividirListaEmLotes(texto) {
   return lotes.length ? lotes : [{ conteudo: texto, categoriaContexto: '' }];
 }
 
-// ✅ PROCESSA UM LOTE COM GROQ
-async function processarUmLote(loteTexto, contexto, sessao, apiKey) {
-  const openai = sessao.provedorIa === 'openai';
-  if (!openai) garantirGroqDisponivel();
-
-  const prompt = `
-Categoria atual: ${contexto || 'Geral'}
-
-Você é um processador de produtos. Extraia TODOS os produtos da lista abaixo.
-REGRAS OBRIGATÓRIAS:
-1. Retorne SOMENTE JSON válido, sem explicações, sem texto adicional
-2. Siga EXATAMENTE este formato:
-{"categorias":[{"nomeCategoria":"NOME DA CATEGORIA","produtos":[{"nome":"nome completo","cor":"cor","capacidade":"ex: 256GB","preco":"R$ X.XXX,XX","imagemUrl":"link de busca do produto","descricao":"especificações técnicas"}]}]}
-
-Lista de produtos:
-${loteTexto}
-`;
-
-  const payload = {
-    messages: [
-      {
-        role: 'system',
-        content: 'Você extrai dados de listas de produtos e retorna APENAS JSON válido. Nunca adicione textos ou explicações fora do JSON.'
-      },
-      { role: 'user', content: prompt }
-    ],
-    model: openai ? sessao.modeloIa : CONFIG.MODELO,
-    ...(openai ? { max_completion_tokens: CONFIG.MAX_TOKENS } : { temperature: CONFIG.TEMPERATURA, max_tokens: CONFIG.MAX_TOKENS }),
-    response_format: { type: 'json_object' },
-  };
-  const chatCompletion = openai
-    ? await completarOpenAI(payload, apiKey)
-    : await groq.chat.completions.create(payload);
-
-  const textoResposta = chatCompletion.choices[0]?.message?.content?.trim() || '{}';
-  return JSON.parse(textoResposta);
-}
-
 // ✅ EXTRAI PRODUTOS DO JSON
 function extrairProdutos(dadosLote) {
   const produtos = [];
@@ -139,18 +92,38 @@ function extrairProdutos(dadosLote) {
 }
 
 // 🔌 ROTA 1: INICIAR NOVA SESSÃO
-app.post('/api/produtos/processar-iniciar', requireAuth, async (req, res) => {
+app.post('/api/produtos/processar-iniciar', requireAdmin, async (req, res) => {
   try {
-    const { listaBruta } = req.body;
-    const { provedorIa = 'groq', modeloIa, nomeInstanciaIa, apiKey } = req.body;
+    const { listaBruta } = req.body || {};
+    const { provedorIa = 'groq', modeloIa, nomeInstanciaIa } = req.body || {};
+    const modelosPadrao = {
+      groq: CONFIG.MODELO,
+      openai: 'gpt-4.1-mini',
+      google: 'gemini-2.5-flash'
+    };
+    const modelo = provedorIa === 'groq' ? CONFIG.MODELO : (modeloIa || modelosPadrao[provedorIa]);
     try {
-      if (!['groq', 'openai'].includes(provedorIa)) throw new Error('Provedor de IA inválido.');
-      if (provedorIa === 'openai') validarOpenAI(apiKey, modeloIa);
-      else garantirGroqDisponivel();
+      if (!['groq', 'openai', 'google'].includes(provedorIa)) throw new Error('Provedor de IA inválido.');
+      if (req.body?.apiKey !== undefined) {
+        throw new Error('Cadastre a chave em Configurações; o processamento não aceita chaves enviadas pelo navegador.');
+      }
+      if (provedorIa === 'google' && (typeof modelo !== 'string' || !/^[a-zA-Z0-9._:-]{1,150}$/.test(modelo))) {
+        throw new Error('Informe um modelo válido do Google Gemini.');
+      }
+      const apiKey = await obterApiKey(provedorIa);
+      if (!apiKey) {
+        const nomeProvedor = provedorIa === 'google' ? 'Google Gemini' : provedorIa === 'openai' ? 'OpenAI' : 'Groq';
+        return res.status(503).json({
+          sucesso: false,
+          erro: `Cadastre uma chave de ${nomeProvedor} em Configurações ou configure sua variável de ambiente no backend.`
+        });
+      }
+      if (provedorIa === 'openai') validarOpenAI(apiKey, modelo);
     } catch (erro) {
-      return res.status(400).json({ sucesso: false, erro: erro.message });
+      const status = erro instanceof ApiKeyVaultError ? erro.statusCode : 400;
+      return res.status(status).json({ sucesso: false, erro: erro.message });
     }
-    if (!listaBruta || listaBruta.trim().length === 0) {
+    if (typeof listaBruta !== 'string' || listaBruta.trim().length === 0) {
       return res.status(400).json({ sucesso: false, erro: 'Lista vazia' });
     }
 
@@ -159,7 +132,7 @@ app.post('/api/produtos/processar-iniciar', requireAuth, async (req, res) => {
       status: 'iniciada',
       listaBruta,
       provedorIa,
-      modeloIa: provedorIa === 'openai' ? modeloIa : CONFIG.MODELO,
+      modeloIa: modelo,
       nomeInstanciaIa: typeof nomeInstanciaIa === 'string' ? nomeInstanciaIa.slice(0, 100) : '',
       totalLotes: lotesDados.length,
       lotes: lotesDados.map((_, i) => ({ indice: i, status: 'pendente' })),
@@ -167,7 +140,7 @@ app.post('/api/produtos/processar-iniciar', requireAuth, async (req, res) => {
       atualizadaEm: Date.now()
     });
 
-    console.log(`🆕 Sessão ${sessao._id} criada com ${lotesDados.length} lotes | Modelo: ${CONFIG.MODELO}`);
+    console.log(`🆕 Sessão ${sessao._id} criada com ${lotesDados.length} lotes | Provedor: ${provedorIa}`);
     res.json({ sucesso: true, sessaoId: sessao._id, totalLotes: lotesDados.length });
 
   } catch (erro) {
@@ -177,7 +150,7 @@ app.post('/api/produtos/processar-iniciar', requireAuth, async (req, res) => {
 });
 
 // 🔌 ROTA 2: PROCESSAR PRÓXIMO LOTE
-app.post('/api/produtos/processar-proximo/:sessaoId', requireAuth, async (req, res) => {
+app.post('/api/produtos/processar-proximo/:sessaoId', requireAdmin, async (req, res) => {
   try {
     const { sessaoId } = req.params;
     let sessao = await SessaoProcessamento.findById(sessaoId);
@@ -207,9 +180,29 @@ app.post('/api/produtos/processar-proximo/:sessaoId', requireAuth, async (req, r
       });
     }
 
-    if (sessao.provedorIa === 'openai') {
-      try { validarOpenAI(req.body?.apiKey, sessao.modeloIa); }
-      catch (erro) { return res.status(400).json({ sucesso: false, erro: erro.message }); }
+    let apiKey;
+    try {
+      if (req.body?.apiKey !== undefined) {
+        return res.status(400).json({
+          sucesso: false,
+          erro: 'Cadastre a chave em Configurações; o processamento não aceita chaves enviadas pelo navegador.'
+        });
+      }
+      apiKey = await obterApiKey(sessao.provedorIa);
+      if (!apiKey) {
+        const nomeProvedor = sessao.provedorIa === 'google' ? 'Google Gemini' : sessao.provedorIa === 'openai' ? 'OpenAI' : 'Groq';
+        return res.status(503).json({
+          sucesso: false,
+          erro: `Cadastre uma chave de ${nomeProvedor} em Configurações ou configure sua variável de ambiente no backend.`
+        });
+      }
+      if (sessao.provedorIa === 'openai') validarOpenAI(apiKey, sessao.modeloIa);
+      if (sessao.provedorIa === 'google' && !/^[a-zA-Z0-9._:-]{1,150}$/.test(sessao.modeloIa || '')) {
+        return res.status(400).json({ sucesso: false, erro: 'O modelo configurado para Google Gemini é inválido.' });
+      }
+    } catch (erro) {
+      const status = erro instanceof ApiKeyVaultError ? erro.statusCode : 400;
+      return res.status(status).json({ sucesso: false, erro: erro.message });
     }
     const lote = sessao.lotes[loteIndex];
     const lotesDados = dividirListaEmLotes(sessao.listaBruta);
@@ -225,7 +218,12 @@ app.post('/api/produtos/processar-proximo/:sessaoId', requireAuth, async (req, r
     console.log(`🔄 Sessão ${sessaoId} | Lote ${loteIndex + 1}/${sessao.totalLotes} | Tentativa ${lote.tentativas}`);
 
     try {
-      const resultado = await processarUmLote(dadosLote.conteudo, dadosLote.categoriaContexto, sessao, req.body?.apiKey);
+      const resultado = await processarLoteIa({
+        loteTexto: dadosLote.conteudo,
+        contexto: dadosLote.categoriaContexto,
+        sessao,
+        apiKey
+      });
       const produtosNovos = extrairProdutos(resultado);
 
       lote.status = 'concluido';
@@ -300,7 +298,7 @@ app.post('/api/produtos/processar-proximo/:sessaoId', requireAuth, async (req, r
 });
 
 // 🔌 ROTA 3: VER STATUS DA SESSÃO
-app.get('/api/produtos/processar-status/:sessaoId', async (req, res) => {
+app.get('/api/produtos/processar-status/:sessaoId', requireAdmin, async (req, res) => {
   try {
     const sessao = await SessaoProcessamento.findById(req.params.sessaoId);
     if (!sessao) {
@@ -312,6 +310,8 @@ app.get('/api/produtos/processar-status/:sessaoId', async (req, res) => {
       sessao: {
         _id: sessao._id,
         status: sessao.status,
+        provedorIa: sessao.provedorIa,
+        modeloIa: sessao.modeloIa,
         totalLotes: sessao.totalLotes,
         lotesConcluidos: sessao.lotesConcluidos,
         lotesFalhos: sessao.lotesFalhos,
@@ -331,7 +331,7 @@ app.get('/api/produtos/processar-status/:sessaoId', async (req, res) => {
 });
 
 // 🔌 ROTA 4: RETENTAR LOTES FALHOS
-app.post('/api/produtos/processar-retentar/:sessaoId', async (req, res) => {
+app.post('/api/produtos/processar-retentar/:sessaoId', requireAdmin, async (req, res) => {
   try {
     const sessao = await SessaoProcessamento.findById(req.params.sessaoId);
     if (!sessao) {
@@ -372,6 +372,7 @@ app.use('/api/filtros', require('./routes/filtros'));
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/ml', mlRoutes);
 app.use('/api/troca', require('./routes/tradein'));
+app.use('/api/configuracoes/api-keys', require('./routes/apiKeys'));
 
 // 🧪 Rota de teste
 app.get('/api', (req, res) => {
@@ -401,6 +402,7 @@ async function prepararIndices() {
     TradeIn.syncIndexes(),
     User.syncIndexes(),
     ConfiguracaoTroca.syncIndexes(),
+    ApiKey.syncIndexes(),
     IfonteSyncExecution.syncIndexes()
   ]);
 }

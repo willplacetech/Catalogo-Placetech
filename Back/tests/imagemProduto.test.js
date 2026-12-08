@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const Produto = require('../models/Produto');
+const ApiKey = require('../models/ApiKey');
 const rotasProdutos = require('../routes/produtos');
 const {
   ImageSearchError,
@@ -132,6 +133,10 @@ test('endpoints de imagem exigem admin e só salvam URLs HTTPS públicas', async
   const chaveGroqAnterior = process.env.GROQ_API_KEY;
   process.env.JWT_SECRET = 'test-secret';
   delete process.env.GROQ_API_KEY;
+  t.mock.method(ApiKey, 'findOne', () => ({
+    select() { return this; },
+    lean: async () => null
+  }));
   t.mock.method(Produto, 'findById', async () => ({ _id: produtoId, nome: 'Produto modelo' }));
   const atualizacoes = [];
   t.mock.method(Produto, 'findByIdAndUpdate', async (id, atualizacao, opcoes) => {

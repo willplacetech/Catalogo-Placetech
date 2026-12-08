@@ -123,7 +123,6 @@ export default function ProdutosCrud() {
   const [provedorIa, setProvedorIa] = useState('groq');
   const [nomeInstanciaIa, setNomeInstanciaIa] = useState('Meu ChatGPT');
   const [modeloIa, setModeloIa] = useState('gpt-4.1-mini');
-  const [apiKeyIa, setApiKeyIa] = useState('');
   const [processandoIa, setProcessandoIa] = useState(false);
   const [mostrarProcessador, setMostrarProcessador] = useState(false);
   const [sessaoId, setSessaoId] = useState(null);
@@ -212,8 +211,8 @@ export default function ProdutosCrud() {
 
   // 🤖 FUNÇÃO PRINCIPAL — Processa lote por lote com sessão
   const processarListaComIa = async (continuar = false) => {
-    if (provedorIa === 'openai' && (!apiKeyIa.trim() || !modeloIa.trim())) {
-      alert('Informe o modelo e a API key da instância ChatGPT.');
+    if (provedorIa !== 'groq' && !modeloIa.trim()) {
+      alert('Informe o modelo de IA.');
       return;
     }
     if (!continuar && !listaBruta.trim()) {
@@ -234,9 +233,13 @@ export default function ProdutosCrud() {
 
       // 🆕 Se NÃO for continuar, cria NOVA sessão
       if (!continuar) {
+        const usaModeloConfiguravel = provedorIa !== 'groq';
         const resSessao = await api.post('/produtos/processar-iniciar', {
           listaBruta, provedorIa,
-          ...(provedorIa === 'openai' ? { nomeInstanciaIa, modeloIa: modeloIa.trim(), apiKey: apiKeyIa.trim() } : {})
+          ...(usaModeloConfiguravel ? {
+            modeloIa: modeloIa.trim(),
+            ...(provedorIa === 'openai' ? { nomeInstanciaIa } : {})
+          } : {})
         });
         idSessao = resSessao.data.sessaoId;
         totalLotes = resSessao.data.totalLotes;
@@ -276,9 +279,7 @@ export default function ProdutosCrud() {
       let produtosFinais = [];
 
       while (!concluiu) {
-        const res = await api.post(`/produtos/processar-proximo/${idSessao}`, {
-          ...(provedorIa === 'openai' ? { apiKey: apiKeyIa.trim() } : {})
-        });
+        const res = await api.post(`/produtos/processar-proximo/${idSessao}`);
         const { sucesso, concluido, produtos, sessao } = res.data;
 
         if (!sucesso && !concluido) {
@@ -1078,24 +1079,26 @@ export default function ProdutosCrud() {
             <legend>Instância de IA</legend>
             <label className="block text-sm mb-3">
               Provedor
-              <select className="block w-full mt-1 rounded-lg bg-neutral-900 border border-neutral-700 p-2" value={provedorIa} disabled={Boolean(sessaoId)} onChange={e => setProvedorIa(e.target.value)}>
+              <select className="block w-full mt-1 rounded-lg bg-neutral-900 border border-neutral-700 p-2" value={provedorIa} disabled={Boolean(sessaoId)} onChange={e => {
+                const provider = e.target.value;
+                setProvedorIa(provider);
+                setModeloIa(provider === 'google' ? 'gemini-2.5-flash' : 'gpt-4.1-mini');
+              }}>
                 <option value="groq">Groq (configurado no servidor)</option>
                 <option value="openai">ChatGPT (OpenAI API)</option>
+                <option value="google">Google Gemini</option>
               </select>
             </label>
-            {provedorIa === 'openai' && <>
+            {provedorIa !== 'groq' && <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="text-sm">Nome da instância
+                {provedorIa === 'openai' && <label className="text-sm">Nome da instância
                   <input className="block w-full mt-1 rounded-lg bg-neutral-900 border border-neutral-700 p-2" value={nomeInstanciaIa} maxLength={100} disabled={Boolean(sessaoId)} onChange={e => setNomeInstanciaIa(e.target.value)} />
-                </label>
+                </label>}
                 <label className="text-sm">Modelo
-                  <input className="block w-full mt-1 rounded-lg bg-neutral-900 border border-neutral-700 p-2" value={modeloIa} placeholder="gpt-4.1-mini" disabled={Boolean(sessaoId)} onChange={e => setModeloIa(e.target.value)} />
+                  <input className="block w-full mt-1 rounded-lg bg-neutral-900 border border-neutral-700 p-2" value={modeloIa} placeholder={provedorIa === 'google' ? 'gemini-2.5-flash' : 'gpt-4.1-mini'} disabled={Boolean(sessaoId)} onChange={e => setModeloIa(e.target.value)} />
                 </label>
               </div>
-              <label className="block text-sm mt-3">API key da OpenAI
-                <input type="password" autoComplete="off" spellCheck={false} className="block w-full mt-1 rounded-lg bg-neutral-900 border border-neutral-700 p-2" value={apiKeyIa} placeholder="sk-..." onChange={e => setApiKeyIa(e.target.value)} />
-              </label>
-              <p className="text-xs text-neutral-400 mt-2">A chave fica somente na memória desta página e é enviada ao servidor para processar sua lista. Informe novamente ao recarregar.</p>
+              <p className="text-xs text-neutral-400 mt-2">As chaves são gerenciadas em Configurações e nunca são enviadas pelo navegador durante o processamento.</p>
             </>}
           </fieldset>
 

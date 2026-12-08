@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Produto = require('../models/Produto');
+const { ApiKeyVaultError, obterApiKey } = require('../utils/apiKeyVault');
 const {
   buscarImagensComIA,
   ImageSearchError,
@@ -7,6 +8,9 @@ const {
 } = require('../utils/imagemSearch');
 
 function responderErroBusca(res, error) {
+  if (error instanceof ApiKeyVaultError) {
+    return res.status(error.statusCode).json({ error: error.message });
+  }
   if (error instanceof ImageSearchError && error.code === 'IMAGE_SEARCH_CONFIG') {
     return res.status(503).json({ error: error.message });
   }
@@ -37,7 +41,8 @@ exports.buscar = async (req, res) => {
   }
 
   try {
-    const candidatas = await buscarImagensComIA(query);
+    const apiKey = await obterApiKey('groq');
+    const candidatas = await buscarImagensComIA(query, { apiKey });
     return res.json({ sucesso: true, query, candidatas });
   } catch (error) {
     return responderErroBusca(res, error);
