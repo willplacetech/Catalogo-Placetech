@@ -35,11 +35,16 @@ async function executar() {
   for (const produto of produtosParaAtualizar) {
     try {
       const nomeBusca = produto.nome || 'produto';
-      const imagem = await buscarImagemProduto(nomeBusca, {
-        unsplashKey: process.env.UNSPLASH_ACCESS_KEY,
-        pixabayKey: process.env.PIXABAY_API_KEY,
-        tentarBing: true
-      });
+      const imagem = await Promise.race([
+        buscarImagemProduto(nomeBusca, {
+          unsplashKey: process.env.UNSPLASH_ACCESS_KEY,
+          pixabayKey: process.env.PIXABAY_API_KEY,
+          tentarBing: true
+        }),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('TIMEOUT')), 20000)
+        )
+      ]);
 
       if (imagem) {
         await Produto.updateOne({ _id: produto._id }, { $set: { imagem } });
@@ -50,7 +55,11 @@ async function executar() {
         semResultado += 1;
       }
     } catch (erro) {
-      console.error(`Erro ao processar ${produto.nome || 'produto'}:`, erro.message);
+      if (erro.message === 'TIMEOUT') {
+        console.log(`⏱️ ${nomeBusca} - tempo esgotado, pulando`);
+      } else {
+        console.error(`Erro ao processar ${produto.nome || 'produto'}:`, erro.message);
+      }
       semResultado += 1;
     }
   }
