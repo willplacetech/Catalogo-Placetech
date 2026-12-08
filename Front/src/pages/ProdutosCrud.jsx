@@ -6,13 +6,17 @@ import ImportadorPrecos from '../components/ImportadorPrecos';
 import EditorVariantes from '../components/EditorVariantes';
 import { formatarDiagnosticoIfonte } from '../utils/ifonteDiagnostics';
 import { filtrarProdutosPorPublicacao } from '../utils/filtrarProdutosPorPublicacao';
-import { processarImagensPendentes } from '../utils/processarImagensPendentes';
+import {
+  processarImagensEmLote,
+  selecionarProdutosPorPrefixoImagem
+} from '../utils/processarImagensPendentes';
 
 // CORES OFICIAIS
 const AZUL = 'var(--brand)';
 const VERDE = 'var(--brand)';
 const VERMELHO = 'var(--text-secondary)';
 const CINZA = 'var(--bg-surface-2)';
+const PREFIXO_IMAGEM_SUPABASE = 'https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/';
 
 const calcularMargemPadrao = (custo) => {
   const valor = Number(custo);
@@ -105,8 +109,8 @@ export default function ProdutosCrud() {
   const [buscandoImagem, setBuscandoImagem] = useState(false);
   const [salvandoImagemId, setSalvandoImagemId] = useState('');
   const [erroBuscaImagem, setErroBuscaImagem] = useState('');
-  const [processandoImagensPendentes, setProcessandoImagensPendentes] = useState(false);
-  const [progressoImagensPendentes, setProgressoImagensPendentes] = useState(null);
+  const [processandoImagensEmLote, setProcessandoImagensEmLote] = useState(false);
+  const [progressoImagensEmLote, setProgressoImagensEmLote] = useState(null);
   const imagemBuscaRef = useRef(null);
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
@@ -506,7 +510,7 @@ export default function ProdutosCrud() {
   };
 
   const abrirBuscaImagem = produto => {
-    if (processandoImagensPendentes) return;
+    if (processandoImagensEmLote) return;
     setProdutoBuscaImagem(produto);
     setConsultaImagem(produto.nome);
     setCandidatasImagem([]);
@@ -516,7 +520,7 @@ export default function ProdutosCrud() {
 
   const buscarImagensProduto = async event => {
     event.preventDefault();
-    if (!produtoBuscaImagem || processandoImagensPendentes) return;
+    if (!produtoBuscaImagem || processandoImagensEmLote) return;
     setBuscandoImagem(true);
     setErroBuscaImagem('');
     setCandidatasImagem([]);
@@ -535,7 +539,7 @@ export default function ProdutosCrud() {
   };
 
   const aplicarImagemSugerida = async candidata => {
-    if (!produtoBuscaImagem || !candidata?.imageUrl || processandoImagensPendentes) return;
+    if (!produtoBuscaImagem || !candidata?.imageUrl || processandoImagensEmLote) return;
     setSalvandoImagemId(candidata.id);
     setErroBuscaImagem('');
     try {
@@ -556,30 +560,27 @@ export default function ProdutosCrud() {
     }
   };
 
-  const buscarPrimeiraImagemDosPendentes = async () => {
-    const pendentes = produtos.filter(produto =>
-      typeof produto.imagem !== 'string' || !produto.imagem.trim()
-    );
-    if (!pendentes.length || processandoImagensPendentes || buscandoImagem || salvandoImagemId) return;
+  const executarAtualizacaoImagensEmLote = async (alvos, mensagemConfirmacao) => {
+    if (!alvos.length || processandoImagensEmLote || buscandoImagem || salvandoImagemId) return;
     const confirmou = window.confirm(
-      `Buscar imagens para ${pendentes.length} produto(s) sem imagem e aplicar automaticamente a primeira sugestão retornada pela IA, sem revisão individual? ` +
+      `${mensagemConfirmacao} Aplicar automaticamente a primeira sugestão da IA, sem revisão individual? ` +
       'A imagem pode não corresponder ao produto; confira os direitos de uso antes de publicar.'
     );
     if (!confirmou) return;
 
     setProdutoBuscaImagem(null);
-    setProcessandoImagensPendentes(true);
-    setProgressoImagensPendentes({
-      total: pendentes.length,
+    setProcessandoImagensEmLote(true);
+    setProgressoImagensEmLote({
+      total: alvos.length,
       processados: 0,
       aplicadas: 0,
       semCandidatas: 0,
       falhas: [],
       interrompido: false,
-      restantes: pendentes.length
+      restantes: alvos.length
     });
     try {
-      const resultado = await processarImagensPendentes(pendentes, {
+      const resultado = await processarImagensEmLote(alvos, {
         buscarCandidatas: async produto => {
           const resposta = await api.post(`/produtos/${produto._id}/imagens/buscar`, { query: produto.nome });
           return resposta.data?.candidatas;
@@ -594,19 +595,37 @@ export default function ProdutosCrud() {
             item._id === produto._id ? { ...item, imagem: imagemSalva } : item
           ));
         },
-        onProgress: setProgressoImagensPendentes
+        onProgress: setProgressoImagensEmLote
       });
-      setProgressoImagensPendentes(resultado);
+      setProgressoImagensEmLote(resultado);
     } catch (erro) {
-      console.error('Erro inesperado ao buscar imagens pendentes:', erro);
-      setProgressoImagensPendentes(atual => ({
+      console.error('Erro inesperado ao atualizar imagens em lote:', erro);
+      setProgressoImagensEmLote(atual => ({
         ...atual,
         interrompido: true,
-        erroInesperado: erro.message || 'Falha inesperada ao processar imagens pendentes.'
+        erroInesperado: erro.message || 'Falha inesperada ao processar imagens em lote.'
       }));
     } finally {
-      setProcessandoImagensPendentes(false);
+      setProcessandoImagensEmLote(false);
     }
+  };
+
+  const buscarPrimeiraImagemDosPendentes = () => {
+    const pendentes = produtos.filter(produto =>
+      typeof produto.imagem !== 'string' || !produto.imagem.trim()
+    );
+    executarAtualizacaoImagensEmLote(
+      pendentes,
+      `Buscar imagens para ${pendentes.length} produto(s) sem imagem?`
+    );
+  };
+
+  const atualizarImagensSupabase = () => {
+    const produtosComImagemSupabase = selecionarProdutosPorPrefixoImagem(produtos, PREFIXO_IMAGEM_SUPABASE);
+    executarAtualizacaoImagensEmLote(
+      produtosComImagemSupabase,
+      `Substituir as imagens atuais de ${produtosComImagemSupabase.length} produto(s) cujos links começam com ${PREFIXO_IMAGEM_SUPABASE}?`
+    );
   };
 
   const iniciarEdicaoPreco = (produto, campo) => {
@@ -724,6 +743,7 @@ export default function ProdutosCrud() {
   const quantidadeSemImagem = produtos.filter(produto =>
     typeof produto.imagem !== 'string' || !produto.imagem.trim()
   ).length;
+  const quantidadeImagemSupabase = selecionarProdutosPorPrefixoImagem(produtos, PREFIXO_IMAGEM_SUPABASE).length;
 
   const todosFiltradosSelecionados = produtosFiltrados.length > 0 && produtosFiltrados.every(p => selecionados.includes(p._id));
 
@@ -865,24 +885,47 @@ export default function ProdutosCrud() {
           </label>
         </div>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          {quantidadeSemImagem > 0 && (
-            <button
-              type="button"
-              onClick={buscarPrimeiraImagemDosPendentes}
-              disabled={processandoImagensPendentes || buscandoImagem || Boolean(salvandoImagemId)}
-              aria-busy={processandoImagensPendentes}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 18px',
-                background: 'var(--bg-surface)', color: 'var(--text-primary)',
-                border: '1px solid var(--brand)', borderRadius: '12px',
-                fontSize: '14px', fontWeight: 700,
-                cursor: processandoImagensPendentes || buscandoImagem || salvandoImagemId ? 'wait' : 'pointer'
-              }}
-            >
-              {processandoImagensPendentes
-                ? `Buscando imagens… ${progressoImagensPendentes?.processados || 0}/${progressoImagensPendentes?.total || quantidadeSemImagem}`
-                : `Buscar imagens pendentes (${quantidadeSemImagem})`}
-            </button>
+          {(quantidadeSemImagem > 0 || quantidadeImagemSupabase > 0) && (
+            <>
+              {quantidadeSemImagem > 0 && (
+                <button
+                  type="button"
+                  onClick={buscarPrimeiraImagemDosPendentes}
+                  disabled={processandoImagensEmLote || buscandoImagem || Boolean(salvandoImagemId)}
+                  aria-busy={processandoImagensEmLote}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 18px',
+                    background: 'var(--bg-surface)', color: 'var(--text-primary)',
+                    border: '1px solid var(--brand)', borderRadius: '12px',
+                    fontSize: '14px', fontWeight: 700,
+                    cursor: processandoImagensEmLote || buscandoImagem || salvandoImagemId ? 'wait' : 'pointer'
+                  }}
+                >
+                  {processandoImagensEmLote
+                    ? `Processando imagens… ${progressoImagensEmLote?.processados || 0}/${progressoImagensEmLote?.total || quantidadeSemImagem}`
+                    : `Buscar imagens pendentes (${quantidadeSemImagem})`}
+                </button>
+              )}
+              {quantidadeImagemSupabase > 0 && (
+                <button
+                  type="button"
+                  onClick={atualizarImagensSupabase}
+                  disabled={processandoImagensEmLote || buscandoImagem || Boolean(salvandoImagemId)}
+                  aria-busy={processandoImagensEmLote}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 18px',
+                    background: 'var(--bg-surface)', color: 'var(--text-primary)',
+                    border: '1px solid var(--brand)', borderRadius: '12px',
+                    fontSize: '14px', fontWeight: 700,
+                    cursor: processandoImagensEmLote || buscandoImagem || salvandoImagemId ? 'wait' : 'pointer'
+                  }}
+                >
+                  {processandoImagensEmLote
+                    ? `Processando imagens… ${progressoImagensEmLote?.processados || 0}/${progressoImagensEmLote?.total || quantidadeImagemSupabase}`
+                    : `Atualizar imagens Supabase (${quantidadeImagemSupabase})`}
+                </button>
+              )}
+            </>
           )}
           {quantidadePendentes > 0 && (
             <button
@@ -934,34 +977,34 @@ export default function ProdutosCrud() {
         </div>
       </div>
 
-      {progressoImagensPendentes && (
-        <section aria-label="Progresso da busca de imagens pendentes" aria-live="polite" style={{
+      {progressoImagensEmLote && (
+        <section aria-label="Progresso da atualização de imagens" aria-live="polite" style={{
           marginBottom: '24px', padding: '16px', borderRadius: '14px',
           border: '1px solid var(--border)', background: 'var(--bg-surface)'
         }}>
           <strong>
-            {processandoImagensPendentes
-              ? `Processando ${progressoImagensPendentes.processados} de ${progressoImagensPendentes.total} produtos`
-              : 'Busca de imagens finalizada'}
+            {processandoImagensEmLote
+              ? `Processando ${progressoImagensEmLote.processados} de ${progressoImagensEmLote.total} produtos`
+              : 'Atualização de imagens finalizada'}
           </strong>
           <progress
-            max={progressoImagensPendentes.total || 1}
-            value={progressoImagensPendentes.processados}
+            max={progressoImagensEmLote.total || 1}
+            value={progressoImagensEmLote.processados}
             aria-label="Produtos processados"
             style={{ display: 'block', width: '100%', margin: '10px 0' }}
           />
           <p style={{ margin: '6px 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
-            {progressoImagensPendentes.aplicadas} imagem(ns) aplicada(s) · {progressoImagensPendentes.semCandidatas} sem sugestão · {progressoImagensPendentes.falhas.length} falha(s)
-            {progressoImagensPendentes.restantes > 0 ? ` · ${progressoImagensPendentes.restantes} restante(s)` : ''}
+            {progressoImagensEmLote.aplicadas} imagem(ns) aplicada(s) · {progressoImagensEmLote.semCandidatas} sem sugestão · {progressoImagensEmLote.falhas.length} falha(s)
+            {progressoImagensEmLote.restantes > 0 ? ` · ${progressoImagensEmLote.restantes} restante(s)` : ''}
           </p>
-          {progressoImagensPendentes.interrompido && (
+          {progressoImagensEmLote.interrompido && (
             <p role="alert" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
-              {progressoImagensPendentes.erroInesperado || 'A fila foi interrompida após uma falha sistêmica.'}
+              {progressoImagensEmLote.erroInesperado || 'A fila foi interrompida após uma falha sistêmica.'}
             </p>
           )}
-          {progressoImagensPendentes.falhas.length > 0 && (
+          {progressoImagensEmLote.falhas.length > 0 && (
             <ul aria-label="Falhas ao buscar imagens" style={{ margin: '8px 0 0', paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '12px' }}>
-              {progressoImagensPendentes.falhas.map((falha, indice) => (
+              {progressoImagensEmLote.falhas.map((falha, indice) => (
                 <li key={`${falha.id}-${indice}`}>{falha.nome}: {falha.mensagem}</li>
               ))}
             </ul>

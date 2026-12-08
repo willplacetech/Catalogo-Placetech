@@ -8,25 +8,28 @@ function deveInterromper(erro) {
   return !erro?.response || [401, 403, 404, 429].includes(status) || status >= 500;
 }
 
-export async function processarImagensPendentes(produtos, {
+export function selecionarProdutosPorPrefixoImagem(produtos, prefixo) {
+  return produtos.filter(produto =>
+    typeof produto.imagem === 'string' && produto.imagem.trim().startsWith(prefixo)
+  );
+}
+
+export async function processarImagensEmLote(produtos, {
   buscarCandidatas,
   aplicarImagem,
   onProgress = () => {}
 }) {
-  const pendentes = produtos.filter(produto =>
-    typeof produto.imagem !== 'string' || !produto.imagem.trim()
-  );
   const resultado = {
-    total: pendentes.length,
+    total: produtos.length,
     processados: 0,
     aplicadas: 0,
     semCandidatas: 0,
     falhas: [],
     interrompido: false,
-    restantes: pendentes.length
+    restantes: produtos.length
   };
 
-  for (const produto of pendentes) {
+  for (const produto of produtos) {
     let interromper = false;
     try {
       const candidatas = await buscarCandidatas(produto);
