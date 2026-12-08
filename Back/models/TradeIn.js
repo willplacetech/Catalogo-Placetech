@@ -1,12 +1,11 @@
 const mongoose = require('mongoose');
 const { imeiValido } = require('../utils/imei');
-const logger = require('../utils/logger');
 
 const contatoObrigatorio = function () { return !this.userId; };
 const urlFoto = valor => {
   try { return ['http:', 'https:'].includes(new URL(valor).protocol); }
   catch (e) {
-    logger.error(`Erro ao validar URL da foto: ${e.message}`);
+    console.error(`Erro ao validar URL da foto: ${e.message}`);
     return false;
   }
 };
