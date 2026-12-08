@@ -6,7 +6,11 @@ import ImportadorPrecos from '../components/ImportadorPrecos';
 import EditorVariantes from '../components/EditorVariantes';
 import { filtrarProdutosPorPublicacao } from '../utils/filtrarProdutosPorPublicacao';
 import {
+  carregarCheckpointImagens,
+  criarCheckpointImagens,
+  descartarCheckpointImagens,
   processarImagensEmLote,
+  resumirCheckpointImagens,
   selecionarProdutosPorPrefixoImagem
 } from '../utils/processarImagensPendentes';
 
@@ -72,6 +76,18 @@ const produtoVazio = () => ({
   disponivel: true
 });
 
+const progressoComErroImagens = (erro, progressoAtual = {}) => ({
+  total: progressoAtual.total || 0,
+  processados: progressoAtual.processados || 0,
+  aplicadas: progressoAtual.aplicadas || 0,
+  semCandidatas: progressoAtual.semCandidatas || 0,
+  falhas: progressoAtual.falhas || [],
+  interrompido: true,
+  restantes: progressoAtual.restantes || 0,
+  erroInesperado: erro?.message || progressoAtual.erroInesperado ||
+    'Falha inesperada ao processar imagens em lote.'
+});
+
 export default function ProdutosCrud() {
   const [produtos, setProdutos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -99,6 +115,7 @@ export default function ProdutosCrud() {
   const [erroBuscaImagem, setErroBuscaImagem] = useState('');
   const [processandoImagensEmLote, setProcessandoImagensEmLote] = useState(false);
   const [progressoImagensEmLote, setProgressoImagensEmLote] = useState(null);
+  const [checkpointImagensEmLote, setCheckpointImagensEmLote] = useState(null);
   const imagemBuscaRef = useRef(null);
 
   // 🤖 PROCESSAMENTO POR IA — NOVO SISTEMA DE SESSÕES
@@ -135,6 +152,20 @@ export default function ProdutosCrud() {
   };
 
   useEffect(() => { carregar(); }, []);
+  useEffect(() => {
+    try {
+      const checkpoint = carregarCheckpointImagens();
+      if (checkpoint) {
+        setCheckpointImagensEmLote(checkpoint);
+        setProgressoImagensEmLote(resumirCheckpointImagens(checkpoint));
+      }
+    } catch (erro) {
+      setProgressoImagensEmLote(progressoComErroImagens(
+        erro,
+        { erroInesperado: 'Não foi possível recuperar o progresso salvo das imagens.' }
+      ));
+    }
+  }, []);
 
 
 
@@ -540,27 +571,19 @@ export default function ProdutosCrud() {
     }
   };
 
-  const executarAtualizacaoImagensEmLote = async (alvos, mensagemConfirmacao) => {
-    if (!alvos.length || processandoImagensEmLote || buscandoImagem || salvandoImagemId) return;
-    const confirmou = window.confirm(
-      `${mensagemConfirmacao} Aplicar automaticamente a primeira sugestão da IA, sem revisão individual? ` +
-      'A imagem pode não corresponder ao produto; confira os direitos de uso antes de publicar.'
-    );
-    if (!confirmou) return;
-
+  const executarFilaImagensCheckpoint = async checkpoint => {
+    if (!checkpoint || processandoImagensEmLote) return;
     setProdutoBuscaImagem(null);
     setProcessandoImagensEmLote(true);
-    setProgressoImagensEmLote({
-      total: alvos.length,
-      processados: 0,
-      aplicadas: 0,
-      semCandidatas: 0,
-      falhas: [],
-      interrompido: false,
-      restantes: alvos.length
-    });
+    setProgressoImagensEmLote(resumirCheckpointImagens(checkpoint));
     try {
+      const alvos = checkpoint.itens.map(item => ({
+        _id: item.id,
+        nome: item.nome,
+        imagem: item.imagemOriginal
+      }));
       const resultado = await processarImagensEmLote(alvos, {
+        checkpoint,
         buscarCandidatas: async produto => {
           const resposta = await api.post(`/produtos/${produto._id}/imagens/buscar`, { query: produto.nome });
           return resposta.data?.candidatas;
@@ -575,18 +598,51 @@ export default function ProdutosCrud() {
             item._id === produto._id ? { ...item, imagem: imagemSalva } : item
           ));
         },
+        onCheckpoint: setCheckpointImagensEmLote,
         onProgress: setProgressoImagensEmLote
       });
       setProgressoImagensEmLote(resultado);
     } catch (erro) {
       console.error('Erro inesperado ao atualizar imagens em lote:', erro);
-      setProgressoImagensEmLote(atual => ({
-        ...atual,
-        interrompido: true,
-        erroInesperado: erro.message || 'Falha inesperada ao processar imagens em lote.'
-      }));
+      setProgressoImagensEmLote(atual => progressoComErroImagens(erro, atual));
     } finally {
       setProcessandoImagensEmLote(false);
+    }
+  };
+
+  const executarAtualizacaoImagensEmLote = async (alvos, mensagemConfirmacao, operacao) => {
+    if (!alvos.length || processandoImagensEmLote || buscandoImagem || salvandoImagemId) return;
+    if (checkpointImagensEmLote) {
+      window.alert('Há um lote de imagens salvo. Retome-o ou descarte-o antes de iniciar outro.');
+      return;
+    }
+    const confirmou = window.confirm(
+      `${mensagemConfirmacao} Aplicar automaticamente a primeira sugestão da IA, sem revisão individual? ` +
+      'A imagem pode não corresponder ao produto; confira os direitos de uso antes de publicar.'
+    );
+    if (!confirmou) return;
+
+    try {
+      const checkpoint = criarCheckpointImagens(alvos, operacao);
+      setCheckpointImagensEmLote(checkpoint);
+      await executarFilaImagensCheckpoint(checkpoint);
+    } catch (erro) {
+      console.error('Erro inesperado ao atualizar imagens em lote:', erro);
+      setProgressoImagensEmLote(atual => progressoComErroImagens(erro, atual));
+    }
+  };
+
+  const retomarLoteImagens = () => executarFilaImagensCheckpoint(checkpointImagensEmLote);
+
+  const descartarLoteImagens = () => {
+    if (!checkpointImagensEmLote || processandoImagensEmLote) return;
+    if (!window.confirm('Descartar o progresso salvo deste lote de imagens?')) return;
+    try {
+      descartarCheckpointImagens();
+      setCheckpointImagensEmLote(null);
+      setProgressoImagensEmLote(null);
+    } catch (erro) {
+      setProgressoImagensEmLote(atual => progressoComErroImagens(erro, atual));
     }
   };
 
@@ -596,7 +652,8 @@ export default function ProdutosCrud() {
     );
     executarAtualizacaoImagensEmLote(
       pendentes,
-      `Buscar imagens para ${pendentes.length} produto(s) sem imagem?`
+      `Buscar imagens para ${pendentes.length} produto(s) sem imagem?`,
+      'pendentes'
     );
   };
 
@@ -604,7 +661,8 @@ export default function ProdutosCrud() {
     const produtosComImagemSupabase = selecionarProdutosPorPrefixoImagem(produtos, PREFIXO_IMAGEM_SUPABASE);
     executarAtualizacaoImagensEmLote(
       produtosComImagemSupabase,
-      `Substituir as imagens atuais de ${produtosComImagemSupabase.length} produto(s) cujos links começam com ${PREFIXO_IMAGEM_SUPABASE}?`
+      `Substituir as imagens atuais de ${produtosComImagemSupabase.length} produto(s) cujos links começam com ${PREFIXO_IMAGEM_SUPABASE}?`,
+      'supabase'
     );
   };
 
@@ -909,8 +967,15 @@ export default function ProdutosCrud() {
           <strong>
             {processandoImagensEmLote
               ? `Processando ${progressoImagensEmLote.processados} de ${progressoImagensEmLote.total} produtos`
-              : 'Atualização de imagens finalizada'}
+              : checkpointImagensEmLote
+                ? 'Lote de imagens salvo; há itens para retomar'
+                : 'Atualização de imagens finalizada'}
           </strong>
+          {checkpointImagensEmLote && (
+            <p style={{ margin: '6px 0', color: 'var(--text-secondary)', fontSize: '12px' }}>
+              O progresso está salvo neste navegador e será mantido se a página for recarregada.
+            </p>
+          )}
           <progress
             max={progressoImagensEmLote.total || 1}
             value={progressoImagensEmLote.processados}
@@ -921,9 +986,9 @@ export default function ProdutosCrud() {
             {progressoImagensEmLote.aplicadas} imagem(ns) aplicada(s) · {progressoImagensEmLote.semCandidatas} sem sugestão · {progressoImagensEmLote.falhas.length} falha(s)
             {progressoImagensEmLote.restantes > 0 ? ` · ${progressoImagensEmLote.restantes} restante(s)` : ''}
           </p>
-          {progressoImagensEmLote.interrompido && (
+          {(progressoImagensEmLote.interrompido || progressoImagensEmLote.erroInesperado) && (
             <p role="alert" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
-              {progressoImagensEmLote.erroInesperado || 'A fila foi interrompida após uma falha sistêmica.'}
+              {progressoImagensEmLote.erroInesperado || 'A fila foi pausada após uma falha de autenticação, rota ou serviço.'}
             </p>
           )}
           {progressoImagensEmLote.falhas.length > 0 && (
@@ -932,6 +997,32 @@ export default function ProdutosCrud() {
                 <li key={`${falha.id}-${indice}`}>{falha.nome}: {falha.mensagem}</li>
               ))}
             </ul>
+          )}
+          {checkpointImagensEmLote && progressoImagensEmLote.restantes > 0 && !processandoImagensEmLote && (
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
+              <button
+                type="button"
+                onClick={retomarLoteImagens}
+                style={{
+                  padding: '9px 14px', border: 0, borderRadius: '8px',
+                  background: 'var(--brand)', color: 'var(--text-on-brand)',
+                  fontWeight: 700, cursor: 'pointer'
+                }}
+              >
+                <ArrowPathIcon style={{ width: '14px', height: '14px', verticalAlign: 'middle', marginRight: '6px' }} />
+                Retomar lote ({progressoImagensEmLote.restantes} restante(s))
+              </button>
+              <button
+                type="button"
+                onClick={descartarLoteImagens}
+                style={{
+                  padding: '9px 14px', border: '1px solid var(--border)', borderRadius: '8px',
+                  background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer'
+                }}
+              >
+                Descartar progresso
+              </button>
+            </div>
           )}
         </section>
       )}
