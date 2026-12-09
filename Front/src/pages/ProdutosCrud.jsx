@@ -772,7 +772,7 @@ export default function ProdutosCrud() {
     if (!window.confirm(`Publicar ${ids.length} produto(s) selecionado(s)?`)) return;
     setPublicandoId(true);
     try {
-      await api.post('/api/publicar-selecionados', { ids });
+      await api.post('/publicar-selecionados', { ids });
       alert(`${ids.length} produto(s) publicado(s) com sucesso!`);
       setSelecionados([]);
       carregar();
