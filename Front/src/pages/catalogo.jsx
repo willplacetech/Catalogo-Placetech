@@ -48,6 +48,11 @@ const resolverUrlImagem = src => {
   const url = valor.startsWith('//') ? `https:${valor}` : valor;
   if (!/^https?:\/\//i.test(url)) return IMAGEM_FALLBACK;
 
+  // URLs do Google Drive (thumbnail/uc) não têm extensão de imagem, mas são imagens válidas
+  if (/^https?:\/\/drive\.google\.com\/(thumbnail|uc)(\?|$)/i.test(url)) {
+    return url;
+  }
+  
   if (!/\.(jpeg|jpg|png|webp|gif|avif|svg)(\?.*)?$/i.test(url)) {
     return IMAGEM_FALLBACK;
   }
