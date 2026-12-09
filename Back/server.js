@@ -405,7 +405,29 @@ async function prepararIndices() {
     ApiKey.syncIndexes(),
     IfonteSyncExecution.syncIndexes()
   ]);
-}
+});
+
+app.post('/api/publicar-selecionados', async (req, res) => {
+  try {
+    const { ids } = req.body;
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ erro: 'IDs dos produtos são obrigatórios' });
+    }
+
+    const resultado = await Produto.updateMany(
+      { _id: { $in: ids } },
+      { $set: { catalogoStatus: 'publicado' } }
+    );
+
+    res.json({ 
+      sucesso: true, 
+      publicados: resultado.modifiedCount,
+      mensagem: `${resultado.modifiedCount} produto(s) selecionado(s) publicado(s)!` 
+    });
+  } catch (erro) {
+    res.status(500).json({ erro: erro.message });
+  }
+});
 
 const PORT = process.env.PORT || 5000;
 

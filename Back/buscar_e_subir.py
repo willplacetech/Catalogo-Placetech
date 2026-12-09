@@ -30,6 +30,8 @@ load_dotenv(PASTA_SCRIPT / ".env")
 PASTA_TEMP = PASTA_RAIZ / "temp-imagens"
 PASTA_TEMP.mkdir(exist_ok=True)
 
+META_FOTOS = 3
+
 MONGODB_URI = os.getenv("MONGODB_URI")
 GDRIVE_ROOT_ID = os.getenv("GDRIVE_ROOT_FOLDER_ID")
 GOOGLE_REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN", "").strip().strip('"').strip("'")
@@ -77,12 +79,57 @@ def conectar_drive():
 
 
 # ==================================================
+# VERIFICAÇÃO DE FOTOS CADASTRADAS (META = 3)
+# ==================================================
+def _extrair_fotos_validas(doc):
+    """Retorna lista ordenada e sem duplicatas das URLs de fotos já cadastradas."""
+    fotos = []
+    vistas = set()
+
+    galeria = doc.get("galeria")
+    if isinstance(galeria, list):
+        for item in galeria:
+            if isinstance(item, str):
+                url = item.strip()
+                if url and url not in vistas:
+                    vistas.add(url)
+                    fotos.append(url)
+
+    imagem = doc.get("imagem")
+    if isinstance(imagem, str):
+        url = imagem.strip()
+        if url and url not in vistas:
+            vistas.add(url)
+            fotos.insert(0, url)
+
+    return fotos
+
+
+def _contar_fotos_cadastradas(doc):
+    """Retorna quantas fotos válidas já existem cadastradas no produto."""
+    return len(_extrair_fotos_validas(doc))
+
+
+def _ja_tem_3_fotos(doc):
+    """Confirma se o produto já tem pelo menos 3 fotos cadastradas."""
+    return _contar_fotos_cadastradas(doc) >= META_FOTOS
+
+
+# ==================================================
 # BUSCAR IMAGENS COM FALLBACKS
 # ==================================================
-def normalizar_marca(marca):
+def normalizar_marca(marca, nome=""):
     limpa = re.sub(r"\s+", " ", (marca or "").strip())
     chave = limpa.lower()
-    return CORRECOES_MARCA.get(chave, limpa)
+    if chave in CORRECOES_MARCA:
+        return CORRECOES_MARCA[chave]
+
+    if not limpa and nome:
+        nome_lower = nome.lower()
+        if "garmin" in nome_lower or "garmim" in nome_lower:
+            return "Garmin"
+
+    return limpa
 
 
 def _executar_ddgs(ddgs, query, limite=8, tentativas=3):
@@ -120,7 +167,7 @@ def gerar_estrategias_busca(marca, nome):
     Retorna a lista ordenada de fallbacks, priorizando sites oficiais
     quando a marca for Garmin (ou variações como 'garmim').
     """
-    marca_corrigida = normalizar_marca(marca)
+    marca_corrigida = normalizar_marca(marca, nome)
     base = f"{marca_corrigida} {nome}".strip()
     estrategias = []
 
@@ -231,19 +278,6 @@ def enviar_e_publicar(drive, pasta_id, caminho_arquivo, nome_no_drive):
 # ==================================================
 # PROCESSO PRINCIPAL
 # ==================================================
-def _produto_sem_imagem(doc):
-    """Retorna True apenas se o produto não tiver imagem principal nem galeria."""
-    imagem = doc.get("imagem")
-    galeria = doc.get("galeria")
-
-    tem_imagem = isinstance(imagem, str) and bool(imagem.strip())
-    tem_galeria = isinstance(galeria, list) and any(
-        isinstance(item, str) and bool(item.strip()) for item in galeria
-    )
-
-    return not (tem_imagem or tem_galeria)
-
-
 def processar_produtos(produtos, drive, ddgs):
     total_docs = produtos.count_documents({})
     print(f"Total de documentos: {total_docs}")
@@ -252,26 +286,19 @@ def processar_produtos(produtos, drive, ddgs):
         print("\n⚠️  A coleção está vazia ou o nome do banco/coleção está errado.")
         return 0, 0
 
-    filtro_sem_imagem = {
-        "$or": [
-            {"imagem": {"$exists": False}},
-            {"imagem": None},
-            {"imagem": ""},
-            {"galeria": {"$exists": False}},
-            {"galeria": None},
-            {"galeria": {"$size": 0}},
-        ]
-    }
-
-    pendentes = [doc for doc in produtos.find(filtro_sem_imagem) if _produto_sem_imagem(doc)]
+    todos_docs = list(produtos.find({}))
+    ja_completos = sum(1 for doc in todos_docs if _ja_tem_3_fotos(doc))
+    pendentes = [doc for doc in todos_docs if not _ja_tem_3_fotos(doc)]
 
     print(f"\n📊 Total de produtos: {total_docs}")
-    print(f"⏳ Produtos sem imagens: {len(pendentes)}\n")
+    print(f"✅ Produtos que já têm 3 fotos cadastradas: {ja_completos}")
+    print(f"⏳ Produtos com menos de 3 fotos: {len(pendentes)}\n")
 
     if len(pendentes) == 0 and total_docs > 0:
-        exemplo = produtos.find_one({})
+        exemplo = todos_docs[0]
         print("🔎 Exemplo de documento no banco:", {
             "_id": exemplo.get("_id"),
+            "total_fotos": _contar_fotos_cadastradas(exemplo),
             "imagem": exemplo.get("imagem"),
             "galeria": exemplo.get("galeria"),
             "marca": exemplo.get("marca"),
@@ -283,8 +310,15 @@ def processar_produtos(produtos, drive, ddgs):
     total_erro = 0
 
     for idx, prod in enumerate(pendentes, 1):
+        fotos_atuais = _extrair_fotos_validas(prod)
+        qtd_atual = len(fotos_atuais)
+        faltam = max(0, META_FOTOS - qtd_atual)
+
+        if faltam == 0:
+            continue
+
         marca_original = str(prod.get("marca") or "").strip()
-        marca = normalizar_marca(marca_original)
+        marca = normalizar_marca(marca_original, str(prod.get("nome") or ""))
         nome = str(prod.get("nome") or "").strip()
         chave = str(prod.get("chaveModelo") or "").strip()
 
@@ -292,7 +326,7 @@ def processar_produtos(produtos, drive, ddgs):
             chave = re.sub(r"[^a-z0-9]+", "-", f"{marca}-{nome}".lower()).strip("-")
 
         label_marca = f"{marca} (corrigido de '{marca_original}')" if marca != marca_original else marca
-        print(f"[{idx}/{len(pendentes)}] 📦 {label_marca} {nome}")
+        print(f"[{idx}/{len(pendentes)}] 📦 {label_marca} {nome} — fotos atuais: {qtd_atual}/{META_FOTOS} (buscando +{faltam})")
 
         caminhos = []
         urls_testadas = set()
@@ -300,7 +334,7 @@ def processar_produtos(produtos, drive, ddgs):
         pegou_ratelimit = False
 
         for fonte, query in estrategias:
-            if len(caminhos) >= 3:
+            if len(caminhos) >= faltam:
                 break
 
             print(f"   🔎 Tentando [{fonte}]: {query}")
@@ -312,7 +346,7 @@ def processar_produtos(produtos, drive, ddgs):
                 continue
 
             for url in urls:
-                if len(caminhos) >= 3:
+                if len(caminhos) >= faltam:
                     break
                 if url in urls_testadas:
                     continue
@@ -324,18 +358,18 @@ def processar_produtos(produtos, drive, ddgs):
                     if possivel in [".jpg", ".jpeg", ".png", ".webp"]:
                         ext = possivel
 
-                indice_img = len(caminhos) + 1
+                indice_img = qtd_atual + len(caminhos) + 1
                 caminho = PASTA_TEMP / f"{chave}_{indice_img:02d}{ext}"
 
                 if baixar_imagem(url, caminho):
                     caminhos.append((caminho, f"{indice_img:02d}{ext}"))
-                    print(f"   ✅ Baixada ({fonte}): {len(caminhos)}/3")
+                    print(f"   ✅ Baixada ({fonte}): +{len(caminhos)}/{faltam} (total: {qtd_atual + len(caminhos)}/{META_FOTOS})")
 
-            if len(caminhos) < 3:
+            if len(caminhos) < faltam:
                 time.sleep(random.uniform(3, 6))
 
         if not caminhos:
-            print("   ❌ Nenhuma imagem baixada após todos os fallbacks — pulando\n")
+            print("   ❌ Nenhuma foto nova baixada após todos os fallbacks — pulando\n")
             total_erro += 1
             if pegou_ratelimit:
                 print("   ⏳ Rate-limit do DuckDuckGo — aguardando 60s antes do próximo produto...\n")
@@ -353,30 +387,33 @@ def processar_produtos(produtos, drive, ddgs):
                 caminho.unlink(missing_ok=True)
             continue
 
-        urls_finais = []
+        novas_urls = []
         for caminho, nome_arq in caminhos:
             try:
                 link = enviar_e_publicar(drive, pasta_id, caminho, nome_arq)
-                urls_finais.append(link)
+                novas_urls.append(link)
             except Exception as e:
                 print(f"   ⚠ Falha ao enviar {nome_arq}: {e}")
             finally:
                 caminho.unlink(missing_ok=True)
 
-        if not urls_finais:
-            print("   ❌ Nenhuma imagem foi enviada com sucesso — pulando\n")
+        if not novas_urls:
+            print("   ❌ Nenhuma foto nova foi enviada com sucesso — pulando\n")
             total_erro += 1
             continue
+
+        galeria_atualizada = (fotos_atuais + novas_urls)[:META_FOTOS]
+        imagem_principal = str(prod.get("imagem") or "").strip() or galeria_atualizada[0]
 
         produtos.update_one(
             {"_id": prod["_id"]},
             {"$set": {
-                "imagem": urls_finais[0],
-                "galeria": urls_finais
+                "imagem": imagem_principal,
+                "galeria": galeria_atualizada
             }}
         )
 
-        print(f"   💾 Banco atualizado com {len(urls_finais)} imagens ✅\n")
+        print(f"   💾 Banco atualizado — agora com {len(galeria_atualizada)}/{META_FOTOS} fotos ✅\n")
         total_ok += 1
         time.sleep(random.uniform(4, 8))
 
