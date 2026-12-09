@@ -766,6 +766,24 @@ export default function ProdutosCrud() {
     }
   };
 
+  const publicarSelecionados = async () => {
+    const ids = selecionados;
+    if (!ids.length) return;
+    if (!window.confirm(`Publicar ${ids.length} produto(s) selecionado(s)?`)) return;
+    setPublicandoId(true);
+    try {
+      await api.post('/api/publicar-selecionados', { ids });
+      alert(`${ids.length} produto(s) publicado(s) com sucesso!`);
+      setSelecionados([]);
+      carregar();
+    } catch (erro) {
+      console.error('Erro ao publicar selecionados:', erro);
+      alert(erro.response?.data?.error || 'Não foi possível publicar os produtos selecionados.');
+    } finally {
+      setPublicandoId(false);
+    }
+  };
+
   const categorias = [...new Set(
     produtos
       .map(produto => produto.categoria?.trim())
@@ -1252,6 +1270,16 @@ Processador M4, 512GB SSD
             <button type="button" onClick={aplicarAjusteLote} disabled={ajustandoLote || margemLote === ''} style={{ padding: '10px 16px', background: 'var(--brand)', color: 'var(--text-on-brand)', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: ajustandoLote ? 'wait' : 'pointer' }}>{ajustandoLote ? 'Atualizando...' : 'Aplicar margem'}</button>
             <button type="button" onClick={excluirSelecionados} disabled={excluindoLote || ajustandoLote} style={{ padding: '10px 16px', background: 'linear-gradient(135deg, var(--bg-surface-2) 0%, var(--bg-surface-2) 100%)', color: 'var(--text-primary)', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: excluindoLote ? 'wait' : 'pointer' }}>{excluindoLote ? 'Excluindo...' : 'Excluir selecionados'}</button>
             <button type="button" onClick={() => setSelecionados([])} style={{ padding: '10px 12px', background: 'transparent', color: 'var(--text-secondary)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', cursor: 'pointer' }}>Limpar</button>
+            <button
+              type="button"
+              onClick={publicarSelecionados}
+              disabled={publicandoId || ajustandoLote}
+              style={{
+                padding: '10px 16px', background: 'var(--brand)', color: 'var(--text-on-brand)', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', marginLeft: '8px'
+              }}
+            >
+              {publicandoId ? 'Publicando…' : 'Publicar selecionados'}
+            </button>
           </div>
         </div>
       )}

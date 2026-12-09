@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Selecionar Imagens dos Produtos</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        background: #f5f5f5;
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 10px;
+      }
+      .info {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+      .produto-nome {
+        font-size: 22px;
+        font-weight: bold;
+        color: #222;
+        margin-bottom: 5px;
+      }
+      .produto-marca {
+        color: #666;
+        font-size: 14px;
+      }
+      .contagem {
+        text-align: center;
+        color: #666;
+        margin-bottom: 10px;
+      }
+      .selecionado-contagem {
+        color: #2563eb;
+        font-weight: bold;
+        margin-bottom: 15px;
+        text-align: center;
+        font-size: 18px;
+      }
+      .iframe-container {
+        background: white;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+      .iframe-container iframe {
+        width: 100%;
+        height: 450px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+      .link-copiado {
+        background: #dcfce7;
+        border-left: 4px solid #22c55e;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 4px;
+        display: none;
+      }
+      .entrada-url {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      .entrada-url input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        margin: 5px 0;
+        font-size: 14px;
+      }
+      .entrada-url button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 5px;
+      }
+      .lista-selecionadas {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      .item-img {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px;
+        border-bottom: 1px solid #eee;
+      }
+      .item-img img {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+        background: #f9f9f9;
+        border-radius: 4px;
+      }
+      .item-img button {
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+      }
+      .botoes {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      button {
+        padding: 14px 28px;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      .btn-salvar {
+        background: #22c55e;
+        color: white;
+      }
+      .btn-salvar:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+      .btn-pular {
+        background: #e5e7eb;
+        color: #374151;
+      }
+      .mensagem {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 8px;
+        font-size: 18px;
+      }
+      .dica {
+        background: #fef3c7;
+        border-left: 4px solid #f59e0b;
+        padding: 12px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        font-size: 14px;
+        color: #92400e;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>📷 Escolha 3 Imagens</h1>
+
+    <div class="dica">
+      💡 <strong>Como usar:</strong> 1) Encontre a imagem certa na janela abaixo
+      → 2) Clique com botão direito nela → "Copiar endereço da imagem" → 3) Cole
+      na caixa e clique em Adicionar. Repita até ter 3 imagens.
+    </div>
+
+    <div id="area-conteudo">
+      <div class="mensagem">Carregando...</div>
+    </div>
+
+    <script>
+      let produtoAtual = null;
+      let imagensSelecionadas = [];
+
+      async function carregarProximo() {
+        imagensSelecionadas = [];
+        const res = await fetch('/api/proximo');
+        const dados = await res.json();
+
+        if (dados.concluido) {
+          document.getElementById('area-conteudo').innerHTML = `
+          <div class="mensagem">
+            <h2>🎉 Parabéns!</h2>
+            <p>Todos os produtos foram finalizados!</p>
+          </div>
+        `;
+          return;
+        }
+
+        produtoAtual = dados;
+        renderizarProduto();
+      }
+
+      function renderizarProduto() {
+        const termo = encodeURIComponent(
+          `${produtoAtual.marca} ${produtoAtual.nome} produto oficial`
+        );
+        const buscaUrl = `https://www.google.com/search?tbm=isch&q=${termo}`;
+
+        const area = document.getElementById('area-conteudo');
+        area.innerHTML = `
+        <div class="info">
+          <div class="produto-nome">${produtoAtual.nome}</div>
+          <div class="produto-marca">${produtoAtual.marca}</div>
+          <div class="contagem">Escolha até 3 imagens</div>
+        </div>
+
+        <div class="selecionado-contagem">✅ Selecionadas: ${imagensSelecionadas.length}/3</div>
+
+        <div class="iframe-container">
+          <p style="margin-bottom:10px; font-weight:bold; color:#374151;">🔍 Resultados da busca — encontre a foto certa:</p>
+          <iframe src="${buscaUrl}" title="Buscar imagens"></iframe>
+        </div>
+
+        <div class="entrada-url">
+          <p style="font-weight:bold; margin-bottom:8px;">📋 Cole o link da imagem aqui:</p>
+          <input type="text" id="nova-url" placeholder="Ex: https://.../imagem.jpg">
+          <button onclick="adicionarImagem()">➕ Adicionar à lista</button>
+        </div>
+
+        <div class="lista-selecionadas" id="lista-imagens" style="display:none;">
+          <p style="font-weight:bold; margin-bottom:10px;">📸 Suas imagens (${imagensSelecionadas.length}/3):</p>
+          <div id="lista-itens"></div>
+        </div>
+
+        <div class="botoes">
+          <button class="btn-pular" onclick="pular()">⏭️ Pular</button>
+          <button class="btn-salvar" id="btn-salvar" onclick="salvar()" ${imagensSelecionadas.length === 0 ? 'disabled' : ''}>Salvar e Próximo →</button>
+          <button onclick="publicarTodos()" style="background: #a855f7; color: white;">📤 Publicar Todos Pendentes</button>
+        </div>
+      `;
+      }
+
+      function adicionarImagem() {
+        const input = document.getElementById('nova-url');
+        const url = input.value.trim();
+
+        if (!url) {
+          alert('Cole um link de imagem!');
+          return;
+        }
+
+        if (imagensSelecionadas.length >= 3) {
+          alert('Você já tem 3 imagens! Remova uma antes de adicionar outra.');
+          return;
+        }
+
+        imagensSelecionadas.push(url);
+        input.value = '';
+        atualizarLista();
+      }
+
+      function removerImagem(indice) {
+        imagensSelecionadas.splice(indice, 1);
+        atualizarLista();
+      }
+
+      function atualizarLista() {
+        const contagem = document.querySelector('.selecionado-contagem');
+        contagem.textContent = `✅ Selecionadas: ${imagensSelecionadas.length}/3`;
+
+        const listaDiv = document.getElementById('lista-imagens');
+        const itensDiv = document.getElementById('lista-itens');
+        const btnSalvar = document.getElementById('btn-salvar');
+
+        if (imagensSelecionadas.length === 0) {
+          listaDiv.style.display = 'none';
+          btnSalvar.disabled = true;
+          return;
+        }
+
+        listaDiv.style.display = 'block';
+        btnSalvar.disabled = false;
+
+        itensDiv.innerHTML = imagensSelecionadas
+          .map(
+            (url, i) => `
+        <div class="item-img">
+          <img src="${url}" alt="Imagem ${i + 1}" onerror="this.src='https://via.placeholder.com/60x60/e5e7eb/6b7280?text=!'; this.title='Imagem não carregou'">
+          <span style="font-size:13px; color:#666; max-width:500px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${url}</span>
+          <button onclick="removerImagem(${i})">×</button>
+        </div>
+      `
+          )
+          .join('');
+      }
+
+      async function salvar() {
+        if (imagensSelecionadas.length === 0) {
+          alert('Adicione pelo menos 1 imagem!');
+          return;
+        }
+
+        const res = await fetch('/api/salvar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: produtoAtual.id,
+            urls: imagensSelecionadas,
+          }),
+        });
+
+        if (res.ok) {
+          carregarProximo();
+        } else {
+          const err = await res.json();
+          alert('Erro ao salvar: ' + (err.erro || 'Tente novamente'));
+        }
+      }
+
+      async function pular() {
+        await fetch('/api/pular', { method: 'POST' });
+        carregarProximo();
+      }
+
+      async function publicarTodos() {
+        if (!confirm('Deseja publicar todos os rascunhos pendentes?')) return;
+        const res = await fetch('/api/publicar-pendentes', { method: 'POST' });
+        const dados = await res.json();
+        if (dados.sucesso) {
+          alert(`${dados.publicados} produto(s) publicado(s) com sucesso!`);
+          carregarProximo();
+        } else {
+          alert('Erro: ' + (dados.error || 'Tente novamente'));
+        }
+      }
+
+      carregarProximo();<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selecionar Imagens dos Produtos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f5f5f5; padding: 20px; max-width: 900px; margin: 0 auto; }
+    h1 { text-align: center; color: #333; margin-bottom: 20px; }
+    .produto-card { background: white; padding: 25px; border-radius: 10px; margin-bottom: 25px; text-align: center; }
+    .produto-nome { font-size: 22px; font-weight: bold; color: #111; margin-bottom: 5px; }
+    .produto-marca { color: #666; font-size: 15px; margin-bottom: 15px; }
+    .btn-busca { background: #4285f4; color: white; border: none; padding: 14px 30px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin: 10px 0; }
+    .btn-busca:hover { background: #3367d6; }
+    .passos { background: #e8f0fe; border-left: 4px solid #4285f4; padding: 15px; border-radius: 6px; margin-bottom: 25px; line-height: 1.8; }
+    .passos h3 { color: #1a73e8; margin-bottom: 10px; font-size: 16px; }
+    .imagens-area { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+    .imagens-area h3 { font-size: 15px; color: #333; margin-bottom: 12px; }
+    .entrada { margin-bottom: 10px; }
+    .entrada input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+    .btn-add { background: #34a853; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 15px; }
+    .lista { margin-top: 15px; }
+    .item { display: flex; align-items: center; gap: 10px; padding: 8px; background: #f9f9f9; border-radius: 4px; margin-bottom: 8px; }
+    .item img { width: 50px; height: 50px; object-fit: contain; background: #eee; border-radius: 4px; }
+    .item span { flex: 1; font-size: 13px; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item button { background: #ea4335; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .contagem { text-align: center; font-size: 17px; font-weight: bold; color: #34a853; margin-bottom: 15px; }
+    .botoes { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+    button { padding: 12px 24px; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-salvar { background: #34a853; color: white; }
+    .btn-salvar:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-pular { background: #f1f3f4; color: #5f6368; }
+    .concluido { text-align: center; padding: 60px 20px; background: white; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <h1>📷 Selecionar Imagens</h1>
+
+  <div id="conteudo"></div>
+
+  <script>
+    let produtoAtual = null;
+    let imagens = [];
+
+    async function carregarProximo() {
+      imagens = [];
+      const res = await fetch('/api/proximo');
+      const dados = await res.json();
+
+      if (dados.concluido) {
+        document.getElementById('conteudo').innerHTML = `
+          <div class="concluido">
+            <h2>🎉 Parabéns!</h2>
+            <p>Todos os produtos foram finalizados!</p>
+          </div>
+        `;
+        return;
+      }
+
+      produtoAtual = dados;
+      renderizar();
+    }
+
+    function renderizar() {
+      const termo = encodeURIComponent(`${produtoAtual.marca} ${produtoAtual.nome} produto oficial`);
+      const buscaUrl = `https://www.google.com/search?tbm=isch&q=${termo}`;
+
+      document.getElementById('conteudo').innerHTML = `
+        <div class="produto-card">
+          <div class="produto-nome">${produtoAtual.nome}</div>
+          <div class="produto-marca">${produtoAtual.marca}</div>
+
+          <button class="btn-busca" onclick="window.open('${buscaUrl}', '_blank')">
+            🔎 Abrir Google Imagens — ${produtoAtual.nome}
+          </button>
+        </div>
+
+        <div class="passos">
+          <h3>📋 Passo a passo:</h3>
+          <strong>1.</strong> Clique no botão acima — uma nova aba vai abrir com as fotos do produto<br>
+          <strong>2.</strong> Encontre a imagem certa → clique com botão direito nela → <strong>"Copiar endereço da imagem"</strong><br>
+          <strong>3.</strong> Volte para esta página → cole o link abaixo → clique em Adicionar<br>
+          <strong>4.</strong> Repita até ter <strong>3 imagens</strong> → clique em Salvar e Próximo ✅
+        </div>
+
+        <div class="imagens-area">
+          <h3>📸 Suas imagens (${imagens.length}/3)</h3>
+
+          <div class="entrada">
+            <input type="text" id="link-img" placeholder="Cole o link da imagem aqui...">
+          </div>
+          <button class="btn-add" onclick="adicionar()">➕ Adicionar imagem</button>
+
+          <div class="lista" id="lista"></div>
+        </div>
+
+        <div class="contagem" id="contagem">Selecionadas: ${imagens.length}/3</div>
+
+        <div class="botoes">
+          <button class="btn-pular" onclick="pular()">⏭️ Pular produto</button>
+          <button class="btn-salvar" id="btn-salvar" onclick="salvar()" ${imagens.length === 0 ? 'disabled' : ''}>
+            ✅ Salvar e Próximo
+          </button>
+        </div>
+      `;
+    }
+
+    function adicionar() {
+      const input = document.getElementById('link-img');
+      const url = input.value.trim();
+
+      if (!url) {
+        alert('Cole um link primeiro!');
+        return;
+      }
+      if (imagens.length >= 3) {
+        alert('Você já tem 3 imagens! Remova uma para adicionar outra.');
+        return;
+      }
+
+      imagens.push(url);
+      input.value = '';
+      atualizarLista();
+    }
+
+    function remover(indice) {
+      imagens.splice(indice, 1);
+      atualizarLista();
+    }
+
+    function atualizarLista() {
+      const lista = document.getElementById('lista');
+      const contagem = document.getElementById('contagem');
+      const btnSalvar = document.getElementById('btn-salvar');
+
+      contagem.textContent = `Selecionadas: ${imagens.length}/3`;
+      btnSalvar.disabled = imagens.length === 0;
+
+      if (imagens.length === 0) {
+        lista.innerHTML = '';
+        return;
+      }
+
+      lista.innerHTML = imagens.map((url, i) => `
+        <div class="item">
+          <img src="${url}" alt="Imagem ${i+1}" onerror="this.src='https://via.placeholder.com/50x50/eee/999?text=!'">
+          <span>${url}</span>
+          <button onclick="remover(${i})">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function salvar() {
+      if (imagens.length === 0) {
+        alert('Adicione pelo menos 1 imagem!');
+        return;
+      }
+
+      const res = await fetch('/api/salvar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: produtoAtual.id, urls: imagens })
+      });
+
+      if (res.ok) {
+        carregarProximo();
+      } else {
+        alert('Erro ao salvar. Tente novamente.');
+      }
+    }
+
+    async function pular() {
+      await fetch('/api/pular', { method: 'POST' });
+      carregarProximo();
+    }
+
+    carregarProximo();
+  </script>
+</body>
+</html>
+
+    </script>
+  </body>
+</html>
