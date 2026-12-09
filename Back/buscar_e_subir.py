@@ -115,6 +115,14 @@ def _ja_tem_3_fotos(doc):
     return _contar_fotos_cadastradas(doc) >= META_FOTOS
 
 
+def _sanitizar_slug(texto, fallback="produto"):
+    """Remove caracteres proibidos no Windows (<>:\"/\\|?*) e padroniza o slug."""
+    limpo = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "-", str(texto or "").strip())
+    slug = re.sub(r"[^a-z0-9]+", "-", limpo.lower()).strip("-")
+    slug = re.sub(r"-{2,}", "-", slug)
+    return slug or fallback
+
+
 # ==================================================
 # BUSCAR IMAGENS COM FALLBACKS
 # ==================================================
@@ -220,7 +228,10 @@ def baixar_imagem(url, caminho_destino):
 
         return True
     except Exception:
-        caminho_destino.unlink(missing_ok=True)
+        try:
+            caminho_destino.unlink(missing_ok=True)
+        except OSError:
+            pass
         return False
 
 
@@ -229,9 +240,10 @@ def baixar_imagem(url, caminho_destino):
 # ==================================================
 def encontrar_ou_criar_pasta(drive, nome_pasta):
     """Procura a pasta. Se não existir, cria."""
+    pasta_segura = _sanitizar_slug(nome_pasta, fallback="pasta-produto")
     query = (
         f"'{GDRIVE_ROOT_ID}' in parents and "
-        f"name = '{nome_pasta}' and "
+        f"name = '{pasta_segura}' and "
         f"mimeType = 'application/vnd.google-apps.folder' and "
         f"trashed = false"
     )
@@ -241,9 +253,9 @@ def encontrar_ou_criar_pasta(drive, nome_pasta):
     if arquivos:
         return arquivos[0]["id"]
 
-    print(f"   📁 Criando pasta no Drive: {nome_pasta}")
+    print(f"   📁 Criando pasta no Drive: {pasta_segura}")
     meta = {
-        "name": nome_pasta,
+        "name": pasta_segura,
         "mimeType": "application/vnd.google-apps.folder",
         "parents": [GDRIVE_ROOT_ID]
     }
@@ -310,112 +322,121 @@ def processar_produtos(produtos, drive, ddgs):
     total_erro = 0
 
     for idx, prod in enumerate(pendentes, 1):
-        fotos_atuais = _extrair_fotos_validas(prod)
-        qtd_atual = len(fotos_atuais)
-        faltam = max(0, META_FOTOS - qtd_atual)
+        try:
+            fotos_atuais = _extrair_fotos_validas(prod)
+            qtd_atual = len(fotos_atuais)
+            faltam = max(0, META_FOTOS - qtd_atual)
 
-        if faltam == 0:
-            continue
-
-        marca_original = str(prod.get("marca") or "").strip()
-        marca = normalizar_marca(marca_original, str(prod.get("nome") or ""))
-        nome = str(prod.get("nome") or "").strip()
-        chave = str(prod.get("chaveModelo") or "").strip()
-
-        if not chave:
-            chave = re.sub(r"[^a-z0-9]+", "-", f"{marca}-{nome}".lower()).strip("-")
-
-        label_marca = f"{marca} (corrigido de '{marca_original}')" if marca != marca_original else marca
-        print(f"[{idx}/{len(pendentes)}] 📦 {label_marca} {nome} — fotos atuais: {qtd_atual}/{META_FOTOS} (buscando +{faltam})")
-
-        caminhos = []
-        urls_testadas = set()
-        estrategias = gerar_estrategias_busca(marca, nome)
-        pegou_ratelimit = False
-
-        for fonte, query in estrategias:
-            if len(caminhos) >= faltam:
-                break
-
-            print(f"   🔎 Tentando [{fonte}]: {query}")
-            urls, limitado = _executar_ddgs(ddgs, query, limite=8)
-            pegou_ratelimit = pegou_ratelimit or limitado
-
-            if not urls:
-                time.sleep(random.uniform(3, 6))
+            if faltam == 0:
                 continue
 
-            for url in urls:
+            marca_original = str(prod.get("marca") or "").strip()
+            marca = normalizar_marca(marca_original, str(prod.get("nome") or ""))
+            nome = str(prod.get("nome") or "").strip()
+            chave_bruta = str(prod.get("chaveModelo") or "").strip()
+            chave = _sanitizar_slug(chave_bruta or f"{marca}-{nome}")
+
+            label_marca = f"{marca} (corrigido de '{marca_original}')" if marca != marca_original else marca
+            print(f"[{idx}/{len(pendentes)}] 📦 {label_marca} {nome} — fotos atuais: {qtd_atual}/{META_FOTOS} (buscando +{faltam})")
+
+            caminhos = []
+            urls_testadas = set()
+            estrategias = gerar_estrategias_busca(marca, nome)
+            pegou_ratelimit = False
+
+            for fonte, query in estrategias:
                 if len(caminhos) >= faltam:
                     break
-                if url in urls_testadas:
+
+                print(f"   🔎 Tentando [{fonte}]: {query}")
+                urls, limitado = _executar_ddgs(ddgs, query, limite=8)
+                pegou_ratelimit = pegou_ratelimit or limitado
+
+                if not urls:
+                    time.sleep(random.uniform(3, 6))
                     continue
-                urls_testadas.add(url)
 
-                ext = ".jpg"
-                if "." in url.split("?")[0]:
-                    possivel = Path(url.split("?")[0]).suffix.lower()
-                    if possivel in [".jpg", ".jpeg", ".png", ".webp"]:
-                        ext = possivel
+                for url in urls:
+                    if len(caminhos) >= faltam:
+                        break
+                    if url in urls_testadas:
+                        continue
+                    urls_testadas.add(url)
 
-                indice_img = qtd_atual + len(caminhos) + 1
-                caminho = PASTA_TEMP / f"{chave}_{indice_img:02d}{ext}"
+                    ext = ".jpg"
+                    if "." in url.split("?")[0]:
+                        possivel = Path(url.split("?")[0]).suffix.lower()
+                        if possivel in [".jpg", ".jpeg", ".png", ".webp"]:
+                            ext = possivel
 
-                if baixar_imagem(url, caminho):
-                    caminhos.append((caminho, f"{indice_img:02d}{ext}"))
-                    print(f"   ✅ Baixada ({fonte}): +{len(caminhos)}/{faltam} (total: {qtd_atual + len(caminhos)}/{META_FOTOS})")
+                    indice_img = qtd_atual + len(caminhos) + 1
+                    caminho = PASTA_TEMP / f"{chave}_{indice_img:02d}{ext}"
 
-            if len(caminhos) < faltam:
-                time.sleep(random.uniform(3, 6))
+                    if baixar_imagem(url, caminho):
+                        caminhos.append((caminho, f"{indice_img:02d}{ext}"))
+                        print(f"   ✅ Baixada ({fonte}): +{len(caminhos)}/{faltam} (total: {qtd_atual + len(caminhos)}/{META_FOTOS})")
 
-        if not caminhos:
-            print("   ❌ Nenhuma foto nova baixada após todos os fallbacks — pulando\n")
-            total_erro += 1
-            if pegou_ratelimit:
-                print("   ⏳ Rate-limit do DuckDuckGo — aguardando 60s antes do próximo produto...\n")
-                time.sleep(60)
-            else:
-                time.sleep(2)
-            continue
+                if len(caminhos) < faltam:
+                    time.sleep(random.uniform(3, 6))
 
-        try:
-            pasta_id = encontrar_ou_criar_pasta(drive, chave)
-        except Exception as e:
-            print(f"   ❌ Erro ao criar/encontrar pasta no Drive: {e}\n")
-            total_erro += 1
-            for caminho, _ in caminhos:
-                caminho.unlink(missing_ok=True)
-            continue
+            if not caminhos:
+                print("   ❌ Nenhuma foto nova baixada após todos os fallbacks — pulando\n")
+                total_erro += 1
+                if pegou_ratelimit:
+                    print("   ⏳ Rate-limit do DuckDuckGo — aguardando 60s antes do próximo produto...\n")
+                    time.sleep(60)
+                else:
+                    time.sleep(2)
+                continue
 
-        novas_urls = []
-        for caminho, nome_arq in caminhos:
             try:
-                link = enviar_e_publicar(drive, pasta_id, caminho, nome_arq)
-                novas_urls.append(link)
+                pasta_id = encontrar_ou_criar_pasta(drive, chave)
             except Exception as e:
-                print(f"   ⚠ Falha ao enviar {nome_arq}: {e}")
-            finally:
-                caminho.unlink(missing_ok=True)
+                print(f"   ❌ Erro ao criar/encontrar pasta no Drive: {e}\n")
+                total_erro += 1
+                for caminho, _ in caminhos:
+                    try:
+                        caminho.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                continue
 
-        if not novas_urls:
-            print("   ❌ Nenhuma foto nova foi enviada com sucesso — pulando\n")
+            novas_urls = []
+            for caminho, nome_arq in caminhos:
+                try:
+                    link = enviar_e_publicar(drive, pasta_id, caminho, nome_arq)
+                    novas_urls.append(link)
+                except Exception as e:
+                    print(f"   ⚠ Falha ao enviar {nome_arq}: {e}")
+                finally:
+                    try:
+                        caminho.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+
+            if not novas_urls:
+                print("   ❌ Nenhuma foto nova foi enviada com sucesso — pulando\n")
+                total_erro += 1
+                continue
+
+            galeria_atualizada = (fotos_atuais + novas_urls)[:META_FOTOS]
+            imagem_principal = str(prod.get("imagem") or "").strip() or galeria_atualizada[0]
+
+            produtos.update_one(
+                {"_id": prod["_id"]},
+                {"$set": {
+                    "imagem": imagem_principal,
+                    "galeria": galeria_atualizada
+                }}
+            )
+
+            print(f"   💾 Banco atualizado — agora com {len(galeria_atualizada)}/{META_FOTOS} fotos ✅\n")
+            total_ok += 1
+            time.sleep(random.uniform(4, 8))
+        except Exception as e:
+            print(f"   ❌ Erro inesperado no produto [{idx}]: {e}\n")
             total_erro += 1
             continue
-
-        galeria_atualizada = (fotos_atuais + novas_urls)[:META_FOTOS]
-        imagem_principal = str(prod.get("imagem") or "").strip() or galeria_atualizada[0]
-
-        produtos.update_one(
-            {"_id": prod["_id"]},
-            {"$set": {
-                "imagem": imagem_principal,
-                "galeria": galeria_atualizada
-            }}
-        )
-
-        print(f"   💾 Banco atualizado — agora com {len(galeria_atualizada)}/{META_FOTOS} fotos ✅\n")
-        total_ok += 1
-        time.sleep(random.uniform(4, 8))
 
     return total_ok, total_erro
 

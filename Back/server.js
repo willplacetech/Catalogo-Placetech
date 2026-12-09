@@ -405,7 +405,7 @@ async function prepararIndices() {
     ApiKey.syncIndexes(),
     IfonteSyncExecution.syncIndexes()
   ]);
-});
+}
 
 app.post('/api/publicar-selecionados', async (req, res) => {
   try {
