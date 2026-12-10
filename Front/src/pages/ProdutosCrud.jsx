@@ -5,6 +5,9 @@ import LayoutAdmin from '../components/LayoutAdmin';
 import ImportadorPrecos from '../components/ImportadorPrecos';
 import EditorVariantes from '../components/EditorVariantes';
 import { filtrarProdutosPorPublicacao } from '../utils/filtrarProdutosPorPublicacao';
+import Paginacao from '../components/Paginacao';
+import useUrlPagination from '../hooks/useUrlPagination';
+import { paginarItens } from '../hooks/usePagination';
 import {
   carregarCheckpointImagens,
   criarCheckpointImagens,
@@ -828,6 +831,22 @@ export default function ProdutosCrud() {
     return 0;
   });
 
+  // Paginação no cliente (lista já carregada), mesmo padrão do Sabor de
+  // Abraço: pagina/limite na URL. Filtros e lote continuam sobre o
+  // conjunto inteiro (produtosFiltrados); só a tabela é fatiada.
+  const { paginaAtual, limiteAtual, alterarPagina, alterarLimite } = useUrlPagination();
+  const { itensPagina: produtosPagina } = paginarItens(produtosOrdenados, paginaAtual, limiteAtual);
+  const totalPaginas = Math.max(1, Math.ceil(produtosOrdenados.length / limiteAtual));
+
+  // Se o total filtrado encolher (ex.: exclusão), volta para a última
+  // página válida em vez de mostrar uma página vazia.
+  useEffect(() => {
+    if (paginaAtual > totalPaginas) alterarPagina(totalPaginas);
+  }, [paginaAtual, totalPaginas, alterarPagina]);
+
+  // Troca de filtro/busca volta para a página 1.
+  const reiniciarPagina = () => alterarPagina(1);
+
   const indicadorOrdenacao = (campo) => ordenacao.campo === campo ? (ordenacao.direcao === 'asc' ? '↑' : '↓') : '↕';
 
   // 🎨 Texto da fase de processamento — ATUALIZADO PARA LOTES
@@ -858,7 +877,7 @@ export default function ProdutosCrud() {
             <input
               placeholder="Filtrar produtos..."
               value={filtro}
-              onChange={(e) => setFiltro(e.target.value)}
+              onChange={(e) => { setFiltro(e.target.value); reiniciarPagina(); }}
               style={{
                 width: '100%', padding: '12px 16px 12px 44px', borderRadius: '12px',
                 border: '1px solid rgba(255,255,255,0.08)', fontSize: '15px', outline: 'none',
@@ -873,7 +892,7 @@ export default function ProdutosCrud() {
             <select
               aria-label="Filtrar produtos por publicação"
               value={filtroPublicacao}
-              onChange={e => setFiltroPublicacao(e.target.value)}
+              onChange={e => { setFiltroPublicacao(e.target.value); reiniciarPagina(); }}
               style={{
                 width: '100%', padding: '12px 10px', borderRadius: '12px',
                 border: '1px solid rgba(255,255,255,0.08)', fontSize: '14px',
@@ -1062,7 +1081,7 @@ export default function ProdutosCrud() {
                 <button
                   key={categoria || 'todas'}
                   type="button"
-                  onClick={() => setCategoriaAtiva(categoria)}
+                  onClick={() => { setCategoriaAtiva(categoria); reiniciarPagina(); }}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '9px 13px',
                     borderRadius: '10px', border: ativa ? '1px solid var(--brand)' : '1px solid rgba(255,255,255,0.1)',
@@ -1617,6 +1636,7 @@ Processador M4, 512GB SSD
           <p style={{ marginTop: '12px', color: 'var(--text-secondary)' }}>Carregando produtos...</p>
         </div>
       ) : (
+        <>
         <div style={{
           background: 'var(--bg-surface)', borderRadius: '18px',
           boxShadow: '0 18px 40px rgba(0,0,0,0.18)', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.06)'
@@ -1640,7 +1660,7 @@ Processador M4, 512GB SSD
                       Nenhum produto encontrado.
                     </td>
                   </tr>
-                ) : produtosOrdenados.map(p => {
+                ) : produtosPagina.map(p => {
                   const vendaFinal = p.precoPersonalizado || calcularPrecoVenda(p.preco, p.margem ?? calcularMargemPadrao(p.preco)) || p.preco;
                   return (
                     <tr key={p._id} style={{ borderTop: '1px solid rgba(255,255,255,0.06)', transition: 'background 0.15s' }}
@@ -1713,6 +1733,16 @@ Processador M4, 512GB SSD
             </table>
           </div>
         </div>
+        {produtosOrdenados.length > 0 && (
+          <Paginacao
+            total={produtosOrdenados.length}
+            paginaAtual={paginaAtual}
+            limiteAtual={limiteAtual}
+            onChangePagina={alterarPagina}
+            onChangeLimite={alterarLimite}
+          />
+        )}
+        </>
       )}
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }

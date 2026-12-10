@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import SiteHeader from '../components/SiteHeader';
+import Paginacao from '../components/Paginacao';
+import useUrlPagination from '../hooks/useUrlPagination';
+import { paginarItens } from '../hooks/usePagination';
 import LogoPlacetech from '../components/logocss';
 import ProdutosAtualizadosMarquee from '../components/ProdutosAtualizadosMarquee';
 import './Catalogo.css';
@@ -101,10 +104,19 @@ export default function Catalogo() {
   const query = params.toString();
   const busca = params.get('busca') || '';
   const filtros = Object.fromEntries(params);
+  const { paginaAtual, limiteAtual, alterarPagina, alterarLimite } = useUrlPagination();
+  // pagina/limite vivem na URL, mas não são parâmetros da API: a busca
+  // usa só os filtros, para a troca de página não refazer a requisição.
+  const queryApi = useMemo(() => {
+    const p = new URLSearchParams(query);
+    p.delete('pagina');
+    p.delete('limite');
+    return p.toString();
+  }, [query]);
 
   useEffect(() => {
     const controle = new AbortController();
-    const configuracao = { params: Object.fromEntries(new URLSearchParams(query)), signal: controle.signal };
+    const configuracao = { params: Object.fromEntries(new URLSearchParams(queryApi)), signal: controle.signal };
     Promise.all([api.get('/produtos', configuracao), api.get('/filtros', configuracao)])
       .then(([catalogo, filtrosDisponiveis]) => {
         setProdutos(catalogo.data);
@@ -114,7 +126,7 @@ export default function Catalogo() {
       .catch(error => { if (!controle.signal.aborted) setErro(error.response?.data?.error || 'Não foi possível carregar o catálogo. Tente novamente.'); })
       .finally(() => { if (!controle.signal.aborted) setLoading(false); });
     return () => controle.abort();
-  }, [query]);
+  }, [queryApi]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 820px)');
@@ -171,7 +183,7 @@ export default function Catalogo() {
     });
 
     return () => observer.disconnect();
-  }, [erro, loading, produtos.length]);
+  }, [erro, loading, produtos.length, paginaAtual]);
 
   useEffect(() => {
     const alvos = [...document.querySelectorAll('.catalog-page [data-parallax]')];
@@ -218,6 +230,15 @@ export default function Catalogo() {
   }, []);
 
   const filtrados = produtos;
+  const { itensPagina: produtosPagina } = paginarItens(filtrados, paginaAtual, limiteAtual);
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / limiteAtual));
+
+  // Se o total filtrado encolher, volta para a última página válida
+  // em vez de mostrar uma página vazia.
+  useEffect(() => {
+    if (paginaAtual > totalPaginas) alterarPagina(totalPaginas);
+  }, [paginaAtual, totalPaginas, alterarPagina]);
+
   const limparFiltros = () => { if (!query) return; setLoading(true); setParams({}, { replace: true }); };
   const fecharMenu = () => setMenuAberto(false);
 
@@ -226,6 +247,7 @@ export default function Catalogo() {
     const novos = new URLSearchParams(params);
     ordem.slice(ordem.indexOf(campo) + 1).forEach(descendente => novos.delete(descendente));
     if (valor) novos.set(campo, valor); else novos.delete(campo);
+    novos.delete('pagina');
     setLoading(true);
     setParams(novos, { replace: true });
   };
@@ -233,6 +255,7 @@ export default function Catalogo() {
   const atualizarBusca = (valor) => {
     const novos = new URLSearchParams(params);
     if (valor) novos.set('busca', valor); else novos.delete('busca');
+    novos.delete('pagina');
     setLoading(true);
     setParams(novos, { replace: true });
   };
@@ -274,7 +297,7 @@ export default function Catalogo() {
             {loading && !erro && <p className="variant-status" role="status">Carregando modelos...</p>}
             <div className="grid" aria-busy={loading}>
             {loading && !erro && <SkeletonProdutos />}
-              {!loading && !erro && filtrados.length > 0 ? filtrados.map((prod) => {
+              {!loading && !erro && filtrados.length > 0 ? produtosPagina.map((prod) => {
                 const precoExib = prod.precoAPartir;
                 const badge = prod.categoria || 'Destaque';
                 const specs = [
@@ -321,6 +344,16 @@ export default function Catalogo() {
                 );
               }) : null}
             </div>
+
+            {!loading && !erro && filtrados.length > 0 && (
+              <Paginacao
+                total={filtrados.length}
+                paginaAtual={paginaAtual}
+                limiteAtual={limiteAtual}
+                onChangePagina={alterarPagina}
+                onChangeLimite={alterarLimite}
+              />
+            )}
 
             {!loading && !erro && filtrados.length === 0 && (
               <div className="empty" role="status">
