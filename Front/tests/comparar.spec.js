@@ -83,6 +83,31 @@ test('troca recuperada, limite de dois, variantes, histórico, deep link e pedid
   expect(pedidos[0].token).toBe('segredo');
 });
 
+test('comparativo de compra compara dois modelos da loja sem troca', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/comparar?modo=compra');
+  await expect(page.getByRole('heading', { name: 'Escolha até 2 aparelhos da loja', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Seu aparelho', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Troca cadastrada')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Selecionar iPhone 15', exact: true }).click();
+  await page.getByRole('button', { name: 'Selecionar iPhone 16', exact: true }).click();
+  await page.getByRole('button', { name: 'Avançar', exact: true }).click();
+  await expect(page).toHaveURL(/modo=compra/);
+  await expect(page).toHaveURL(/passo=comparativo/);
+  await expect(page.locator('.comparar-card')).toHaveCount(2);
+  const card = page.getByRole('article', { name: 'iPhone 15' });
+  await expect(card).toContainText('R$ 4.000,00');
+  await expect(card).toContainText('48 MP');
+  await expect(card.locator('.comparar-diferenca')).not.toHaveCount(0);
+  await expect(page.getByText('Valor da troca')).toHaveCount(0);
+  await expect(page.getByText('Valor final com a troca')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Adicionar ao carrinho', exact: true })).toHaveCount(2);
+  await card.getByRole('button', { name: 'Adicionar ao carrinho', exact: true }).click();
+  await expect(page).toHaveURL(/\/carrinho/);
+  await expect(page.getByRole('dialog', { name: 'Seu carrinho' })).toContainText('iPhone 15');
+  await expect(page.getByRole('dialog', { name: 'Seu carrinho' })).not.toContainText('Troca associada');
+});
+
 test('sem oferta mostra avaliação; troca inacessível bloqueia uso do crédito', async ({ page }) => {
   await preparar(page, { oferta: null });
   await page.goto(`/comparar?passo=comparativo&tradeInId=${ID}&item=p1:v1a`);
