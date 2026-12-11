@@ -15,6 +15,7 @@ const { validarOpenAI } = require('./utils/openaiLista');
 const { obterApiKey, ApiKeyVaultError } = require('./utils/apiKeyVault');
 const { processarLoteIa } = require('./utils/processarLoteIa');
 const Produto = require('./models/Produto');
+const { criarPublicarSelecionados } = require('./controllers/publicarSelecionados');
 const ApiKey = require('./models/ApiKey');
 const IfonteSyncExecution = require('./models/IfonteSyncExecution');
 const { criarAplicadorSnapshot, criarAplicadorManualIfonte } = require('./services/ifonteSync');
@@ -407,27 +408,8 @@ async function prepararIndices() {
   ]);
 }
 
-app.post('/api/publicar-selecionados', async (req, res) => {
-  try {
-    const { ids } = req.body;
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
-      return res.status(400).json({ erro: 'IDs dos produtos são obrigatórios' });
-    }
-
-    const resultado = await Produto.updateMany(
-      { _id: { $in: ids } },
-      { $set: { catalogoStatus: 'publicado' } }
-    );
-
-    res.json({ 
-      sucesso: true, 
-      publicados: resultado.modifiedCount,
-      mensagem: `${resultado.modifiedCount} produto(s) selecionado(s) publicado(s)!` 
-    });
-  } catch (erro) {
-    res.status(500).json({ erro: erro.message });
-  }
-});
+// Só admin, e nunca publica pendente sem margem definida.
+app.post('/api/publicar-selecionados', requireAdmin, criarPublicarSelecionados(Produto));
 
 const PORT = process.env.PORT || 5000;
 
