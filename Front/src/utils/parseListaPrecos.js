@@ -65,22 +65,27 @@ export function parseListaPrecos(texto) {
   };
 
   const limparNome = (valor) => {
+    // CPO (revisado com garantia) é condição do produto, não ruído: preserva
+    // no nome para não misturar com o lacrado de mesmo modelo/cor.
     const semSimbolos = valor
       .replace(/^[^A-Za-zÀ-ÿ0-9]+/, '')
       .replace(/\s+/g, ' ')
-      .replace(/\s*(CPO|LACRADO|NOVIDADE|DE\s*\d+.*|M\d+)\s*/gi, ' ');
+      .replace(/\s*(LACRADO|NOVIDADE|DE\s*\d+.*|M\d+)\s*/gi, ' ');
     return removerEmojis(semSimbolos);
   };
 
   const adicionarProduto = (nome, precoCusto, cor = '') => {
     if (!nome || !Number.isFinite(precoCusto) || precoCusto <= 0 || precoCusto >= 100000) return;
-    const nomeFinal = cor && cor !== nome ? `${nome} - ${cor}` : nome;
+    const ehCpo = /\bCPO\b/i.test(`${nome} ${cor} ${categoriaAtual}`);
+    const nomeComCondicao = ehCpo && !/\bCPO\b/i.test(nome) ? `${nome} CPO` : nome;
+    const nomeFinal = cor && cor !== nome ? `${nomeComCondicao} - ${cor}` : nomeComCondicao;
     if (nomeFinal.length <= 5) return;
 
     const margem = Number((precoCusto * 0.07 + 500).toFixed(2));
     produtos.push({
       nome: nomeFinal,
-      categoria: categoriaAtual || 'Sem Categoria',
+      categoria: ehCpo ? 'CPO' : (categoriaAtual || 'Sem Categoria'),
+      condicao: ehCpo ? 'CPO' : 'Lacrado',
       preçoCusto: precoCusto,
       margem,
       precoFinal: Number((precoCusto + margem).toFixed(2)),

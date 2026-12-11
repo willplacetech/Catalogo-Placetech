@@ -1,4 +1,5 @@
 export const PASSOS_COMPARAR = ['aparelho', 'loja', 'comparativo'];
+export const PASSOS_COMPRA = ['loja', 'comparativo'];
 export const SPECS_COMPARAR = [['tela', 'Tela'], ['chip', 'Chip'], ['camera', 'Câmera'], ['bateria', 'Bateria'], ['5g', '5G']];
 
 export function creditoDaTroca(troca) {
