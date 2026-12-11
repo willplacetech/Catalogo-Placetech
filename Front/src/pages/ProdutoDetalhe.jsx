@@ -98,6 +98,8 @@ export default function ProdutoDetalhe() {
           <button className="variant-buy" disabled={!podeAdicionar} onClick={comprar}>{podeAdicionar ? 'Adicionar ao carrinho →' : 'Indisponível para adicionar'}</button>
           <Link className="variant-clear" style={{ display: 'inline-block', marginTop: 12 }}
             to={`/comparar?item=${encodeURIComponent(`${produto._id}:${variante?._id || ''}`)}`}>Comparar este aparelho</Link>
+          <Link className="variant-clear" style={{ display: 'inline-block', marginTop: 12, marginLeft: 12 }}
+            to={`/comparar?modo=compra&item=${encodeURIComponent(`${produto._id}:${variante?._id || ''}`)}`}>Comparar para comprar</Link>
           <p className="variant-feedback" role="status">{aviso}</p>
           <section className="variant-specs"><h2>Especificações</h2><dl>
             {[['tela', 'Tela'], ['chip', 'Chip'], ['camera', 'Câmera'], ['bateria', 'Bateria']].map(([campo, label]) => <div key={campo}><dt>{label}</dt><dd>{produto.specs?.[campo] || (campo === 'camera' && produto.specs?.['câmera']) || 'Consulte nossa equipe'}</dd></div>)}
