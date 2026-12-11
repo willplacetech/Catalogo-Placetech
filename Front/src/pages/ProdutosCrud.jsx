@@ -775,13 +775,13 @@ export default function ProdutosCrud() {
     if (!window.confirm(`Publicar ${ids.length} produto(s) selecionado(s)?`)) return;
     setPublicandoId(true);
     try {
-      await api.post('/publicar-selecionados', { ids });
-      alert(`${ids.length} produto(s) publicado(s) com sucesso!`);
+      const { data } = await api.post('/publicar-selecionados', { ids });
+      alert(data.mensagem || `${data.publicados ?? 0} produto(s) publicado(s) com sucesso!`);
       setSelecionados([]);
       carregar();
     } catch (erro) {
       console.error('Erro ao publicar selecionados:', erro);
-      alert(erro.response?.data?.error || 'Não foi possível publicar os produtos selecionados.');
+      alert(erro.response?.data?.error || erro.response?.data?.erro || 'Não foi possível publicar os produtos selecionados.');
     } finally {
       setPublicandoId(false);
     }
