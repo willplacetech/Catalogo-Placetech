@@ -297,6 +297,26 @@ exports.atualizarVariante = async (req, res) => {
   }
 };
 
+// Pendente de publicação (importação) nasce sem margem: só publica depois
+// que o Wilquer definir a margem no admin (preço de venda acima do custo).
+function variantePublicavel(variante) {
+  const preco = Number(variante.preco);
+  const custo = Number(variante.precoCusto);
+  return variante.disponivel !== false &&
+    Number.isFinite(preco) && preco > 0 &&
+    (variante.estoque === null || variante.estoque === undefined || variante.estoque > 0) &&
+    Number.isFinite(variante.margem) && variante.margem > 0 &&
+    (!Number.isFinite(custo) || custo <= 0 || preco > custo);
+}
+
+function produtoPublicavel(produto) {
+  if (produto.variants?.length) return produto.variants.some(variantePublicavel);
+  const venda = Number(produto.precoPersonalizado);
+  const custo = Number(produto.preco);
+  return Number.isFinite(produto.margem) && produto.margem > 0 &&
+    Number.isFinite(venda) && Number.isFinite(custo) && venda > custo;
+}
+
 exports.publicarRascunho = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ sucesso: false, error: 'Identificador de produto inválido.' });
@@ -307,14 +327,10 @@ exports.publicarRascunho = async (req, res) => {
     if (produto.catalogoStatus !== 'rascunho') {
       return res.status(409).json({ sucesso: false, error: 'O produto não está aguardando revisão.' });
     }
-    const temVarianteRevisada = produto.variants.some(variante =>
-      variante.disponivel !== false &&
-      Number.isFinite(Number(variante.preco)) && Number(variante.preco) > 0 &&
-      (variante.estoque === null || variante.estoque === undefined || variante.estoque > 0));
-    if (!temVarianteRevisada) {
+    if (!produtoPublicavel(produto)) {
       return res.status(400).json({
         sucesso: false,
-        error: 'Revise e disponibilize ao menos uma variante antes de publicar.'
+        error: 'Defina a margem e disponibilize ao menos uma variante antes de publicar.'
       });
     }
 
@@ -330,11 +346,18 @@ exports.publicarRascunho = async (req, res) => {
 
 exports.publicarRascunhosPendentes = async (req, res) => {
   try {
-    const resultado = await Produto.updateMany(
-      { catalogoStatus: 'rascunho' },
-      { $set: { catalogoStatus: 'publicado', disponivel: true } }
-    );
-    return res.json({ sucesso: true, publicados: resultado.modifiedCount });
+    const rascunhos = await Produto.find({ catalogoStatus: 'rascunho' }).lean();
+    const publicaveis = rascunhos.filter(produtoPublicavel);
+    const puladosSemMargem = rascunhos.length - publicaveis.length;
+    let publicados = 0;
+    if (publicaveis.length) {
+      const resultado = await Produto.updateMany(
+        { _id: { $in: publicaveis.map(produto => produto._id) }, catalogoStatus: 'rascunho' },
+        { $set: { catalogoStatus: 'publicado', disponivel: true } }
+      );
+      publicados = resultado.modifiedCount;
+    }
+    return res.json({ sucesso: true, publicados, puladosSemMargem, pulados: puladosSemMargem });
   } catch (erro) {
     console.error('Erro ao publicar rascunhos em lote:', erro);
     return res.status(500).json({ sucesso: false, error: 'Não foi possível publicar os rascunhos.' });
