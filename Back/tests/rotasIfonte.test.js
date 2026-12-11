@@ -643,7 +643,7 @@ test('publicação de rascunho exige admin e mantém indisponível até revisão
   const produto = {
     catalogoStatus: 'rascunho',
     disponivel: false,
-    variants: [{ preco: 100, estoque: null, disponivel: true }],
+    variants: [{ preco: 100, precoCusto: 100, estoque: null, disponivel: true }],
     async save() { return this; }
   };
   t.mock.method(Produto, 'findById', async () => produto);
@@ -666,6 +666,15 @@ test('publicação de rascunho exige admin e mantém indisponível até revisão
     assert.equal(produto.catalogoStatus, 'rascunho');
 
     produto.variants[0].disponivel = true;
+    const semMargem = await fetch(url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${tokenAdmin}` }
+    });
+    assert.equal(semMargem.status, 400);
+    assert.equal(produto.catalogoStatus, 'rascunho');
+
+    produto.variants[0].margem = 50;
+    produto.variants[0].preco = 150;
     const publicado = await fetch(url, {
       method: 'POST',
       headers: { authorization: `Bearer ${tokenAdmin}` }
