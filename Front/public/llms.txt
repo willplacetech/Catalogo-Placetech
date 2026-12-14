@@ -1,0 +1,31 @@
+# PlaceTech — Catálogo Online
+
+> Loja online da PlaceTech com catálogo de eletrônicos: smartphones (Apple, Samsung, Xiaomi e outras marcas), relógios inteligentes (Apple Watch, Garmin), fones, tablets e acessórios. São cerca de 351 produtos publicados, com variantes de cor e capacidade, preço em reais (BRL) e disponibilidade atualizados no catálogo. A compra é feita pelo catálogo online, com envio do pedido pelo WhatsApp da loja.
+
+## Loja
+
+- Catálogo (página inicial): https://front-eazr.onrender.com/
+- Página de um produto: https://front-eazr.onrender.com/produto/<slug>-<id>
+  Exemplo de formato: /produto/iphone-16-pro-0123456789abcdef01234567
+  A URL antiga só com o id (/produto/<id>) também funciona.
+- Contato e pedidos pelo WhatsApp: https://wa.me/551938983284
+
+## Dados para agentes de IA (leitura pública, sem login)
+
+- Feed limpo do catálogo (recomendado): https://back-ka2g.onrender.com/api/catalogo.json
+  Retorna JSON com `loja`, `atualizadoEm`, `total` e `produtos[]`. Cada produto traz:
+  `id`, `nome`, `marca`, `categoria`, `precoAPartir` (número, em BRL), `moeda` ("BRL"),
+  `disponivel` (booleano), `sobEncomenda` (booleano: true quando o item é vendido sob
+  encomenda, sem estoque imediato), `imagem` (URL) e `url` (página do produto na loja).
+- Lista completa de produtos disponíveis: https://back-ka2g.onrender.com/api/produtos/disponiveis
+  JSON com variantes (cor, capacidade, preço, estoque e imagens de cada variante).
+- Um produto específico: https://back-ka2g.onrender.com/api/produtos/<id>
+- Produtos por categoria: https://back-ka2g.onrender.com/api/produtos/categoria/<categoria>
+- Sitemap: https://back-ka2g.onrender.com/sitemap.xml
+
+## Observações para agentes
+
+- Preços e disponibilidade mudam: consulte o feed na hora de responder e cite a URL do produto.
+- `precoAPartir` é o menor preço entre as variantes disponíveis; o preço final depende de cor e capacidade.
+- Itens com `sobEncomenda: true` não têm estoque imediato; o prazo é confirmado no atendimento pelo WhatsApp.
+- A área /loja/ é administrativa e não deve ser indexada nem recomendada a clientes.
