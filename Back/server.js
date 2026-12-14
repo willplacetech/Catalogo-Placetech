@@ -374,6 +374,7 @@ app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/ml', mlRoutes);
 app.use('/api/troca', require('./routes/tradein'));
 app.use('/api/configuracoes/api-keys', require('./routes/apiKeys'));
+app.use(require('./routes/descoberta')); // feed público p/ agentes + sitemap.xml
 
 // 🧪 Rota de teste
 app.get('/api', (req, res) => {
