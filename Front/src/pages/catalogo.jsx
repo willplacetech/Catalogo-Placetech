@@ -10,7 +10,7 @@ import ProdutosAtualizadosMarquee from '../components/ProdutosAtualizadosMarquee
 import './Catalogo.css';
 import Carrinho from '../components/carrinho';
 import FiltrosCatalogo from '../components/FiltrosCatalogo';
-import { moeda } from '../utils/variantes';
+import { moeda, slugProduto } from '../utils/variantes';
 
 const IMAGEM_FALLBACK = '/LogoEscrthinny.jpg';
 const SKELETONS_CATALOGO = 6;
@@ -305,7 +305,7 @@ export default function Catalogo() {
                   `${prod.cores.length} cor(es)`,
                   prod.capacidades.join(' · ')
                 ].filter(Boolean);
-                const detalhe = `/produto/${prod._id}${query ? `?${query}` : ''}`;
+                const detalhe = `/produto/${slugProduto(prod)}${query ? `?${query}` : ''}`;
 
                 return (
                   <article className="card" key={prod._id || prod.nome} data-reveal>

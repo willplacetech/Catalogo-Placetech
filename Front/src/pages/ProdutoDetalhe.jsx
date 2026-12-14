@@ -7,7 +7,7 @@ import Carrinho from '../components/carrinho';
 import ImagemProduto from '../components/ImagemProduto';
 import SeletorVariantes from '../components/SeletorVariantes';
 import '../components/Variantes.css';
-import { itemDaVariante, moeda, varianteDisponivel } from '../utils/variantes';
+import { idDoParametroProduto, itemDaVariante, moeda, slugProduto, varianteDisponivel } from '../utils/variantes';
 
 const textoAtualizacao = atualizacao => {
   if (atualizacao?.status === 'updated' && atualizacao.updatedAt) {
@@ -24,7 +24,8 @@ const textoAtualizacao = atualizacao => {
 };
 
 export default function ProdutoDetalhe() {
-  const { id } = useParams();
+  const { id: parametroId } = useParams();
+  const id = idDoParametroProduto(parametroId);
   const [params] = useSearchParams();
   const query = params.toString();
   const [resultado, setResultado] = useState({ id: '', produto: null, erro: '' });
@@ -60,6 +61,37 @@ export default function ProdutoDetalhe() {
   const podeAdicionar = variante && varianteDisponivel(variante) &&
     (variante.estoque === null || variante.estoque === undefined || quantidadeNoCarrinho < variante.estoque);
   const voltar = `/${query ? `?${query}` : ''}#catalogo`;
+
+  // Dados estruturados Product/Offer para buscadores e agentes que renderizam a página.
+  useEffect(() => {
+    if (!produto) return undefined;
+    const preco = variante?.preco ?? produto.precoAPartir;
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.dataset.produtoJsonLd = 'true';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: produto.nome,
+      brand: produto.marca ? { '@type': 'Brand', name: produto.marca } : undefined,
+      category: produto.categoria || undefined,
+      description: produto.descricao || undefined,
+      image: imagens[0] || undefined,
+      url: `https://front-eazr.onrender.com/produto/${slugProduto(produto)}`,
+      offers: preco ? {
+        '@type': 'Offer',
+        priceCurrency: 'BRL',
+        price: preco,
+        availability: variante && varianteDisponivel(variante)
+          ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        url: `https://front-eazr.onrender.com/produto/${slugProduto(produto)}`
+      } : undefined
+    });
+    document.head.appendChild(script);
+    return () => script.remove();
+    // imagens/variante mudam com a seleção; o JSON-LD acompanha a variante exibida.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [produto, variante]);
 
   const comprar = () => {
     if (!podeAdicionar) return;
