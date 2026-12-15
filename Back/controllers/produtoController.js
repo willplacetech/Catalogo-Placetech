@@ -4,6 +4,7 @@ const { normalizarPreco, normalizarMargem, calcularPrecoComMargem, calcularMarge
 const { agruparProdutos, filtrarProdutos, listarFiltros, resumirProduto, sanitizarProdutoPublico } = require('../utils/variantes');
 const { salvarOferta, chaveDoModelo } = require('../utils/salvarOferta');
 const { produtoPublicavel } = require('../utils/publicavel');
+const { margemPorRegra } = require('../utils/margemRegras');
 const mongoose = require('mongoose');
 
 const margemPadrao = custo => Number((Number(custo) * 0.07 + 500).toFixed(2));
@@ -18,10 +19,12 @@ function obterCusto(variante, atual) {
   return undefined;
 }
 
-function obterMargem(variante, atual, custo, precoInformado) {
+function obterMargem(variante, atual, custo, precoInformado, contexto = {}) {
   if (variante.margem !== undefined && variante.margem !== null && variante.margem !== '') {
     return normalizarMargem(variante.margem);
   }
+  const regra = margemPorRegra({ ...contexto, custo });
+  if (regra !== null) return regra;
   if (Number.isFinite(atual.margem)) {
     return atual.margem;
   }
@@ -34,13 +37,13 @@ function obterMargem(variante, atual, custo, precoInformado) {
   return undefined;
 }
 
-function normalizarVarianteComMargem(variante, atual = {}) {
+function normalizarVarianteComMargem(variante, atual = {}, contexto = {}) {
   const dados = { ...atual, ...variante };
   const custoInformado = obterCusto(variante, atual);
   const precoInformado = normalizarPrecoValor(dados.preco);
   const custo = custoInformado !== undefined ? normalizarPrecoValor(custoInformado) : undefined;
 
-  const margemInformada = obterMargem(variante, atual, custo, precoInformado);
+  const margemInformada = obterMargem(variante, atual, custo, precoInformado, contexto);
 
   if (margemInformada !== undefined && (!Number.isFinite(custo) || custo <= 0)) {
     throw new Error('Informe um custo válido para definir a margem da variante.');
@@ -87,14 +90,15 @@ const obterImagemProduto = async (nome, informada) => {
 exports.criar = async (req, res) => {
   try {
     const body = req.body;
-    const variants = Array.isArray(body.variants) ? body.variants.map(v => normalizarVarianteComMargem(v)) : [];
+    const variants = Array.isArray(body.variants) ? body.variants.map(v => normalizarVarianteComMargem(v, {}, { nome: body.nome, categoria: body.categoria, condicao: body.condicao })) : [];
     const preco = variants.length
       ? Math.min(...variants.map(v => Number(v.precoCusto || v.preco))) : normalizarPreco(body.preco);
     const vendaInformada = body.precoPersonalizado === undefined || body.precoPersonalizado === null || body.precoPersonalizado === ''
       ? undefined : normalizarPreco(body.precoPersonalizado);
     const margem = body.margem !== undefined
       ? normalizarMargem(body.margem)
-      : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco) : margemPadrao(preco);
+      : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco)
+        : margemPorRegra({ nome: body.nome, categoria: body.categoria, condicao: body.condicao, custo: preco }) ?? margemPadrao(preco);
     const precoPersonalizado = variants.length
       ? Math.min(...variants.map(v => Number(v.preco)))
       : calcularPrecoComMargem(preco, margem);
@@ -216,7 +220,7 @@ exports.atualizar = async (req, res) => {
       }
       dadosAtualizar.variants = body.variants.map((variante, indice) => {
         const existente = atual.variants.find(v => String(v._id) === String(variante._id)) || atual.variants[indice] || {};
-        return normalizarVarianteComMargem(variante, existente.toObject ? existente.toObject() : existente);
+        return normalizarVarianteComMargem(variante, existente.toObject ? existente.toObject() : existente, { nome: body.nome || atual.nome, categoria: body.categoria || atual.categoria, condicao: body.condicao });
       });
       dadosAtualizar.preco = Math.min(...dadosAtualizar.variants.map(v => Number(v.precoCusto || v.preco)));
       dadosAtualizar.precoPersonalizado = Math.min(...dadosAtualizar.variants.map(v => Number(v.preco)));
@@ -235,12 +239,15 @@ exports.atualizar = async (req, res) => {
         return res.status(400).json({ sucesso: false, error: 'Preço inválido' });
       }
       dadosAtualizar.preco = preco;
+      const regra = margemPorRegra({
+        nome: body.nome || atual.nome, categoria: body.categoria || atual.categoria,
+        condicao: body.condicao, custo: preco
+      });
       const margem = body.margem !== undefined
         ? normalizarMargem(body.margem)
-        : body.precoPersonalizado !== undefined
-          ? body.precoPersonalizado === '' || body.precoPersonalizado === null
-            ? margemPadrao(preco) : calcularMargem(normalizarPreco(body.precoPersonalizado), preco)
-          : margemAtualProduto(atual);
+        : body.precoPersonalizado !== undefined && body.precoPersonalizado !== '' && body.precoPersonalizado !== null
+          ? calcularMargem(normalizarPreco(body.precoPersonalizado), preco)
+          : regra ?? margemAtualProduto(atual);
       const margemEfetiva = margem === undefined ? margemPadrao(preco) : margem;
       dadosAtualizar.margem = margemEfetiva;
       dadosAtualizar.precoPersonalizado = calcularPrecoComMargem(preco, margemEfetiva);
@@ -285,8 +292,9 @@ exports.atualizarVariante = async (req, res) => {
       const custo = Number(variante.precoCusto);
       const margem = req.body.margem !== undefined
         ? normalizarMargem(req.body.margem)
-        : Number.isFinite(variante.margem) ? Number(variante.margem)
-          : calcularMargem(precoAnterior, custoAnterior > 0 ? custoAnterior : custo);
+        : margemPorRegra({ nome: produto.nome, categoria: produto.categoria, custo })
+          ?? (Number.isFinite(variante.margem) ? Number(variante.margem)
+            : calcularMargem(precoAnterior, custoAnterior > 0 ? custoAnterior : custo));
       variante.margem = margem;
       variante.preco = calcularPrecoComMargem(custo, margem);
     }
@@ -384,7 +392,8 @@ exports.importarLote = async (req, res) => {
           ? normalizarPreco(p.precoPersonalizado) : undefined;
         const margem = p.margem !== undefined && p.margem !== null && p.margem !== ''
           ? normalizarMargem(p.margem)
-          : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco) : undefined;
+          : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco)
+            : margemPorRegra({ nome: p.nome, categoria: p.categoria, condicao: p.condicao, custo: preco }) ?? undefined;
         const precoPersonalizado = margem !== undefined ? calcularPrecoComMargem(preco, margem) : undefined;
         if (!p.nome || !p.nome.trim() || !Number.isFinite(preco) || preco <= 0) {
           resultados.erros.push({
