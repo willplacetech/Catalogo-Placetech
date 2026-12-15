@@ -3,6 +3,25 @@ export const varianteDisponivel = variante => variante?.disponivel !== false &&
 
 export const moeda = valor => Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+// URL legível do produto: /produto/<slug>-<id>. A URL antiga só com id segue válida.
+export const slugProduto = produto => {
+  const slug = String(produto?.nome || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80) || 'produto';
+  return `${slug}-${produto._id}`;
+};
+
+// Extrai o id (24 hex) de um parâmetro com ou sem slug.
+export const idDoParametroProduto = parametro => {
+  const texto = String(parametro || '');
+  const encontrado = texto.match(/[0-9a-fA-F]{24}$/);
+  return encontrado ? encontrado[0] : texto;
+};
+
 export const ordenarCapacidades = capacidades => [...capacidades].sort((a, b) => {
   const tamanho = valor => parseFloat(valor) * (/TB/i.test(valor) ? 1024 : 1);
   return (tamanho(a) - tamanho(b)) || a.localeCompare(b, 'pt-BR', { numeric: true });

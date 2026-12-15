@@ -3,6 +3,7 @@ const { buscarImagemProduto } = require('../utils/imagemSearch');
 const { normalizarPreco, normalizarMargem, calcularPrecoComMargem, calcularMargem } = require('../utils/precoUtils');
 const { agruparProdutos, filtrarProdutos, listarFiltros, resumirProduto, sanitizarProdutoPublico } = require('../utils/variantes');
 const { salvarOferta, chaveDoModelo } = require('../utils/salvarOferta');
+const { produtoPublicavel } = require('../utils/publicavel');
 const mongoose = require('mongoose');
 
 const margemPadrao = custo => Number((Number(custo) * 0.07 + 500).toFixed(2));
@@ -307,14 +308,10 @@ exports.publicarRascunho = async (req, res) => {
     if (produto.catalogoStatus !== 'rascunho') {
       return res.status(409).json({ sucesso: false, error: 'O produto não está aguardando revisão.' });
     }
-    const temVarianteRevisada = produto.variants.some(variante =>
-      variante.disponivel !== false &&
-      Number.isFinite(Number(variante.preco)) && Number(variante.preco) > 0 &&
-      (variante.estoque === null || variante.estoque === undefined || variante.estoque > 0));
-    if (!temVarianteRevisada) {
+    if (!produtoPublicavel(produto)) {
       return res.status(400).json({
         sucesso: false,
-        error: 'Revise e disponibilize ao menos uma variante antes de publicar.'
+        error: 'Defina a margem e disponibilize ao menos uma variante antes de publicar.'
       });
     }
 
@@ -330,11 +327,18 @@ exports.publicarRascunho = async (req, res) => {
 
 exports.publicarRascunhosPendentes = async (req, res) => {
   try {
-    const resultado = await Produto.updateMany(
-      { catalogoStatus: 'rascunho' },
-      { $set: { catalogoStatus: 'publicado', disponivel: true } }
-    );
-    return res.json({ sucesso: true, publicados: resultado.modifiedCount });
+    const rascunhos = await Produto.find({ catalogoStatus: 'rascunho' }).lean();
+    const publicaveis = rascunhos.filter(produtoPublicavel);
+    const puladosSemMargem = rascunhos.length - publicaveis.length;
+    let publicados = 0;
+    if (publicaveis.length) {
+      const resultado = await Produto.updateMany(
+        { _id: { $in: publicaveis.map(produto => produto._id) }, catalogoStatus: 'rascunho' },
+        { $set: { catalogoStatus: 'publicado', disponivel: true } }
+      );
+      publicados = resultado.modifiedCount;
+    }
+    return res.json({ sucesso: true, publicados, puladosSemMargem, pulados: puladosSemMargem });
   } catch (erro) {
     console.error('Erro ao publicar rascunhos em lote:', erro);
     return res.status(500).json({ sucesso: false, error: 'Não foi possível publicar os rascunhos.' });

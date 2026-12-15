@@ -8,6 +8,7 @@ const PORT = 38721;
 
 // Conectar ao banco
 const Produto = require(path.join(__dirname, 'models', 'Produto'));
+const { criarPublicarSelecionados, criarPublicarPendentes } = require(path.join(__dirname, 'controllers', 'publicarSelecionados'));
 
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -80,45 +81,9 @@ app.post('/api/pular', async (req, res) => {
   }
 });
 
-// Publicar produto(s) - mudar catalogoStatus para 'publicado'
-app.post('/api/publicar-pendentes', async (req, res) => {
-  try {
-    const resultado = await Produto.updateMany(
-      { catalogoStatus: 'rascunho' },
-      { $set: { catalogoStatus: 'publicado' } }
-    );
-    res.json({ 
-      sucesso: true, 
-      publicados: resultado.modifiedCount,
-      mensagem: `${resultado.modifiedCount} produto(s) publicado(s) com sucesso!` 
-    });
-  } catch (erro) {
-    res.status(500).json({ erro: erro.message });
-  }
-});
-
-// Publicar produtos selecionados
-app.post('/api/publicar-selecionados', async (req, res) => {
-  try {
-    const { ids } = req.body;
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
-      return res.status(400).json({ erro: 'IDs dos produtos são obrigatórios' });
-    }
-
-    const resultado = await Produto.updateMany(
-      { _id: { $in: ids } },
-      { $set: { catalogoStatus: 'publicado' } }
-    );
-
-    res.json({ 
-      sucesso: true, 
-      publicados: resultado.modifiedCount,
-      mensagem: `${resultado.modifiedCount} produto(s) selecionado(s) publicado(s)!` 
-    });
-  } catch (erro) {
-    res.status(500).json({ erro: erro.message });
-  }
-});
+// Publicar nunca publica pendente sem margem definida.
+app.post('/api/publicar-pendentes', criarPublicarPendentes(Produto));
+app.post('/api/publicar-selecionados', criarPublicarSelecionados(Produto));
 
 // Iniciar servidor
 async function iniciar() {

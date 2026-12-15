@@ -83,7 +83,7 @@ export default function ImportadorPrecos({ isOpen, onClose, onSucesso }) {
       return;
     }
 
-    if (!window.confirm(atualizarExistentes ? `Atualizar somente os preços dos produtos existentes? Itens não cadastrados serão ignorados.` : `Salvar ${produtos.length} produtos? Esta ação não pode ser desfeita.`)) {
+    if (!window.confirm(atualizarExistentes ? 'Atualizar o custo dos produtos existentes? Itens não cadastrados (modelo novo ou CPO) serão criados como pendentes de publicação, sem margem, com busca automática de 2 a 3 imagens da cor.' : `Salvar ${produtos.length} produtos? Esta ação não pode ser desfeita.`)) {
       return;
     }
 
@@ -94,6 +94,8 @@ export default function ImportadorPrecos({ isOpen, onClose, onSucesso }) {
       const dadosProdutos = produtos.map(produto => ({
         nome: produto.nome.trim(),
         categoria: produto.categoria || 'Importado',
+        condicao: produto.condicao || '',
+        cor: produto.cor || '',
         preco: produto.preçoCusto,
         margem: Number(produto.margem),
         descricao: produto.descricao || '',
@@ -112,11 +114,16 @@ export default function ImportadorPrecos({ isOpen, onClose, onSucesso }) {
         throw new Error('O servidor não retornou o resultado da importação.');
       }
 
+      const criadosPendentes = resultados.sucesso.filter(r => r.acao === 'criado_pendente');
+      const semImagensSuficientes = criadosPendentes.filter(r => r.imagensInsuficientes).length;
+      const resumoPendentes = criadosPendentes.length
+        ? ` ${criadosPendentes.length} criado(s) pendente(s) de publicação (rascunho, sem margem${semImagensSuficientes ? `; ${semImagensSuficientes} com menos de 2 imagens da cor` : ''}).`
+        : '';
       if (resultados.erros.length > 0) {
         setErros(resultados.erros);
-        alert(`⚠️ ${resultados.sucesso.length}/${resultados.total} salvos.\n\nErros:\n${resultados.erros.slice(0, 3).map(e => `${e.nome}: ${e.erro}`).join('\n')}`);
+        alert(`⚠️ ${resultados.sucesso.length}/${resultados.total} salvos.${resumoPendentes}\n\nErros:\n${resultados.erros.slice(0, 3).map(e => `${e.nome}: ${e.erro}`).join('\n')}`);
       } else {
-        alert(`${resultados.sucesso.length} produto(s) salvo(s). ${resultados.ignorados?.length || 0} item(ns) não cadastrado(s) ignorado(s).`);
+        alert(`${resultados.sucesso.length} produto(s) salvo(s).${resumoPendentes}`);
       }
 
       setProgresso({ atual: produtos.length, total: produtos.length });
@@ -124,7 +131,9 @@ export default function ImportadorPrecos({ isOpen, onClose, onSucesso }) {
       const produtosAdicionados = resultados?.sucesso?.map((resultado) => ({
         ...produtos[resultado.indice],
         id: resultado.id,
-        nome: resultado.nome
+        nome: resultado.nome,
+        acao: resultado.acao,
+        imagensInsuficientes: resultado.imagensInsuficientes
       })) || [];
       setAdicionados(produtosAdicionados);
       setProdutos([]);
@@ -162,12 +171,12 @@ export default function ImportadorPrecos({ isOpen, onClose, onSucesso }) {
               <div className="rounded-xl border border-line bg-surface p-5">
                 <p className="text-sm font-semibold uppercase tracking-wide text-brand">Importação concluída</p>
                 <h3 className="mt-1 text-xl font-bold text-brand">{adicionados.length} produtos adicionados ao catálogo</h3>
-                <p className="mt-1 text-sm text-brand">Os preços abaixo já foram salvos com a fórmula atual.</p>
+                <p className="mt-1 text-sm text-brand">Existentes tiveram o custo atualizado. Itens marcados como pendentes são rascunhos sem margem: defina a margem no admin antes de publicar.</p>
               </div>
               <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                 <div className="grid grid-cols-[1fr_auto] gap-4 border-b border-line bg-surface px-4 py-3 text-xs font-bold uppercase tracking-wide text-secondary"><span>Produto</span><span>Preço de venda</span></div>
                 <div className="max-h-[calc(100vh-22rem)] divide-y divide-slate-100 overflow-y-auto">
-                  {adicionados.map((produto, indice) => <div key={produto.id || indice} className="grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3"><div><p className="font-semibold text-primary">{produto.nome}</p><p className="text-xs text-secondary">Custo: R$ {Number(produto.preçoCusto).toFixed(2).replace('.', ',')}</p></div><p className="font-bold text-brand">R$ {Number(produto.precoFinal).toFixed(2).replace('.', ',')}</p></div>)}
+                  {adicionados.map((produto, indice) => <div key={produto.id || indice} className="grid grid-cols-[1fr_auto] items-center gap-4 px-4 py-3"><div><p className="font-semibold text-primary">{produto.nome}{produto.acao === 'criado_pendente' ? ' · pendente de publicação (sem margem)' : ''}{produto.imagensInsuficientes ? ' · menos de 2 imagens da cor' : ''}</p><p className="text-xs text-secondary">Custo: R$ {Number(produto.preçoCusto).toFixed(2).replace('.', ',')}</p></div><p className="font-bold text-brand">{produto.acao === 'criado_pendente' ? 'Pendente' : `R$ ${Number(produto.precoFinal).toFixed(2).replace('.', ',')}`}</p></div>)}
                 </div>
               </div>
               <div className="flex justify-end"><button onClick={fechar} className="rounded-lg bg-brand px-5 py-3 text-sm font-bold text-base transition hover:bg-brand-hover">Concluir</button></div>
@@ -193,7 +202,7 @@ export default function ImportadorPrecos({ isOpen, onClose, onSucesso }) {
                 <div className="mt-4 rounded-lg border border-line bg-surface p-4">
                   <p className="text-sm font-semibold text-primary">Margem fixa por produto</p>
                   <p className="mt-1 text-xs text-secondary">A margem inicial preserva o preço atual (7% + R$ 500). Você poderá ajustar cada item antes de confirmar.</p>
-                  <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-3 text-sm text-primary"><input type="checkbox" checked={atualizarExistentes} onChange={(e) => setAtualizarExistentes(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand" /><span><strong className="block text-primary">Atualizar somente preços de produtos existentes</strong><span className="text-xs text-secondary">Atualiza custo e preço de venda pelo nome completo. Preserva os demais dados e ignora itens não cadastrados.</span></span></label>
+                  <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-3 text-sm text-primary"><input type="checkbox" checked={atualizarExistentes} onChange={(e) => setAtualizarExistentes(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand" /><span><strong className="block text-primary">Atualizar custos e criar pendentes dos não cadastrados</strong><span className="text-xs text-secondary">Existentes têm o custo atualizado pelo nome completo. Modelo novo ou CPO não cadastrado é criado como pendente de publicação (rascunho, sem margem — a margem desta tela não entra), com busca automática de 2 a 3 imagens fiéis à cor.</span></span></label>
                 </div>
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-xs text-secondary">Os dados poderão ser editados antes do cadastro.</span>
@@ -227,7 +236,7 @@ export default function ImportadorPrecos({ isOpen, onClose, onSucesso }) {
                       <label className="block text-xs font-semibold text-secondary md:col-span-2">Nome<input type="text" value={produto.nome} onChange={(e) => editarProduto(idx, 'nome', e.target.value)} className="mt-1 w-full rounded-lg border border-line p-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" /></label>
                       <label className="block text-xs font-semibold text-secondary">Categoria<input type="text" value={produto.categoria} onChange={(e) => editarProduto(idx, 'categoria', e.target.value)} className="mt-1 w-full rounded-lg border border-line p-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" /></label>
                       <label className="block text-xs font-semibold text-secondary">Custo (R$)<input type="number" value={produto.preçoCusto} readOnly className="mt-1 w-full rounded-lg border border-line p-2.5 text-sm text-secondary" /></label>
-                      <label className="block text-xs font-semibold text-secondary">Margem fixa (R$)<input type="number" step="0.01" required value={produto.margem} aria-describedby={`margem-importacao-${idx}-ajuda`} onChange={(e) => editarProduto(idx, 'margem', e.target.value)} className="mt-1 w-full rounded-lg border border-line p-2.5 text-sm outline-none focus:border-brand" /><span id={`margem-importacao-${idx}-ajuda`} className="mt-1 block font-normal">Venda final: R$ {calcularPreco(produto.preçoCusto, produto.margem).toFixed(2).replace('.', ',')}</span></label>
+                      <label className="block text-xs font-semibold text-secondary">Margem fixa (R$)<input type="number" step="0.01" required value={produto.margem} aria-describedby={`margem-importacao-${idx}-ajuda`} onChange={(e) => editarProduto(idx, 'margem', e.target.value)} className="mt-1 w-full rounded-lg border border-line p-2.5 text-sm outline-none focus:border-brand" /><span id={`margem-importacao-${idx}-ajuda`} className="mt-1 block font-normal">Venda final: R$ {calcularPreco(produto.preçoCusto, produto.margem).toFixed(2).replace('.', ',')} (se for produto novo, entra pendente sem esta margem)</span></label>
                       <label className="block text-xs font-semibold text-secondary md:col-span-2">URL da imagem (opcional)<input type="text" value={produto.imagem} onChange={(e) => editarProduto(idx, 'imagem', e.target.value)} placeholder="Será buscada automaticamente se ficar vazio" className="mt-1 w-full rounded-lg border border-line p-2.5 text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" /></label>
                     </div>
                   </div>

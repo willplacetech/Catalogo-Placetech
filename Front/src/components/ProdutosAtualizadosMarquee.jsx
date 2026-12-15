@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { moeda } from '../utils/variantes';
+import { moeda, slugProduto } from '../utils/variantes';
 import { produtosMaisRecentes } from '../utils/catalogoDestaques';
 import ImagemProduto from './ImagemProduto';
 
 const LIMITE_DESTAQUES = 12;
 
 function ProdutoDestaque({ produto, query, textoAtualizacao, indice, total, duplicado = false }) {
-  const detalhe = `/produto/${produto._id}${query ? `?${query}` : ''}`;
+  const detalhe = `/produto/${slugProduto(produto)}${query ? `?${query}` : ''}`;
   const imagem = produto.variants?.flatMap(variante => variante.imagens || [])[0] ||
     produto.imagem || produto.galeria?.[0];
 

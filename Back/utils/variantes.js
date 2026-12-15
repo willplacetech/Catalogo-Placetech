@@ -276,5 +276,6 @@ function listarFiltros(produtos, filtros = {}) {
 
 module.exports = {
   identificarProduto, varianteLegada, varianteDisponivel, agruparProdutos, resumirProduto,
-  filtrarProdutos, listarFiltros, normalizar, sanitizarProdutoPublico, corresponderOfertaIfonte
+  filtrarProdutos, listarFiltros, normalizar, sanitizarProdutoPublico, corresponderOfertaIfonte,
+  CORES
 };
