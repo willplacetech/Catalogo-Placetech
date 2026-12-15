@@ -1,0 +1,1731 @@
+{
+  "geradoEm": "2026-12-09T19:12:22.566Z",
+  "totalProdutos": 451,
+  "comHostMorto": 246,
+  "semImagem": 0,
+  "produtosComHostMorto": [
+    {
+      "nome": "MacBook Pro M5 Max 16\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/033203398bd389efa5f9789b.jpg"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M4 Pro 16\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/5ea6d37bc2d976f18d80d827.png"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 Max 14\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3631ebeaceb64dbc7e82b1a3.png"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 Max 16\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a92f6437ff7abe36bbe609d9.jpg"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 Pro 16\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/24ced92247e47947797bad49.webp"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M4 Pro 16\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ec2bc3dbb086e57f53714b76.png"
+      ]
+    },
+    {
+      "nome": "iMac Chip M4",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e482aafd82e13772458167af.png"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 Pro 14\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e64a8a65ecb05645ad3d5cac.webp"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 14\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f4c4dba5a52cdebacf532443.png"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 14\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/277e248b68ff6542734f01b2.png"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M4 Pro 14\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/94fcda7f048c7d99e76c561f.png"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 14\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/8d295ea50ffa4b95242898a4.png"
+      ]
+    },
+    {
+      "nome": "MacBook Air M5 13\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ac015aeba9effac5f420c837.png"
+      ]
+    },
+    {
+      "nome": "iMac Chip M4",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ac7cdc3c17b1d4392b3a3d42.png"
+      ]
+    },
+    {
+      "nome": "iPad Pro M5 11\" (WIFI + Cellular)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ec02e64faf6d8e7c56678220.png"
+      ]
+    },
+    {
+      "nome": "MacBook Air M5 15\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6dc0ac28c43fb1ffdeba367a.png"
+      ]
+    },
+    {
+      "nome": "iPad Pro M5 13\" (WIFI + Cellular)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0c5c04f9aa11873e796daa07.png"
+      ]
+    },
+    {
+      "nome": "iPad Pro M5 13\" (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6d8cce655aec1a50c4d13f4b.png"
+      ]
+    },
+    {
+      "nome": "MacBook Air M5 15\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fb42b0d0b45fa70ea7d22e04.png"
+      ]
+    },
+    {
+      "nome": "MacBook Air M5 13\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/13b9ef2350fad3b93d3851a8.png"
+      ]
+    },
+    {
+      "nome": "iPad Air M4 13\" (WIFI + Cellular)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/5f7e8fc4d6f291d35119f5e2.jpg"
+      ]
+    },
+    {
+      "nome": "iPad Pro M4 11\" (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4bedde11c5696a10482e3dfe.png"
+      ]
+    },
+    {
+      "nome": "iPad Pro M5 11\" (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/7eb4efa125bf4bfb64294522.png"
+      ]
+    },
+    {
+      "nome": "iPad Air M4 13\" (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3978734bef72ae3d949d74ef.png"
+      ]
+    },
+    {
+      "nome": "iPad Air M4 11\" (WIFI) + Celular",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/7be3f72db0188f0cc9bc7704.png"
+      ]
+    },
+    {
+      "nome": "iPad Air M3 13\" (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/2424b261a753b2ed14bbdc7e.png"
+      ]
+    },
+    {
+      "nome": "iPhone 17 Pro",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b808ae3f49a9f7d7ac255b43.png"
+      ]
+    },
+    {
+      "nome": "iPad Air M3 11\" (WIFI + Cellular)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/04d2c779c241b6c3163b20b9.png"
+      ]
+    },
+    {
+      "nome": "iPad Air M4 11\" (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6f3622bef3fb5677b8c1e9d2.png"
+      ]
+    },
+    {
+      "nome": "MacBook Neo 13\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/5a586386b24513f5e8d0ff95.png"
+      ]
+    },
+    {
+      "nome": "iPhone 17 Pro Max",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fe093322f08bde700528ebe4.png"
+      ]
+    },
+    {
+      "nome": "iPad Air M3 11\" (Wi Fi)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4eb031f8d079bca905b69735.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi 17 Ultra 16RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/9f408520d89cfd4ae364b561.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi 17 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/83354edb2b819fbff0c85b51.png"
+      ]
+    },
+    {
+      "nome": "POCO F9 Ultra 16RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791830100232-POCO-Smartphone-Trio-in-Studio-Render.png"
+      ]
+    },
+    {
+      "nome": "POCO F9 Ultra 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791830254561-POCO-Smartphone-Trio-in-Studio-Render.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi 17t Pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4e5a5b3ee5f1c6f1e056884a.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi 15t Pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a9b47aeaffd8b58147645e81.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco f8 ultra 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f297910759a9d9cf98fc5049.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi 15 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bd752d4c6ff5cf96980f7bc8.webp"
+      ]
+    },
+    {
+      "nome": "POCO F9 Pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1792249266601-7960208b-c958-4c78-b567-bc80145edf05.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi 17t 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4ad529ec1759fe9d7ec238b5.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi 15t 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/1ce4375d770e15c84a5ee99c.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco x8 Pro Max 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3d4adef50682a8348b00078c.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco X8s 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1794654739215-1794336544868-Imagen-de-ChatGPT-10-nov-2026--15_48_53.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Pad 8 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/25ca90201d6c587f6694d37f.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Robot Vacuum S20+",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fb3688d526a0a518d80d7c5a.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Pad 8 Pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/74996de068c6bb74bf75c2f8.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco x8 Pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/5797a5e78deda5f53c5a1a67.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco F7 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/25adf265d626516a27d3c882.webp"
+      ]
+    },
+    {
+      "nome": "Redmi note 17 Pro Max 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791829541102-Redmi-Smartphone-Lineup-on-White.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco x8 Pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/96dccb5cec9050597a2fc60e.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco X8s 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1794336544868-Imagen-de-ChatGPT-10-nov-2026--15_48_53.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco X7 Pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/240a1f1687620442c8979f89.webp"
+      ]
+    },
+    {
+      "nome": "Redmi Note 15 Pro+ 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6f9b3354132eb2f53094817b.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Pad 7 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0090553b4ac63657b3f61229.webp"
+      ]
+    },
+    {
+      "nome": "Poco Pad X1 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/67c8b8483f56c91d328a9359.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco m8 Pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3df22d7eae79678c89c9ceab.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Proyector 2",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b688587db9d67d093fdf4dda.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 17 Pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791828929600-Redmi-Phone-Color-Collection.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 14 Pro+ 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/227e15f5e3738be504ae8903.webp"
+      ]
+    },
+    {
+      "nome": "Redmi Note 15 Pro+ 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791893375987-redmi_variantes_catalogo_corregido.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 14 pro+ 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/deb9645695c5189cca5e119e.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco x8 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0229a6ece71f262dcabccc36.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco x8 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b575564c936249d08a3e9f50.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 15 pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4978373f904005a78da3cdc1.webp"
+      ]
+    },
+    {
+      "nome": "Redmi Pad 2 Pro 12\" 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/d475a9e0072a8a1fab9d5df0.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco m8 Pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b0e257691e8c34586febd4e2.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Robot Vacuum X10",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/30001ea48671a9f70cf85406.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco x7 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/d4530bb146c28d8756dcd40d.webp"
+      ]
+    },
+    {
+      "nome": "Redmi note 17 Pro 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1792524255837-1791828929600-Redmi-Phone-Color-Collection.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco m7 pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/656a4a27de9488dc86316640.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco x8 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/47ffe9d177bd0e123dcc5d99.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 14 pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ebf8fabee748f0622cc790e6.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco M8 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/def4a5a98289bf6a88e2548e.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi Pad 2 Pro 12\" 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/148492aa95a276533ae1d6e5.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi Note 15 Pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/85766062e4146e619e0de482.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco m8 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/084e803622b00122eb1abc1f.webp"
+      ]
+    },
+    {
+      "nome": "Redmi Note 14 Pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/d3db26c6218ba70a054d87d1.webp"
+      ]
+    },
+    {
+      "nome": "Redmi Note 14S 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0df8c9033af81fc6fab0c9c5.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi note 17 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4b80988baf565606ef48ef2a.png"
+      ]
+    },
+    {
+      "nome": "Redmi Pad 2 11\" 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/d859f93c139333ce25de86e7.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Mi Air Purifier Pro H",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/907763cdbe3474b6a602a56a.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 15 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/02ca9ab2620d3f6ed016ec01.webp"
+      ]
+    },
+    {
+      "nome": "Redmi note 14 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/5a3261d4c45ddc47179f8796.webp"
+      ]
+    },
+    {
+      "nome": "Redmi Pad 2 11\" 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/83072688dcf2190737e20031.png"
+      ]
+    },
+    {
+      "nome": "Redmi 17 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bfbf7889a95abd8cf357dbad.png"
+      ]
+    },
+    {
+      "nome": "POCO C95 Pro 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791830325153-poco-c95-pro-imda-sertifikasi-sizinti-1-1520x1000.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 17 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/2c6adf4b87852982b7434ef5.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco M7 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/10b925480d008a90f3d230e2.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi note 15 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/47ec0799f4122782162e8d3f.webp"
+      ]
+    },
+    {
+      "nome": "Redmi note 17 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791833446844-4b80988baf565606ef48ef2a.png"
+      ]
+    },
+    {
+      "nome": "Redmi Pad 2 11\" 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f0910d40f5208d5e339c1275.png"
+      ]
+    },
+    {
+      "nome": "Poco Pad C1 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/24b6f7bb325308888108849f.png"
+      ]
+    },
+    {
+      "nome": "POCO C95 Pro 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791828892467-poco-c95-pro-imda-sertifikasi-sizinti-1-1520x1000.png"
+      ]
+    },
+    {
+      "nome": "Redmi 15 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/1c1852ee90df6a538cc29448.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco C85 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/97419efa97aacecd505b8eff.png"
+      ]
+    },
+    {
+      "nome": "Redmi 15 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/2655afd0ff9ceaeb71fd4cc2.png"
+      ]
+    },
+    {
+      "nome": "Redmi 15c 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/75881a7848abf5a4317ee32e.webp"
+      ]
+    },
+    {
+      "nome": "Redmi 17 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c5e4349c7b1cfbccf978781a.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco c75 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0945ddb3363dbf3252a151fb.webp"
+      ]
+    },
+    {
+      "nome": "Redmi Pad 2 9\" 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/d83faee0c4acebe8bde45faf.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco M7 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/be83607d0115531d1d70b449.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi 13C 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/7928dead6207fd043ccb99b9.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco C85 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0e91727176e6ad66aa40d260.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco c65 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bffc9f33000bf420d70840f7.webp"
+      ]
+    },
+    {
+      "nome": "Redmi 13C 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/762dda83f2cc3aec04d371d0.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco M7 Pro 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/93d7e4ab439342136bf8a929.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi 15c 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/45e5f3ab8ce8aee0cb2de6a3.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Robot Vacuum S40C",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f9fbadb26df819bf60a1bdf3.png"
+      ]
+    },
+    {
+      "nome": "Redmi 13C 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0251e8e1dc2370a9479c0d56.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi a5 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/721970ca8c65e2547a814f40.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco c75 6RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c195d5bc6d3d1a037ad3986e.webp"
+      ]
+    },
+    {
+      "nome": "Redmi a3x 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e411d8dfa125db60cd403327.webp"
+      ]
+    },
+    {
+      "nome": "Redmi note 12 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bf3b231be7e17e8ac2c5c41d.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Robot Vacuum E5",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/8a4834f37004dc1267324339.png"
+      ]
+    },
+    {
+      "nome": "Redmi a5 3RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/748723726fd09047691346fe.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco c71 3RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/dda270b0fa3091bb7ea9256c.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco c71 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bc8b54ede77f85bf1806fdac.webp"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco C81 Pro 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/def8fd8126c62955971e0576.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi A7 Pro 4RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/cb54990ae69b3542b3bad347.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Buds 5 Pro",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/578974d507ab655200f07cac.png"
+      ]
+    },
+    {
+      "nome": "Redmi Watch 4",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/de742964d51662337fc5cde9.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Watch 6 Lite",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fc612ab8c54652958418b4ec.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi TV Stick 4K (2nd Gen)",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/54ed63a323cac8239cf88321.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi TV Box S 2nd Gen",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6382b3d6ca1147b6ac051e55.png"
+      ]
+    },
+    {
+      "nome": "Redmi Watch 5 Lite GPS",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c2f41b4ffb1830aa99f37dba.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Camera C400 Wifi 2K",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c29bbf5570cd8bdd1f5d19b6.png"
+      ]
+    },
+    {
+      "nome": "Redmi Watch 5",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/917e9ede2340d6cec6bac7d4.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Camera C300 Dual",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/75e7a425b3309811acbedb73.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Mi TV Stick FHD 1080p",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bb5514a8db73a7bac3f41614.png"
+      ]
+    },
+    {
+      "nome": "Redmi Watch 6 Active",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/90d4a22450523aae92645e1c.png"
+      ]
+    },
+    {
+      "nome": "Redmi Watch 5 Active",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a3b7470885718ea3a0aba5a3.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Mi Cordless Screwdriver D001QW",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/7b2b94ae80175702edadc558.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Band 11 Active",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c24715e828282fe38c92d0da.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Camera C200",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bcf6da641d4e3ab5429a022f.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Band 9",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b1ab7dcae8e74ab15be795fd.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Band 9 Active",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/1f85f5cd6fba540aee5519f4.jpg"
+      ]
+    },
+    {
+      "nome": "Redmi Buds 8 Active",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/856d71a59bc19aa4a2163071.png"
+      ]
+    },
+    {
+      "nome": "Redmi Buds 8 Lite",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a8dbf1696533b2f603f6adcc.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Power Bank 20000mAh Integrated Cable PB2020MI",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/5590abeb20d02a631f7c44eb.png"
+      ]
+    },
+    {
+      "nome": "Redmi Buds 6 Active",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/16a4c22eaa8e352d4a2e5b93.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Tag",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/abecbbde7c4cbab4789c9a97.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi WiFi Range Extender Pro R03",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0e491a3d99ad674c4b62bd66.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi WiFi Range Extender N300",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/d53480f34efa04240a3003f9.png"
+      ]
+    },
+    {
+      "nome": "Redmi Buds 6 play",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ebd33ed07af90a1d0b626634.png"
+      ]
+    },
+    {
+      "nome": "Garmin GPS Alpha 300",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c90b1fabecf49077df6f6efe.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 13 pro+ 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/34e60dfaaa8452c46a263b65.webp"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 Pro 16\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3677c758838f4932d512223a.webp"
+      ]
+    },
+    {
+      "nome": "MacBook Air M4 15\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/68bbf2682633e644698c306e.png"
+      ]
+    },
+    {
+      "nome": "iPad Pro M4 13\" (WIFI + Cellular)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4da0896d674f5b84fb288457.png"
+      ]
+    },
+    {
+      "nome": "iPad mini 7 Chip A17 Pro (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a126b6513c754f0cb511e0d3.png"
+      ]
+    },
+    {
+      "nome": "iPad 11 Chip A16 (WIFI + Cellular)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6fdefea8df949425e40aefda.png"
+      ]
+    },
+    {
+      "nome": "iPhone 16 Pro",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6c1c5dd8fb8314af6a752c73.png"
+      ]
+    },
+    {
+      "nome": "iPhone 15 Pro",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3b67f68dcb03595e61e612cd.png"
+      ]
+    },
+    {
+      "nome": "iPad 11 Chip A16 (WIFI)",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/62fc7fee9893613c558fbe71.png"
+      ]
+    },
+    {
+      "nome": "iPhone 14 Pro Max",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/60e478b3148ea9dfad67762c.png"
+      ]
+    },
+    {
+      "nome": "iPhone 13 Pro Max",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ae3f7db4c263a6eb6c6fdeeb.png"
+      ]
+    },
+    {
+      "nome": "iPhone 14 Pro",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e01e9657f3205dfc5d7b067c.png"
+      ]
+    },
+    {
+      "nome": "iPhone 15 Plus",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3dce6fb9d00712d72699fad5.png"
+      ]
+    },
+    {
+      "nome": "iPhone 16e",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/38a4e02f1f9fb642b4363222.png"
+      ]
+    },
+    {
+      "nome": "iPhone 12 Pro Max",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/815dc479866309cda4534a4c.webp"
+      ]
+    },
+    {
+      "nome": "iPhone 13 Pro",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bd64ac29332b1bb87f7bd529.png"
+      ]
+    },
+    {
+      "nome": "iPad Air 3ª Geração CHIP A12",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/48258c050f3cc1c4b677df67.png"
+      ]
+    },
+    {
+      "nome": "iPhone 12 Pro",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3a9b23cf1c6101f6d21ed6af.png"
+      ]
+    },
+    {
+      "nome": "iPhone 12",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ca3ba0208ca303356e895bcb.webp"
+      ]
+    },
+    {
+      "nome": "AirPods 4 com Cancelamento Ativo de Ruído",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/506715845e8354de0d7920b9.png"
+      ]
+    },
+    {
+      "nome": "iPhone 11",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c2b6d0332521fc006a6f7fe0.jpg"
+      ]
+    },
+    {
+      "nome": "AirPods 4",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3ac06600b15cdfa802534b90.png"
+      ]
+    },
+    {
+      "nome": "AirPods 3",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/0920b5ed44bc8b32d90e5bbe.png"
+      ]
+    },
+    {
+      "nome": "AirTag (2nd generation) 4 peças",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/132b1204508ee26ee119a6a3.png"
+      ]
+    },
+    {
+      "nome": "Airtag (1st generation) com 4 peças",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/67310b6f56feebc785677669.png"
+      ]
+    },
+    {
+      "nome": "Airtag (1st generation) com 1 peça",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a7e98bb59f365ee56bf60541.png"
+      ]
+    },
+    {
+      "nome": "AirTag (2nd generation) 1 peça",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3fbd02591c069163ae48c8db.png"
+      ]
+    },
+    {
+      "nome": "Garmin GPS Edge 840 Solar",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/7c18aeac8c4315c0843b5752.png"
+      ]
+    },
+    {
+      "nome": "Garmin Venu 4",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/d1d3f2e619e303f1e3fb2816.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Venu 4",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f11b451590afa3686f2b04a7.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Forerunner 265S",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4cf3146d7669a154d918e1c0.png"
+      ]
+    },
+    {
+      "nome": "Garmin GPS Striker Vivid 7cv GT20",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ca7b3bf97c02fc0ff005b4a3.png"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 3 Solar",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/66ec2a2ac4afb4c44482d976.jpg"
+      ]
+    },
+    {
+      "nome": "Garmin Forerunner 265",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fb151b99214c0d98d0a696aa.png"
+      ]
+    },
+    {
+      "nome": "Garmin Venu 3",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/aaad99be0d042ae495542078.png"
+      ]
+    },
+    {
+      "nome": "Garmin Venu 3s",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/28b37015ba66e2a5e9bc2e99.webp"
+      ]
+    },
+    {
+      "nome": "Garmin GPS MAP 66i",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/26361f442a7c37a549376dc7.jpg"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 2X Solar",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/aeaf3f77cac160b0e69fa77a.jpg"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct E",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b327979311b6d445d9f6b8cc.jpg"
+      ]
+    },
+    {
+      "nome": "Garmin Forerunner 70",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/8b1c675bd6b1ad64492b211c.png"
+      ]
+    },
+    {
+      "nome": "Garmin GPS Etrex 22X",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f80f40e95b0a36cadf86e0be.png"
+      ]
+    },
+    {
+      "nome": "Gps Garmin Etrex Solar",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/9820e7972b7d750064f167da.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Forerunner 55",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/5a970bfdd936780acf414e92.jpg"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M5 Pro 14\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f64a63f577969e52ca348fce.webp"
+      ]
+    },
+    {
+      "nome": "MacBook Pro M4 Max 16\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/dceced6de04e241cdf3c038a.jpg"
+      ]
+    },
+    {
+      "nome": "Mac Studio M4 Max",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e25a6155b283cf48a440f045.jpg"
+      ]
+    },
+    {
+      "nome": "Apple Mac Studio M4 Max 36RAM",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/223cdfc273ecb57d0175885f.jpg"
+      ]
+    },
+    {
+      "nome": "MacBook Air M3 13\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f0edb4a2e8df871a3c0a9ba6.png"
+      ]
+    },
+    {
+      "nome": "MacBook Air M1 13\"",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/e38912bc631f6f529b5c9365.png"
+      ]
+    },
+    {
+      "nome": "iPhone 13 Mini",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/26be0e5b0cf61ee74e7e5479.webp"
+      ]
+    },
+    {
+      "nome": "AirPods Pro 2",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/625881053f2c9106b6610c7f.png"
+      ]
+    },
+    {
+      "nome": "AirPods Pro 1",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791822413017-71zny7btrll_ac_sl1500_-1520x1000.png"
+      ]
+    },
+    {
+      "nome": "AirPods 2",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/43089020805f50ffef27c145.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Poco f8 pro 12RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/66e6cc70e59184c206b90ed2.webp"
+      ]
+    },
+    {
+      "nome": "iPhone SE 2022",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f38e2dffdd96c36d867a6ec9.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Lily 2",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/15ee0078a559c19818c37480.jpg"
+      ]
+    },
+    {
+      "nome": "Xiaomi Watch S4",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ed0fe5fa5211b197037a3e82.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Mi Box",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ef0d59533d6513a061fb180f.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Band 10",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fa8c59313549951388a99ff7.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Pen P/ Redmi Pad Pro",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/7ce6c8e2910d2edaa32b2791.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Smart Pen P/ Redmi Pad SE",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/c60126a53013cc10fd49be90.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Watch S4",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/2a39cc859cbf033db681a677.png"
+      ]
+    },
+    {
+      "nome": "Xiaomi Sound Party MDZ-39-DB",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/92c1939eb89f9f710a12ae49.png"
+      ]
+    },
+    {
+      "nome": "Garmin CIRQA Smart Band",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/b5d2a50f531b29b6a316fe4f.png"
+      ]
+    },
+    {
+      "nome": "iPhone 18 Pro",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://ifonte.com/imagens/migradas/e92304161abec4f5ddf0be04.png"
+      ]
+    },
+    {
+      "nome": "iPhone Duo",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://ifonte.com/imagens/migradas/32b4706be8aedc77896d3b34.png"
+      ]
+    },
+    {
+      "nome": "iPhone 18 Pro Max",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://ifonte.com/imagens/migradas/e92304161abec4f5ddf0be04.png"
+      ]
+    },
+    {
+      "nome": "Mac Mini M6 16RAM",
+      "marca": "Apple",
+      "urlsMortas": [
+        "https://ifonte.com/imagens/migradas/25253073b98c26938993f026.png"
+      ]
+    },
+    {
+      "nome": "Redmi note 15 pro+ 8RAM (DELETAR)",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3398587bf66d5a7bacc66f3a.webp"
+      ]
+    },
+    {
+      "nome": "Tablet Xiaomi Poco Pad M1 8RAM",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/bb77b1fa45e288bc161b61dd.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Fenix 8 Amoled Sapphire",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/faa79c888c3192b0eb436175.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 3 Amoled",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/56286f7e975106d720fc88d8.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 3 Amoled",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/be01e03250d68d9f384a2554.webp"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 2 Solar",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1792239871118-Trio-de-relojes-inteligentes-robustos.png"
+      ]
+    },
+    {
+      "nome": "Garmin Lily 2 Classic",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6edb1dbabeb63fbc36bf0dd4.jpg"
+      ]
+    },
+    {
+      "nome": "Garmin Fenix 8 Amoled",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6b7483a04d48f035255b7f5f.png"
+      ]
+    },
+    {
+      "nome": "Garmin Relógio Venu Sq 2",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/596fa0a2050d128747d1328c.png"
+      ]
+    },
+    {
+      "nome": "Sonar Striker Cast Garmin",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/2c948dfb5050c186c71a8c23.jpg"
+      ]
+    },
+    {
+      "nome": "Garmin FR 570",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/f7897489cc112ed04a7abd85.png"
+      ]
+    },
+    {
+      "nome": "Garmin HRM 200",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/00c1bb5f1ff37a7661db5ccc.png"
+      ]
+    },
+    {
+      "nome": "Garmin HRM 600",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/820a7eb1d601e194d94dce18.png"
+      ]
+    },
+    {
+      "nome": "Garmin Fenix 8 Amoled Sapphire",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/765480d0ec0c7d8495df6ad8.png"
+      ]
+    },
+    {
+      "nome": "Redmi Watch 6",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/41fd028631d14b8630e8d71d.png"
+      ]
+    },
+    {
+      "nome": "Garmin Varia RTL515",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fd9b832518bcf067534739d6.png"
+      ]
+    },
+    {
+      "nome": "Garmin Edge 540 GPS Bike Computer",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/1200819cd78c87356c3f47b2.png"
+      ]
+    },
+    {
+      "nome": "Garmin Fenix 8 Solar Sapphire",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6d6a48cda2bb0adffd63c276.png"
+      ]
+    },
+    {
+      "nome": "Garmin GPS Edge 840",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/8a3a079f50320c3f9272e196.png"
+      ]
+    },
+    {
+      "nome": "Smart Band Xiaomi 10 Pro",
+      "marca": "Xiaomi",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/061817049c9f0da297b04b84.png"
+      ]
+    },
+    {
+      "nome": "Garmin Monitor de Sono",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a2b19e6fbaaca1cd00ab0ae7.png"
+      ]
+    },
+    {
+      "nome": "Garmin Edge 1050",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/616e734f4b207e9777938f9b.png"
+      ]
+    },
+    {
+      "nome": "Garmin Edge 850",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/ad28195c731f5ad54ea171a4.png"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 3 Solar Tactical",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/a10d1d1e5060879a72d1be80.png"
+      ]
+    },
+    {
+      "nome": "Garmin Fenix 8 Solar Sapphire",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/6bdd04643311765303161b45.png"
+      ]
+    },
+    {
+      "nome": "Garmin Approach J1",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/3f2e4f324a1479d2f9c08e9b.png"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 3 Solar Tactical",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/4069d008b3792898dea873ea.png"
+      ]
+    },
+    {
+      "nome": "Garmin Instinct 3 AMOLED Tactical",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/93c7e52f2363c80173ec5ef6.png"
+      ]
+    },
+    {
+      "nome": "GARMIN Fenix 9 Pro Solar",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1792248681245-fenix-9-pro-solar-47-cf-lg.jpg"
+      ]
+    },
+    {
+      "nome": "GARMIN Fenix 9 Pro Solar",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1792249888808-Ocho-relojes-en-cuadricula-blanca.png"
+      ]
+    },
+    {
+      "nome": "Garmin Fenix 9 AMOLED Sapphire Titanium",
+      "marca": "Garmin",
+      "urlsMortas": [
+        "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791826314451-PPfenix9Psi.jpg"
+      ]
+    }
+  ],
+  "produtosSemImagem": []
+}

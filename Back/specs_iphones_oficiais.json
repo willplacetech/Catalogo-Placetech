@@ -1,0 +1,283 @@
+[
+  {
+    "5g": false,
+    "bateria": "Até 17 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A13 Bionic",
+    "fonte": "https://www.apple.com/br/iphone/compare/?modelList=iphone-11,iphone-14,iphone-14-pro",
+    "modelo": "iPhone 11",
+    "tela": "6,1 polegadas Liquid Retina HD"
+  },
+  {
+    "5g": false,
+    "bateria": "Até 20 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A13 Bionic",
+    "fonte": "https://support.apple.com/en-us/111878",
+    "modelo": "iPhone 11 Pro Max",
+    "tela": "6,5 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 17 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A14 Bionic",
+    "fonte": "https://www.apple.com/br/iphone/compare/?modelList=iphone-12,iphone-13",
+    "modelo": "iPhone 12",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 17 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A14 Bionic",
+    "fonte": "https://support.apple.com/en-au/111875",
+    "modelo": "iPhone 12 Pro",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 20 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A14 Bionic",
+    "fonte": "https://support.apple.com/111874",
+    "modelo": "iPhone 12 Pro Max",
+    "tela": "6,7 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 19 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A15 Bionic",
+    "fonte": "https://support.apple.com/en-la/111872",
+    "modelo": "iPhone 13",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 17 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A15 Bionic",
+    "fonte": "https://www.apple.com/iphone/compare/?modelList=iphone-13,iphone-13-mini,iphone-12-pro-max",
+    "modelo": "iPhone 13 Mini",
+    "tela": "5,4 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 22 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A15 Bionic",
+    "fonte": "https://www.apple.com/br/iphone/compare/?modelList=iphone-13-pro,iphone-15-pro",
+    "modelo": "iPhone 13 Pro",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 28 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A15 Bionic",
+    "fonte": "https://www.apple.com/br/iphone/compare/?modelList=iphone-13-pro,iphone-15-pro",
+    "modelo": "iPhone 13 Pro Max",
+    "tela": "6,7 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 20 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A15 Bionic",
+    "fonte": "https://support.apple.com/pt-br/111850",
+    "modelo": "iPhone 14",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 26 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A15 Bionic",
+    "fonte": "https://support.apple.com/pt-br/111850",
+    "modelo": "iPhone 14 Plus",
+    "tela": "6,7 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 23 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A16 Bionic",
+    "fonte": "https://www.apple.com/br/iphone/compare/?modelList=iphone-13-pro,iphone-15-pro",
+    "modelo": "iPhone 14 Pro",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 29 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A16 Bionic",
+    "fonte": "https://www.apple.com/br/iphone/compare/?modelList=iphone-14-pro-max,iphone-15-pro",
+    "modelo": "iPhone 14 Pro Max",
+    "tela": "6,7 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 15 horas de reprodução de vídeo",
+    "camera": "12 MP",
+    "chip": "A15 Bionic",
+    "fonte": "https://support.apple.com/pt-br/111866",
+    "modelo": "iPhone SE 2022",
+    "tela": "4,7 polegadas Retina HD"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 20 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A16 Bionic",
+    "fonte": "https://support.apple.com/en-us/111831",
+    "modelo": "iPhone 15",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 26 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A16 Bionic",
+    "fonte": "https://support.apple.com/111830",
+    "modelo": "iPhone 15 Plus",
+    "tela": "6,7 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 23 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A17 Pro",
+    "fonte": "https://support.apple.com/en-us/111829",
+    "modelo": "iPhone 15 Pro",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 29 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A17 Pro",
+    "fonte": "https://support.apple.com/en-us/111828",
+    "modelo": "iPhone 15 Pro Max",
+    "tela": "6,7 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 22 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A18",
+    "fonte": "https://www.apple.com/br/iphone-16/specs/",
+    "modelo": "iPhone 16",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 27 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A18",
+    "fonte": "https://support.apple.com/en-euro/121030",
+    "modelo": "iPhone 16 Plus",
+    "tela": "6,7 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 27 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A18 Pro",
+    "fonte": "https://support.apple.com/en-in/121031",
+    "modelo": "iPhone 16 Pro",
+    "tela": "6,3 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 33 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A18 Pro",
+    "fonte": "https://support.apple.com/pt-br/121032",
+    "modelo": "iPhone 16 Pro Max",
+    "tela": "6,9 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 26 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A18",
+    "fonte": "https://support.apple.com/pt-br/122208",
+    "modelo": "iPhone 16e",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 30 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A19",
+    "fonte": "https://www.apple.com/br/iphone-17/specs/",
+    "modelo": "iPhone 17",
+    "tela": "6,3 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 27 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A19 Pro",
+    "fonte": "https://www.apple.com/br/iphone-air/specs/",
+    "modelo": "iPhone 17 Air",
+    "tela": "6,5 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 31 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A19 Pro",
+    "fonte": "https://support.apple.com/en-me/125090",
+    "modelo": "iPhone 17 Pro",
+    "observacao": "Bateria: a página BR (apple.com/br/iphone-17-pro) informa até 31h; a versão EUA/ME do suporte informa até 33h — provável diferença entre variantes de modelo (bandeja de SIM vs. só eSIM). Usado o valor BR.",
+    "tela": "6,3 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 37 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A19 Pro",
+    "fonte": "https://support.apple.com/pt-br/125091",
+    "modelo": "iPhone 17 Pro Max",
+    "tela": "6,9 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 26 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A19",
+    "fonte": "https://www.apple.com/br/iphone-17e/specs/",
+    "modelo": "iPhone 17e",
+    "tela": "6,1 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 34 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A20 Pro",
+    "fonte": "https://www.apple.com/br/iphone-18-pro/specs/",
+    "modelo": "iPhone 18 Pro",
+    "tela": "6,3 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 43 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A20 Pro",
+    "fonte": "https://www.apple.com/br/iphone-18-pro/specs/",
+    "modelo": "iPhone 18 Pro Max",
+    "tela": "6,9 polegadas Super Retina XDR"
+  },
+  {
+    "5g": true,
+    "bateria": "Até 44 horas de reprodução de vídeo",
+    "camera": "48 MP",
+    "chip": "A20 Pro",
+    "fonte": "https://www.apple.com/br/iphone-duo/specs/",
+    "modelo": "iPhone Duo",
+    "observacao": "Bateria: até 44h de reprodução de vídeo usando a tela externa; até 31h usando a tela interna. Primeiro iPhone dobrável, lançado em 09/09/2026.",
+    "tela": "7,6 polegadas Super Retina XDR dobrável (interna) / 5,4 polegadas (externa)"
+  }
+]

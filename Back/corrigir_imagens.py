@@ -1,4 +1,4 @@
-"""corrigir_imagens.py — corrige as imagens TROCadas no catálogo PlaceTech.
+"""corrigir_imagens_rodada3_garmin.py — RODADA 3 (GARMIN): corrige os 3 teclados que ficaram errados na rodada 1 e os 9 produtos do admin sem foto real (logo PlaceTech/Apple).
 
 Problema: a automação antiga (buscar_e_subir.py) associou imagens erradas a
 vários produtos — ex.: Forerunner 970 com foto de ferragens, Forerunner 165
@@ -22,8 +22,8 @@ O que este script faz (só para os produtos da lista ALVOS, abaixo):
      os IDs antigos vão para o relatório, para limpeza manual depois.
 
 Uso (na pasta Back, com o mesmo .env do buscar_e_subir.py):
-  python corrigir_imagens.py --dry-run   # só pesquisa e mostra o que trocaria
-  python corrigir_imagens.py             # faz a correção de verdade
+  python corrigir_imagens_rodada3_garmin.py --dry-run   # só pesquisa e mostra o que trocaria
+  python corrigir_imagens_rodada3_garmin.py             # faz a correção de verdade
 
 NÃO rode junto com o buscar_e_subir.py — os dois usam o mesmo Mongo, Drive
 e pasta temporária, e o DuckDuckGo bloqueia por rate-limit. Rode um por vez.
@@ -63,36 +63,46 @@ except ImportError:
 # tipo: palavra que desambigua a busca (ex.: Magic Mouse -> mouse, não o jogo)
 # ==================================================
 ALVOS = [
-    # Carrossel (10 erradas) + grade — iPhones com foto de Pro no modelo errado
-    {"nome": "iPhone 17E", "aliases": ["iphone 17e"], "tokens": ["17e"], "excluir": ["pro", "air", "plus", "max"], "tipo": "smartphone", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "iPhone 15", "aliases": ["iphone 15"], "tokens": ["iphone 15"], "excluir": ["pro", "plus", "max", "mini"], "tipo": "smartphone", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "iPhone 16 Plus", "aliases": ["iphone 16 plus"], "tokens": ["16 plus"], "excluir": ["pro", "max"], "tipo": "smartphone", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "iPhone 17", "aliases": ["iphone 17"], "tokens": ["iphone 17"], "excluir": ["pro", "air", "plus", "max", "17e", "mini"], "tipo": "smartphone", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "iPhone 17 Air", "aliases": ["iphone 17 air"], "tokens": ["17 air"], "excluir": ["pro", "plus", "max"], "tipo": "smartphone", "marca": "Apple", "site_oficial": "apple.com"},
-    # Apple Watch com logo da Apple / imagem errada
-    {"nome": "Apple Watch SE 3", "aliases": ["apple watch se 3"], "tokens": ["se 3"], "excluir": ["se 2", "ultra", "series"], "tipo": "smartwatch", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Apple Watch SE 2", "aliases": ["apple watch se 2"], "tokens": ["se 2"], "excluir": ["se 3", "ultra", "series"], "tipo": "smartwatch", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Apple Watch Series 11", "aliases": ["apple watch series 11", "apple watch s11"], "tokens": ["series 11", "s11"], "excluir": ["se", "ultra"], "tipo": "smartwatch", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Apple Watch Series 9", "aliases": ["apple watch series 9", "apple watch s9"], "tokens": ["series 9", "s9"], "excluir": ["se", "ultra"], "tipo": "smartwatch", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Apple Watch Ultra 3", "aliases": ["apple watch ultra 3"], "tokens": ["ultra 3"], "excluir": ["se", "series"], "tipo": "smartwatch", "marca": "Apple", "site_oficial": "apple.com"},
-    # Acessórios Apple com imagem errada (Magic: The Gathering, logo, estojo errado)
-    {"nome": "Apple Pencil", "aliases": ["apple pencil"], "tokens": ["apple pencil"], "excluir": [], "tipo": "pencil caneta", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Magic Mouse 2", "aliases": ["magic mouse 2"], "tokens": ["magic mouse 2", "magic mouse"], "excluir": ["trackpad", "keyboard", "teclado"], "tipo": "mouse", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Magic Mouse 3", "aliases": ["magic mouse 3"], "tokens": ["magic mouse 3", "magic mouse"], "excluir": ["trackpad", "keyboard", "teclado"], "tipo": "mouse", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Magic Trackpad", "aliases": ["magic trackpad"], "tokens": ["magic trackpad"], "excluir": ["mouse", "keyboard", "teclado"], "tipo": "trackpad", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Magic Keyboard", "aliases": ["magic keyboard"], "tokens": ["magic keyboard"], "excluir": ["mouse", "trackpad"], "tipo": "teclado", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "AirPods Max", "aliases": ["airpods max"], "tokens": ["airpods max"], "excluir": ["pro", "case", "estojo"], "tipo": "fone headphone", "marca": "Apple", "site_oficial": "apple.com"},
-    # Mac mini com foto de homem / mapa antigo
-    {"nome": "Mac mini M2", "aliases": ["mac mini m2"], "tokens": ["mac mini m2"], "excluir": ["m4"], "tipo": "computador mini pc", "marca": "Apple", "site_oficial": "apple.com"},
-    {"nome": "Mac mini M4", "aliases": ["mac mini m4"], "tokens": ["mac mini m4"], "excluir": ["m2"], "tipo": "computador mini pc", "marca": "Apple", "site_oficial": "apple.com"},
-    # Garmin com conteúdo alheio (ferragens, comida, agenda, print de Settings, convite)
-    {"nome": "Garmin Forerunner 970", "aliases": ["forerunner 970"], "tokens": ["forerunner 970", "970"], "excluir": [], "tipo": "smartwatch relógio corrida", "marca": "Garmin", "site_oficial": "garmin.com"},
-    {"nome": "Garmin Forerunner 965", "aliases": ["forerunner 965"], "tokens": ["forerunner 965", "965"], "excluir": [], "tipo": "smartwatch relógio corrida", "marca": "Garmin", "site_oficial": "garmin.com"},
-    {"nome": "Garmin Forerunner 165", "aliases": ["forerunner 165"], "tokens": ["forerunner 165", "165"], "excluir": [], "tipo": "smartwatch relógio corrida", "marca": "Garmin", "site_oficial": "garmin.com"},
-    {"nome": "Garmin Forerunner 170", "aliases": ["forerunner 170"], "tokens": ["forerunner 170", "170"], "excluir": [], "tipo": "smartwatch relógio corrida", "marca": "Garmin", "site_oficial": "garmin.com"},
-    {"nome": "Garmin Forerunner 570", "aliases": ["forerunner 570"], "tokens": ["forerunner 570", "570"], "excluir": [], "tipo": "smartwatch relógio corrida", "marca": "Garmin", "site_oficial": "garmin.com"},
-    {"nome": "Garmin Vivoactive 5", "aliases": ["vivoactive 5"], "tokens": ["vivoactive 5"], "excluir": [], "tipo": "smartwatch relógio", "marca": "Garmin", "site_oficial": "garmin.com"},
-    {"nome": "Garmin Vivoactive 6", "aliases": ["vivoactive 6"], "tokens": ["vivoactive 6"], "excluir": [], "tipo": "smartwatch relógio", "marca": "Garmin", "site_oficial": "garmin.com"},
+    {"nome": 'Approach J1', "aliases": ['Garmin Approach J1'], "tokens": ['garmin approach j1'], "excluir": [], "tipo": 'gps golfe', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'CIRQA Smart Band', "aliases": ['Garmin CIRQA Smart Band'], "tokens": ['garmin cirqa smart band'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Edge 1050', "aliases": ['Garmin Edge 1050'], "tokens": ['garmin edge 1050'], "excluir": [], "tipo": 'ciclocomputador', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Edge 540 GPS Bike Computer', "aliases": ['Garmin Edge 540 GPS Bike Computer'], "tokens": ['garmin edge 540 gps bike computer'], "excluir": [], "tipo": 'ciclocomputador', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Edge 850', "aliases": ['Garmin Edge 850'], "tokens": ['garmin edge 850'], "excluir": [], "tipo": 'ciclocomputador', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Fenix 8 Amoled', "aliases": ['Garmin Fenix 8 Amoled'], "tokens": ['garmin fenix 8 amoled'], "excluir": ['sapphire'], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Fenix 8 Amoled Sapphire', "aliases": ['Garmin Fenix 8 Amoled Sapphire'], "tokens": ['garmin fenix 8 amoled sapphire'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Fenix 8 Solar Sapphire', "aliases": ['Garmin Fenix 8 Solar Sapphire'], "tokens": ['garmin fenix 8 solar sapphire'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Fenix 9 AMOLED Sapphire Titanium', "aliases": ['Garmin Fenix 9 AMOLED Sapphire Titanium'], "tokens": ['garmin fenix 9 amoled sapphire titanium'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Fenix 9 Pro Solar', "aliases": ['GARMIN Fenix 9 Pro Solar'], "tokens": ['garmin fenix 9 pro solar'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Forerunner 265', "aliases": ['Garmin Forerunner 265'], "tokens": ['garmin forerunner 265'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Forerunner 265S', "aliases": ['Garmin Forerunner 265S'], "tokens": ['garmin forerunner 265s'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Forerunner 55', "aliases": ['Garmin Forerunner 55'], "tokens": ['garmin forerunner 55'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Forerunner 70', "aliases": ['Garmin Forerunner 70'], "tokens": ['garmin forerunner 70'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'FR 570', "aliases": ['Garmin FR 570'], "tokens": ['garmin fr 570'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'GPS Alpha 300', "aliases": ['Garmin GPS Alpha 300'], "tokens": ['garmin gps alpha 300'], "excluir": [], "tipo": 'gps', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'GPS Edge 840', "aliases": ['Garmin GPS Edge 840'], "tokens": ['garmin gps edge 840'], "excluir": ['solar'], "tipo": 'ciclocomputador', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'GPS Edge 840 Solar', "aliases": ['Garmin GPS Edge 840 Solar'], "tokens": ['garmin gps edge 840 solar'], "excluir": [], "tipo": 'ciclocomputador', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'GPS Etrex 22X', "aliases": ['Garmin GPS Etrex 22X'], "tokens": ['garmin gps etrex 22x'], "excluir": [], "tipo": 'gps', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Gps Etrex Solar', "aliases": ['Gps Garmin Etrex Solar'], "tokens": ['garmin gps etrex solar'], "excluir": [], "tipo": 'gps', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'GPS MAP 66i', "aliases": ['Garmin GPS MAP 66i'], "tokens": ['garmin gps map 66i'], "excluir": [], "tipo": 'gps', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'GPS Striker Vivid 7cv GT20', "aliases": ['Garmin GPS Striker Vivid 7cv GT20'], "tokens": ['garmin gps striker vivid 7cv gt20'], "excluir": [], "tipo": 'gps', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'HRM 200', "aliases": ['Garmin HRM 200'], "tokens": ['garmin hrm 200'], "excluir": [], "tipo": 'sensor frequencia cardiaca', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'HRM 600', "aliases": ['Garmin HRM 600'], "tokens": ['garmin hrm 600'], "excluir": [], "tipo": 'sensor frequencia cardiaca', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Instinct 2 Solar', "aliases": ['Garmin Instinct 2 Solar'], "tokens": ['garmin instinct 2 solar'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Instinct 2X Solar', "aliases": ['Garmin Instinct 2X Solar'], "tokens": ['garmin instinct 2x solar'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Instinct 3 Amoled', "aliases": ['Garmin Instinct 3 Amoled'], "tokens": ['garmin instinct 3 amoled'], "excluir": ['tactical'], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Instinct 3 AMOLED Tactical', "aliases": ['Garmin Instinct 3 AMOLED Tactical'], "tokens": ['garmin instinct 3 amoled tactical'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Instinct 3 Solar', "aliases": ['Garmin Instinct 3 Solar'], "tokens": ['garmin instinct 3 solar'], "excluir": ['tactical'], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Instinct 3 Solar Tactical', "aliases": ['Garmin Instinct 3 Solar Tactical'], "tokens": ['garmin instinct 3 solar tactical'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Instinct E', "aliases": ['Garmin Instinct E'], "tokens": ['garmin instinct e'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Lily 2', "aliases": ['Garmin Lily 2'], "tokens": ['garmin lily 2'], "excluir": ['classic'], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Lily 2 Classic', "aliases": ['Garmin Lily 2 Classic'], "tokens": ['garmin lily 2 classic'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Monitor de Sono', "aliases": ['Garmin Monitor de Sono'], "tokens": ['garmin monitor de sono'], "excluir": [], "tipo": 'monitor sono', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Relógio Venu Sq 2', "aliases": ['Garmin Relógio Venu Sq 2'], "tokens": ['garmin relogio venu sq 2'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Sonar Striker Cast', "aliases": ['Sonar Striker Cast Garmin'], "tokens": ['garmin sonar striker cast'], "excluir": [], "tipo": 'gps', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Varia RTL515', "aliases": ['Garmin Varia RTL515'], "tokens": ['garmin varia rtl515'], "excluir": [], "tipo": 'radar bicicleta', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Venu 3', "aliases": ['Garmin Venu 3'], "tokens": ['garmin venu 3'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Venu 3s', "aliases": ['Garmin Venu 3s'], "tokens": ['garmin venu 3s'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
+    {"nome": 'Venu 4', "aliases": ['Garmin Venu 4'], "tokens": ['garmin venu 4'], "excluir": [], "tipo": 'smartwatch', "marca": 'Garmin', "site_oficial": 'garmin.com'},
 ]
 
 # Termos que denunciam resultado errado — se aparecer no título/origem, descarta.
@@ -104,6 +114,10 @@ BLOCKLIST = [
     "ferragem", "fita isolante", "parafuso", "bucha",
     "settings", "configurações", "configuracoes",
     "mapa antigo", "mapa", "the gathering",
+    # rodada 2: o que vazou no filtro da rodada 1
+    "gamer", "rgb", "mecânico", "mecanico",
+    "diagrama", "layout de teclado", "teclas de função", "teclas de funcao",
+    "keyboard layout",
 ]
 
 # ==================================================
@@ -117,7 +131,7 @@ load_dotenv(PASTA_SCRIPT / ".env")
 
 PASTA_TEMP = PASTA_RAIZ / "temp-imagens"
 PASTA_TEMP.mkdir(exist_ok=True)
-RELATORIO = PASTA_SCRIPT / "relatorio-correcao-imagens.json"
+RELATORIO = PASTA_SCRIPT / "relatorio-correcao-imagens-rodada3-garmin.json"
 
 MONGODB_URI = os.getenv("MONGODB_URI")
 GDRIVE_ROOT_ID = os.getenv("GDRIVE_ROOT_FOLDER_ID")
@@ -172,7 +186,7 @@ def conectar_drive():
 # ==================================================
 # BUSCA COM FILTRO DE RELEVÂNCIA
 # ==================================================
-def _executar_ddgs_filtrado(ddgs, query, tokens, limite=8, tentativas=3):
+def _executar_ddgs_filtrado(ddgs, query, tokens, excluir=None, limite=8, tentativas=3):
     """Busca no DDG e devolve SÓ resultados que passam no filtro:
     - título ou origem contém um dos tokens do modelo; e
     - título/origem NÃO contém nenhum termo da BLOCKLIST.
@@ -183,7 +197,11 @@ def _executar_ddgs_filtrado(ddgs, query, tokens, limite=8, tentativas=3):
             bons = []
             for r in resultados:
                 texto = normalizar(f"{r.get('title', '')} {r.get('url', '')} {r.get('source', '')}")
-                if not any(normalizar(t) in texto for t in tokens):
+                palavras = set(texto.split())
+                if not any(set(normalizar(t).split()) <= palavras for t in tokens):
+                    continue
+                titulo = normalizar(r.get("title", ""))
+                if excluir and any(re.search(rf"\b{re.escape(normalizar(ex))}\b", titulo) for ex in excluir):
                     continue
                 if any(normalizar(b) in texto for b in BLOCKLIST):
                     continue
@@ -287,7 +305,7 @@ def casar_alvo(nome_banco, alvo):
 
 def encontrar_produtos(produtos, alvo):
     """Devolve os documentos do banco que casam com o alvo."""
-    todos = list(produtos.find({}, {"nome": 1, "marca": 1, "modelo": 1}))
+    todos = list(produtos.find({}, {"nome": 1, "marca": 1, "modelo": 1, "imagem": 1, "galeria": 1, "variants": 1}))
     return [p for p in todos if casar_alvo(f"{p.get('marca', '')} {p.get('nome', '')} {p.get('modelo', '')}", alvo)]
 
 
@@ -310,6 +328,26 @@ def processar_correcao(produtos, drive, ddgs, dry_run=False):
             relatorio.append(entrada)
             total_sem_banco += 1
             continue
+        # Retomada: pula docs cuja imagem+galeria+variantes já estão em Drive/Cloudinary
+        def _ja_corrigido(doc):
+            if not (eh_drive(doc.get("imagem")) or eh_cloudinary(doc.get("imagem"))):
+                return False
+            for u in (doc.get("galeria") or []):
+                if u and not (eh_drive(u) or eh_cloudinary(u)):
+                    return False
+            for v in (doc.get("variants") or []):
+                for u in (v.get("imagens") or []):
+                    if u and not (eh_drive(u) or eh_cloudinary(u)):
+                        return False
+            return True
+
+        docs = [d for d in docs if not _ja_corrigido(d)]
+        if not docs:
+            print("   ⏭ Imagem principal, galeria e variantes já em Drive/Cloudinary — já corrigido, pulando")
+            entrada["status"] = "ja_corrigido"
+            relatorio.append(entrada)
+            total_pulado += 1
+            continue
         entrada["docs_banco"] = [str(d.get("nome")) for d in docs]
         print(f"   🗄 Documentos no banco: {entrada['docs_banco']}")
 
@@ -321,7 +359,7 @@ def processar_correcao(produtos, drive, ddgs, dry_run=False):
             if len(achados) >= 3:
                 break
             print(f"   🔎 Tentando [{fonte}]: {query}")
-            resultados, limitado = _executar_ddgs_filtrado(ddgs, query, alvo["tokens"], limite=8)
+            resultados, limitado = _executar_ddgs_filtrado(ddgs, query, alvo["tokens"], alvo.get("excluir") or [], limite=8)
             pegou_ratelimit = pegou_ratelimit or limitado
             for r in resultados:
                 if len(achados) >= 3:
@@ -453,7 +491,7 @@ def main():
     args = parser.parse_args()
 
     print("=" * 60)
-    print("🔧 CORREÇÃO DE IMAGENS TROCADAS" + (" (DRY-RUN)" if args.dry_run else ""))
+    print("🔧 RODADA 3 — GARMIN — IMAGENS MORTAS (SUPABASE/IFONTE)" + (" (DRY-RUN)" if args.dry_run else ""))
     print(f"Alvos: {len(ALVOS)} produtos")
     print("=" * 60)
 

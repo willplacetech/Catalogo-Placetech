@@ -1,0 +1,2184 @@
+{
+  "rodada": "4b-cores-3fotos",
+  "data": "2026-12-10",
+  "itens": [
+    {
+      "produto": "Magic Keyboard iPad 7ª/8ª/9ª/Air 3/Pro 3",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://www.apple.com/v/ipad-keyboards/q/images/overview/selector/selector_magic_keyboard__b54m394fa2b6_large.jpg"
+        ],
+        "preto": [
+          "https://d3gqasl9vmjfd8.cloudfront.net/e2879877-eb57-40b0-a20a-77b71cff265a.png"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf4ad",
+      "cores": [
+        "preto"
+      ],
+      "cores_no_banco": [
+        "Preto"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=19mMQv63azh9_bOx04Ke4lwHowCgahX7S&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1nQxW-qNKhqAIQu5NZWXWxIETQUVHJwZe&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1dQgLmxfEtah2qSS_5TaqdcSzeWDcd_nr&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1gtve94QeU60apOY2L1N8KWZmlPhSSK5g&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1dQgLmxfEtah2qSS_5TaqdcSzeWDcd_nr&sz=w1200"
+        ],
+        "preto": [
+          "https://drive.google.com/thumbnail?id=1gtve94QeU60apOY2L1N8KWZmlPhSSK5g&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 1,
+        "preto": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "branco",
+        "preto"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Magic Keyboard iPad Pro 12,9 (2021) A2480",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://d3gqasl9vmjfd8.cloudfront.net/7d7f36eb-123d-4f08-9ab9-b72a758a3376.jpg"
+        ],
+        "preto": [
+          "https://d3gqasl9vmjfd8.cloudfront.net/db71deb4-dc5d-4e3e-bba6-f3fb4dc91ecf.jpg"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf4a9",
+      "cores": [
+        "preto"
+      ],
+      "cores_no_banco": [
+        "Preto"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1IN7ze8Qnw9d8n3Nd05XE-SW8a2DCbtea&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1pGBWnatTypqTmb32xz86QSA6KJYPfsSV&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1G-ADTJE9GX0hyxlLfXN77vmQSTm9AtvK&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1BX4kq8yD49uz120gw3-Jt_XPjoANMlTu&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1G-ADTJE9GX0hyxlLfXN77vmQSTm9AtvK&sz=w1200"
+        ],
+        "preto": [
+          "https://drive.google.com/thumbnail?id=1BX4kq8yD49uz120gw3-Jt_XPjoANMlTu&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 1,
+        "preto": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "branco",
+        "preto"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Magic Keyboard com Touch ID para modelos de Mac (USB-C)",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6276/6276711_sd.jpg"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf495",
+      "cores": [
+        "branco"
+      ],
+      "cores_no_banco": [
+        "Branco"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1k6dJoDuc26eN3k5xcUgqiUONxUaLP1bF&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1g1YUfS-IgoJbKRqhFjwdtJ6sBzR3MEzO&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1g1YUfS-IgoJbKRqhFjwdtJ6sBzR3MEzO&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "branco"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Magic Keyboard para iPad Pro de 13 polegadas (M5)",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://content.abt.com/image.php/abcac56056a0b1f5e5bb9d7c45228c01?image=/images/products/BDP_Images/apple-case-MWR43LLA-front-view.jpg&ck=2&width=1000&height=1000&canvas"
+        ],
+        "preto": [
+          "https://d3gqasl9vmjfd8.cloudfront.net/38169463-7226-4b55-903d-ba729fb96030.png"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf491",
+      "cores": [
+        "branco"
+      ],
+      "cores_no_banco": [
+        "Branco"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1OY6gGYDmCs-snP8uN-YxyUUPFELO8dev&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1oYrpP1ocgDh5vNJhdB02Ki9153AN25Wo&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1G6tiej60TP7e4J9SCF-BKEY80LHFfr2y&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1VtWb-s09r8ExQP-_aa1on-WX9S3331ux&sz=w1200",
+        "https://drive.google.com/thumbnail?id=169rKge_vms0w_55vE0tYcYZvKAb9BUHn&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1G6tiej60TP7e4J9SCF-BKEY80LHFfr2y&sz=w1200"
+        ],
+        "preto": [
+          "https://drive.google.com/thumbnail?id=1VtWb-s09r8ExQP-_aa1on-WX9S3331ux&sz=w1200",
+          "https://drive.google.com/thumbnail?id=169rKge_vms0w_55vE0tYcYZvKAb9BUHn&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 1,
+        "preto": 2
+      },
+      "cores_com_menos_de_3_fotos": [
+        "branco",
+        "preto"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Magic Keyboard para iPad Pro de 11 polegadas (M5)",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://content.abt.com/image.php/223172c86c8060caee8719e586247481?image=/images/products/BDP_Images/apple-case-MWR03LLA-front-view.jpg&ck=2&width=1000&height=1000&canvas"
+        ],
+        "preto": [
+          "https://content.abt.com/image.php/456cea2b3d9c8b32a27df34167dcfc61?image=/images/products/BDP_Images/apple-case-MWR23LLA-front-view.jpg&ck=2&width=1000&height=1000&canvas"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf48f",
+      "cores": [
+        "preto"
+      ],
+      "cores_no_banco": [
+        "Preto"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1JDmpChxhe5OznNjW7cI9brKNgME4yJJZ&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1oYYK5ImrzNrbtbaawQ7EPRZrLwajh1mp&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1SFMhZT5zLnpxjQ6TonbfH_a-t1rWAl4e&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1SGqcJaffk-Qpb1X31KIDilps2R2auHgQ&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1ShmshYqqiYKaXWhXpYK54m8cPWN9SolT&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1ukwcCY5ASCwU8Te3RtdEtdRC9GRjvslM&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1SFMhZT5zLnpxjQ6TonbfH_a-t1rWAl4e&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1SGqcJaffk-Qpb1X31KIDilps2R2auHgQ&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1ShmshYqqiYKaXWhXpYK54m8cPWN9SolT&sz=w1200"
+        ],
+        "preto": [
+          "https://drive.google.com/thumbnail?id=1ukwcCY5ASCwU8Te3RtdEtdRC9GRjvslM&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 3,
+        "preto": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "preto"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Magic Keyboard para iPad Pro de 13 polegadas (M4)",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://content.abt.com/image.php/abcac56056a0b1f5e5bb9d7c45228c01?image=/images/products/BDP_Images/apple-case-MWR43LLA-front-view.jpg&ck=2&width=1000&height=1000&canvas"
+        ],
+        "preto": [
+          "https://d3gqasl9vmjfd8.cloudfront.net/38169463-7226-4b55-903d-ba729fb96030.png"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf48a",
+      "cores": [
+        "branco"
+      ],
+      "cores_no_banco": [
+        "Branco"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1U3yORrQfOpbQmB26M3ZNyzLaP9yrhmCR&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1gg2qzn-nkBIEuDq-Yzc4mYF7N3pYCJwz&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1QjnW7F0GM2zt-gGo8a4uz7-MK_GnaOyS&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1Ak9wWV5w5rnYgjxwygbXQ7DQDxDFWXYA&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1QjnW7F0GM2zt-gGo8a4uz7-MK_GnaOyS&sz=w1200"
+        ],
+        "preto": [
+          "https://drive.google.com/thumbnail?id=1Ak9wWV5w5rnYgjxwygbXQ7DQDxDFWXYA&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 1,
+        "preto": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "branco",
+        "preto"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Magic Keyboard iPad Air 13\"",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://content.abt.com/image.php/ee84d5f4ee118341a0d6732f190988b8?image=/images/products/BDP_Images/apple-magic-keyboard-MDFW4LLA.jpg&ck=2&width=1000&height=1000&canvas"
+        ],
+        "preto": [
+          "https://content.abt.com/image.php/576b83c14ea7aaf8c04be82431fb149a?image=/images/products/BDP_Images/apple-keyboard-case-MGYY4LLA-front.jpg&ck=2&width=1000&height=1000&canvas"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf488",
+      "cores": [
+        "preto"
+      ],
+      "cores_no_banco": [
+        "Preto"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1BDY4jJAPimvpA2D00q_Y0d4jzoJQBkPt&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1dyBOa2SWr3YwVJBRx36XOUI2xd8_Z1On&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1k1VHfYZyRfbYSz-zNvNF5ve_wKhWpwUx&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1HCrXiae6MuaEbOMP_bq4CPaAV2fzpC2C&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1bxy4v3UBOcwwOnBJWgBz1rVsPtty3g7S&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1My9jMMamfQAAwDzQDip3f3ASCy0ivQCp&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1k1VHfYZyRfbYSz-zNvNF5ve_wKhWpwUx&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1HCrXiae6MuaEbOMP_bq4CPaAV2fzpC2C&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1bxy4v3UBOcwwOnBJWgBz1rVsPtty3g7S&sz=w1200"
+        ],
+        "preto": [
+          "https://drive.google.com/thumbnail?id=1My9jMMamfQAAwDzQDip3f3ASCy0ivQCp&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 3,
+        "preto": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "preto"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Magic Keyboard iPad Air 11\"",
+      "origem": "manual_3d",
+      "fotos_por_cor": {
+        "branco": [
+          "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6589/6589023_sd.jpg"
+        ],
+        "preto": [
+          "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6556/6556933_sd.jpg"
+        ]
+      },
+      "id": "6b1086025c78bbba6e8cf485",
+      "cores": [
+        "preto",
+        "branco"
+      ],
+      "cores_no_banco": [
+        "Black",
+        "Branco"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=17943nV2c7vNphG8m2EYg41GP75wSHTRy&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1g6-DQ9ILTMsQt29CxCxhwuqQ0RApPxMk&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1BU7ksaAwTtjOdrRJ9ApBf9PH3-v3vyo2&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1duKx3iQcRrdktFnJyiJ86VswS6nfbxY7&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "branco": [
+          "https://drive.google.com/thumbnail?id=1BU7ksaAwTtjOdrRJ9ApBf9PH3-v3vyo2&sz=w1200"
+        ],
+        "preto": [
+          "https://drive.google.com/thumbnail?id=1duKx3iQcRrdktFnJyiJ86VswS6nfbxY7&sz=w1200"
+        ]
+      },
+      "cores_sem_foto": [],
+      "variants_sem_foto": [],
+      "falhas_download": {},
+      "cores_corrigidas": [
+        "branco",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "branco": 1,
+        "preto": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "branco",
+        "preto"
+      ],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "iPhone 18 Pro",
+      "origem": "manual_3d",
+      "id": "6b0f2ef1f0e1bbd9e8d0bd99",
+      "fotos_vermelho": [
+        "https://cdn.shopify.com/s/files/1/0641/9388/8321/files/50100751_1093418.png?v=1789006711&width=600&height=720&crop=center"
+      ],
+      "status": "corrigido",
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1NxJBw61sRVM1uz4CH-5olMcHaE36zY4F&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1nyJnUUOJYKM5oHEaVAyRCUMnUBrCSQdy&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1rTiwwTZoHRQVvrWWfB7Ht8ROzU8mgqkA&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1xjadEKF6QU3CpD_CgT8Emw6IAr6SLWtb&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=11fLQ79MblC0LZUSNVStayFPY4Dw5dFTR&sz=w1200"
+      ],
+      "url_vermelha": "https://drive.google.com/thumbnail?id=11fLQ79MblC0LZUSNVStayFPY4Dw5dFTR&sz=w1200",
+      "urls_vermelhas": [
+        "https://drive.google.com/thumbnail?id=11fLQ79MblC0LZUSNVStayFPY4Dw5dFTR&sz=w1200"
+      ],
+      "fotos_vermelho_baixadas": 1,
+      "url_azul_mantida": "https://drive.google.com/thumbnail?id=1rTiwwTZoHRQVvrWWfB7Ht8ROzU8mgqkA&sz=w1200",
+      "urls_removidas_da_galeria": [
+        "https://drive.google.com/thumbnail?id=1xjadEKF6QU3CpD_CgT8Emw6IAr6SLWtb&sz=w1200"
+      ],
+      "imagem_antiga_variante_vermelho": [
+        "https://drive.google.com/thumbnail?id=1xjadEKF6QU3CpD_CgT8Emw6IAr6SLWtb&sz=w1200"
+      ],
+      "cores_corrigidas": [
+        "vermelho"
+      ],
+      "cores_sem_foto": [],
+      "variantes_ocultas": [],
+      "fotos_por_cor_qtd": {
+        "vermelho": 1
+      },
+      "cores_com_menos_de_3_fotos": [
+        "vermelho"
+      ],
+      "oculto": false,
+      "motivo_oculto": null
+    },
+    {
+      "produto": "Xiaomi Poco X8s 12RAM",
+      "id": "6b09881e825d3f337006cfa9",
+      "marca": "Xiaomi",
+      "origem": "descoberta",
+      "cores": [
+        "azul",
+        "preto"
+      ],
+      "status": "ja_oculto",
+      "oculto": true,
+      "motivo_oculto": "já estava com disponivel=false (ocultado antes — não tocado)"
+    },
+    {
+      "produto": "Xiaomi Poco X8s 8RAM",
+      "id": "6b098823825d3f337006cfbe",
+      "marca": "Xiaomi",
+      "origem": "descoberta",
+      "cores": [
+        "azul",
+        "branco"
+      ],
+      "status": "ja_oculto",
+      "oculto": true,
+      "motivo_oculto": "já estava com disponivel=false (ocultado antes — não tocado)"
+    },
+    {
+      "produto": "Xiaomi Smart Pen P/ Redmi Pad Pro",
+      "id": "6b0f2ef1f0e1bbd9e8d0bd8f",
+      "marca": "Xiaomi",
+      "origem": "descoberta",
+      "cores": [
+        "padrao"
+      ],
+      "status": "ja_oculto",
+      "oculto": true,
+      "motivo_oculto": "já estava com disponivel=false (ocultado antes — não tocado)"
+    },
+    {
+      "produto": "Xiaomi Smart Pen P/ Redmi Pad SE",
+      "id": "6b0f2ef1f0e1bbd9e8d0bd91",
+      "marca": "Xiaomi",
+      "origem": "descoberta",
+      "cores": [
+        "padrao"
+      ],
+      "status": "ja_oculto",
+      "oculto": true,
+      "motivo_oculto": "já estava com disponivel=false (ocultado antes — não tocado)"
+    },
+    {
+      "produto": "Sonar Striker Cast Garmin",
+      "id": "6b1086025c78bbba6e8cf4a7",
+      "marca": "Garmin",
+      "origem": "descoberta",
+      "cores": [
+        "padrao"
+      ],
+      "status": "ja_oculto",
+      "oculto": true,
+      "motivo_oculto": "já estava com disponivel=false (ocultado antes — não tocado)"
+    },
+    {
+      "produto": "Garmin Fenix 9 AMOLED Sapphire Titanium",
+      "id": "6b1086035c78bbba6e8cf4d7",
+      "marca": "Garmin",
+      "origem": "descoberta",
+      "cores": [
+        "titanio"
+      ],
+      "status": "ja_oculto",
+      "oculto": true,
+      "motivo_oculto": "já estava com disponivel=false (ocultado antes — não tocado)"
+    },
+    {
+      "produto": "AirPods 2",
+      "id": "6b09ebe4026582b7179d055b",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=10jNi8pl9bUmWKsfSvIox5wj6BLjpgnly&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods 3",
+      "id": "6b0989df6f6b2afe1e6c33f7",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=11O9JpNZC8no6NRLIGaxyMxn8bDO2V7qR&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods 4",
+      "id": "6b0989de6f6b2afe1e6c33f5",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1O3po6s4Q66BlC-wh7SKkCCib3EIeKuSL&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods 4 com Cancelamento Ativo de Ruído",
+      "id": "6b0989db6f6b2afe1e6c33f1",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1cp4sA5Uu97XGoVEUWxnBm8wPoR8OEMkR&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods 5",
+      "id": "6b0f2ef1f0e1bbd9e8d0bda5",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão",
+        "Branco"
+      ],
+      "cores_no_banco": [
+        "Padrão",
+        "Branco"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1AjhPPeit7No-A3E7H3JA1bvO5InjzPOf&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "branco",
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Branco",
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": [],
+        "Branco": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods 5 w/ Charger Wireless",
+      "id": "6b0989da6f6b2afe1e6c33ef",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1AjhPPeit7No-A3E7H3JA1bvO5InjzPOf&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods Max 1 Lighting",
+      "id": "6b0989ca6f6b2afe1e6c33b7",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1lWYRFfQo64d58J7cDaHzEuLOubb_qxwN&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods Max 1 USB-C",
+      "id": "6b0f2ef1f0e1bbd9e8d0bdad",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Estelar",
+        "Meia - noite"
+      ],
+      "cores_no_banco": [
+        "Estelar",
+        "Meia - noite"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1lWYRFfQo64d58J7cDaHzEuLOubb_qxwN&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "estelar",
+        "meia noite"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Estelar",
+        "Meia - noite"
+      ],
+      "fontes_por_cor": {
+        "Estelar": [],
+        "Meia - noite": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods Max 2 USB-C",
+      "id": "6b0989cb6f6b2afe1e6c33b9",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Branco Estelar",
+        "Roxo"
+      ],
+      "cores_no_banco": [
+        "Branco Estelar",
+        "Roxo"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1lWYRFfQo64d58J7cDaHzEuLOubb_qxwN&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "branco",
+        "roxo"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Branco Estelar",
+        "Roxo"
+      ],
+      "fontes_por_cor": {
+        "Branco Estelar": [],
+        "Roxo": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods Pro 1",
+      "id": "6b09ebe2026582b7179d0559",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1Jvu0fbSf83bCR0OvNsgMlN3ygoSrvG85&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods Pro 2",
+      "id": "6b09ebdf026582b7179d0555",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1ioqU0AlRXLEgwl5ZJbw2feeKVP9iSRx_&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirPods Pro 3",
+      "id": "6b0989d86f6b2afe1e6c33e7",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1wbvrGo08ZIjml4PBBlaUE1RKGuGEK1RV&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Airtag (1st generation) com 1 peça",
+      "id": "6b0989e36f6b2afe1e6c3403",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1xV9pzmjQ33I-VkTX-HLA_MzBTqxehDxm&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Airtag (1st generation) com 4 peças",
+      "id": "6b0989e16f6b2afe1e6c33ff",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=11BcQZCBZiuguk77rspEkzHFW3iUaXzPM&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirTag (2nd generation) 1 peça",
+      "id": "6b0989e46f6b2afe1e6c3405",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1LNN3dn5Mte9xkMvgChVaxxd0Bfzb3qF3&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "AirTag (2nd generation) 4 peças",
+      "id": "6b0989e06f6b2afe1e6c33f9",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1r5OJic9JERCZpllT-SY059eFslEA4Q_o&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Mac Studio M4 Max 36RAM",
+      "id": "6b09eba4026582b7179d0545",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1S6tcxmQxfvHIP-6BYw5EAKGVOSz1f8G_&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Pencil (1ª geração)",
+      "id": "6b0989e06f6b2afe1e6c33fb",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1zyj-t4MLD_1hAN8RLnCxRgINTkaU80_6&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Pencil (2ª geração)",
+      "id": "6b0989e16f6b2afe1e6c33fd",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1zyj-t4MLD_1hAN8RLnCxRgINTkaU80_6&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Pencil Pro",
+      "id": "6b1086025c78bbba6e8cf4c3",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1zyj-t4MLD_1hAN8RLnCxRgINTkaU80_6&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Pencil (USB C)",
+      "id": "6b0989e26f6b2afe1e6c3401",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1zyj-t4MLD_1hAN8RLnCxRgINTkaU80_6&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S10 (WIFI)",
+      "id": "6b0989d36f6b2afe1e6c33db",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Ouro rosa"
+      ],
+      "cores_no_banco": [
+        "Ouro rosa"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1XX6bhB5Qw9R2CO0jhtFOrWjpwWd30daz&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "ouro"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Ouro rosa"
+      ],
+      "fontes_por_cor": {
+        "Ouro rosa": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S11 (42mm, WIFI)",
+      "id": "6b0989c86f6b2afe1e6c33b5",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Preto brilhante"
+      ],
+      "cores_no_banco": [
+        "Preto brilhante"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1lxbItq_WyJNJevOkBAP7JP2J82o3qx49&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Preto brilhante"
+      ],
+      "fontes_por_cor": {
+        "Preto brilhante": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S11 (WIFI)",
+      "id": "6b0989cd6f6b2afe1e6c33c5",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Ouro rosa"
+      ],
+      "cores_no_banco": [
+        "Ouro rosa"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1lxbItq_WyJNJevOkBAP7JP2J82o3qx49&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "ouro"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Ouro rosa"
+      ],
+      "fontes_por_cor": {
+        "Ouro rosa": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S12 Aluminio (WIFI)",
+      "id": "6b0f2ef1f0e1bbd9e8d0bd9c",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Dourado",
+        "Preto"
+      ],
+      "cores_no_banco": [
+        "Dourado",
+        "Preto"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=10xostqT--btYtmtnmfTxw2z05aXTmjTn&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "dourado",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Dourado",
+        "Preto"
+      ],
+      "fontes_por_cor": {
+        "Dourado": [],
+        "Preto": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S12 Aluminio (WIFI)",
+      "id": "6b0f2ef1f0e1bbd9e8d0bdaa",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Bronze Escuro",
+        "Preto"
+      ],
+      "cores_no_banco": [
+        "Bronze Escuro",
+        "Preto"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=10xostqT--btYtmtnmfTxw2z05aXTmjTn&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "bronze escuro",
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Bronze Escuro",
+        "Preto"
+      ],
+      "fontes_por_cor": {
+        "Bronze Escuro": [],
+        "Preto": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S9 (41 mm, WIFI)",
+      "id": "6b09ebe0026582b7179d0557",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Vermelho"
+      ],
+      "cores_no_banco": [
+        "Vermelho"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1EmktNWs5HVrbZGHCcITPkEcYV0-wA1Ef&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "vermelho"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Vermelho"
+      ],
+      "fontes_por_cor": {
+        "Vermelho": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S9 (WI FI)",
+      "id": "6b09ebde026582b7179d0553",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Vemelho"
+      ],
+      "cores_no_banco": [
+        "Vemelho"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1EmktNWs5HVrbZGHCcITPkEcYV0-wA1Ef&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "vemelho"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Vemelho"
+      ],
+      "fontes_por_cor": {
+        "Vemelho": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch S9 (WIFI + cellular)",
+      "id": "6b09ebdd026582b7179d0551",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Vermelho"
+      ],
+      "cores_no_banco": [
+        "Vermelho"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1EmktNWs5HVrbZGHCcITPkEcYV0-wA1Ef&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "vermelho"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Vermelho"
+      ],
+      "fontes_por_cor": {
+        "Vermelho": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch SE 2 (WIFI)",
+      "id": "6b0989d86f6b2afe1e6c33e5",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Meia-noite"
+      ],
+      "cores_no_banco": [
+        "Meia-noite"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1ILhse-0jaJjY9jpiD5wIekLL559aFjfN&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "meia noite"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Meia-noite"
+      ],
+      "fontes_por_cor": {
+        "Meia-noite": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch SE 2 (WIFI)",
+      "id": "6b09ebdd026582b7179d054f",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Meia-noite"
+      ],
+      "cores_no_banco": [
+        "Meia-noite"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1ILhse-0jaJjY9jpiD5wIekLL559aFjfN&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "meia noite"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Meia-noite"
+      ],
+      "fontes_por_cor": {
+        "Meia-noite": [
+          {
+            "titulo": "Apple Watch Se 2 Geraço Gps Meia Noite KaBuM",
+            "origem": "https://www.kabum.com.br/produto/425651/apple-watch-se-2-gen-44mm-midnight-wifi-bluetooth-nfc-lacrado-a2723"
+          }
+        ]
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch SE 2 (WIFI + Cellular)",
+      "id": "6b0989d26f6b2afe1e6c33d7",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Meia-noite"
+      ],
+      "cores_no_banco": [
+        "Meia-noite"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1ILhse-0jaJjY9jpiD5wIekLL559aFjfN&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "meia noite"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Meia-noite"
+      ],
+      "fontes_por_cor": {
+        "Meia-noite": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch SE 3 (WIFI)",
+      "id": "6b0989d46f6b2afe1e6c33dd",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Estelar de alumínio",
+        "Meia-noite"
+      ],
+      "cores_no_banco": [
+        "Estelar de alumínio",
+        "Meia-noite"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1PuTPOFuXpicJGy2TCv7fvtVwL6qgwjt5&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "estelar",
+        "meia noite"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Estelar de alumínio",
+        "Meia-noite"
+      ],
+      "fontes_por_cor": {
+        "Estelar de alumínio": [],
+        "Meia-noite": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch SE 3 (WIFI)",
+      "id": "6b0989d66f6b2afe1e6c33e2",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Meia-noite",
+        "Estelar de alumínio"
+      ],
+      "cores_no_banco": [
+        "Meia-noite",
+        "Estelar de alumínio"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1PuTPOFuXpicJGy2TCv7fvtVwL6qgwjt5&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "estelar",
+        "meia noite"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Estelar de alumínio",
+        "Meia-noite"
+      ],
+      "fontes_por_cor": {
+        "Meia-noite": [],
+        "Estelar de alumínio": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch SE 3 (WIFI + Cellular)",
+      "id": "6b0989cf6f6b2afe1e6c33ca",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Estelar de alumínio"
+      ],
+      "cores_no_banco": [
+        "Estelar de alumínio"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1PuTPOFuXpicJGy2TCv7fvtVwL6qgwjt5&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "estelar"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Estelar de alumínio"
+      ],
+      "fontes_por_cor": {
+        "Estelar de alumínio": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch SE 3 (WIFI + Cellular)",
+      "id": "6b09ebd3026582b7179d054b",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Meia-noite"
+      ],
+      "cores_no_banco": [
+        "Meia-noite"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1PuTPOFuXpicJGy2TCv7fvtVwL6qgwjt5&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "meia noite"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Meia-noite"
+      ],
+      "fontes_por_cor": {
+        "Meia-noite": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch Ultra 2",
+      "id": "6b0989be6f6b2afe1e6c339c",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Padrão"
+      ],
+      "cores_no_banco": [
+        "Padrão"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1_wU2-A4LLwNliI0HzuLkx-zS-gUMCZ86&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "padrao"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Padrão"
+      ],
+      "fontes_por_cor": {
+        "Padrão": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch Ultra 3",
+      "id": "6b0989c06f6b2afe1e6c33a2",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Preto"
+      ],
+      "cores_no_banco": [
+        "Preto"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=15iu2DbbICMMIAA0gyjhw19Dr-DWNQ1Oz&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Preto"
+      ],
+      "fontes_por_cor": {
+        "Preto": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "Apple Watch Ultra 4",
+      "id": "6b0f2ef1f0e1bbd9e8d0bda3",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Preto Titanium Pulseira Oceano Preto Translúcido"
+      ],
+      "cores_no_banco": [
+        "Preto Titanium Pulseira Oceano Preto Translúcido"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1v0dvXsLKi6OWPdikZuGiqRTts1WF8P9o&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "preto"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Preto Titanium Pulseira Oceano Preto Translúcido"
+      ],
+      "fontes_por_cor": {
+        "Preto Titanium Pulseira Oceano Preto Translúcido": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "iMac Chip M4",
+      "id": "6b0987ee825d3f337006cf3b",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Verde",
+        "Azul"
+      ],
+      "cores_no_banco": [
+        "Verde",
+        "Azul"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1sPH8AdslhmbYpxLPhOwtMgigVEryBvXe&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "azul",
+        "verde"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Azul",
+        "Verde"
+      ],
+      "fontes_por_cor": {
+        "Verde": [],
+        "Azul": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "iMac Chip M4",
+      "id": "6b0987f6825d3f337006cf4e",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Azul",
+        "Verde"
+      ],
+      "cores_no_banco": [
+        "Azul",
+        "Verde"
+      ],
+      "documentos_duplicados_mesmo_nome": 2,
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1sPH8AdslhmbYpxLPhOwtMgigVEryBvXe&sz=w1200"
+      ],
+      "urls_novas": [
+        "https://drive.google.com/thumbnail?id=1sPH8AdslhmbYpxLPhOwtMgigVEryBvXe&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1wKEr3fqsfurBaBHwkShKDIU05n17buk3&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1xOLCHafyMGiq5g9ZZuKYUW5Sduw3zCOm&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1sPH8AdslhmbYpxLPhOwtMgigVEryBvXe&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1yMv4aWDPZMObP0rzVWEwkUfL55ng7twh&sz=w1200",
+        "https://drive.google.com/thumbnail?id=1I4oV_pC7xtBbRhahYoNq5mW_WBvCpF7P&sz=w1200"
+      ],
+      "urls_por_cor": {
+        "azul": [
+          "https://drive.google.com/thumbnail?id=1sPH8AdslhmbYpxLPhOwtMgigVEryBvXe&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1wKEr3fqsfurBaBHwkShKDIU05n17buk3&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1xOLCHafyMGiq5g9ZZuKYUW5Sduw3zCOm&sz=w1200"
+        ],
+        "verde": [
+          "https://drive.google.com/thumbnail?id=1sPH8AdslhmbYpxLPhOwtMgigVEryBvXe&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1yMv4aWDPZMObP0rzVWEwkUfL55ng7twh&sz=w1200",
+          "https://drive.google.com/thumbnail?id=1I4oV_pC7xtBbRhahYoNq5mW_WBvCpF7P&sz=w1200"
+        ]
+      },
+      "cores_cobertas": [
+        "azul",
+        "verde"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [
+        "azul",
+        "verde"
+      ],
+      "cores_sem_foto": [],
+      "fontes_por_cor": {
+        "Azul": [
+          {
+            "titulo": "Apple iMac 24 inch All in One M4 chip Built for Apple Intelligence 8 ...",
+            "origem": "https://www.bestbuy.com/product/apple-24-imac-with-retina-4-5k-display-m4-chip-8-core-cpu-8-core-gpu-16gb-memory-256gb-ssd-blue/6467301"
+          },
+          {
+            "titulo": "Apple iMac 24 inch All in One M4 chip Built for Apple Intelligence 10 ...",
+            "origem": "https://www.bestbuy.com/product/apple-imac-24-m4-chip-with-10-core-cpu-and-10-core-gpu-24gb-memory-512gb-ssd-blue-md2t4ll-a/6461491"
+          }
+        ],
+        "Verde": [
+          {
+            "titulo": "Apple iMac MD2Q4C/A All-in-One Computer - Apple M4 - 24 GB - 512 GB SSD ...",
+            "origem": "https://www.grandandtoy.com/en/product/SY8216535_Apple_iMac_MD2Q4CA_All-in-One_Computer_-_Apple_M4_-_24_GB_-_512_GB_SSD_-_24_4_5K_-_Desktop_-_Green_-_Apple_M4_Chip_-_4480_x_2520_-_MacOS_Sequoia_-_App.aspx"
+          },
+          {
+            "titulo": "Apple iMac 24\" 256GB 4.5K Chip M4 Verde CPU de 10 Núcleos...",
+            "origem": "https://www.costco.com.mx/Electronicos/Apple/Mac/Apple-iMac-24-256GB-45K-Chip-M4-Verde-CPU-de-10-Nucleos-GPU-de-10-Nucleos-Memoria-Unificada-de-16GB/p/692064"
+          }
+        ]
+      },
+      "fotos_por_cor_qtd": {
+        "azul": 3,
+        "verde": 3
+      },
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "iPad 11 Chip A16 (WIFI)",
+      "id": "6b0989c76f6b2afe1e6c33ae",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Rosa",
+        "Azul"
+      ],
+      "cores_no_banco": [
+        "Rosa",
+        "Azul"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1iyVHS2pEESCstyo7yj8Cxg_35-NkBhpu&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "azul",
+        "rosa"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Azul",
+        "Rosa"
+      ],
+      "fontes_por_cor": {
+        "Rosa": [],
+        "Azul": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    },
+    {
+      "produto": "iPad 11 Chip A16 (WIFI + Cellular)",
+      "id": "6b0989c06f6b2afe1e6c33a0",
+      "marca": "Apple",
+      "origem": "descoberta",
+      "cores": [
+        "Rosa"
+      ],
+      "cores_no_banco": [
+        "Rosa"
+      ],
+      "urls_antigas": [
+        "https://drive.google.com/thumbnail?id=1iyVHS2pEESCstyo7yj8Cxg_35-NkBhpu&sz=w1200"
+      ],
+      "urls_novas": [],
+      "urls_por_cor": {},
+      "cores_cobertas": [
+        "rosa"
+      ],
+      "variantes_ocultas": [],
+      "urls_removidas_da_galeria_e_variantes": [],
+      "cores_corrigidas": [],
+      "cores_sem_foto": [
+        "Rosa"
+      ],
+      "fontes_por_cor": {
+        "Rosa": []
+      },
+      "fotos_por_cor_qtd": {},
+      "cores_com_menos_de_3_fotos": [],
+      "oculto": false,
+      "motivo_oculto": null,
+      "status": "corrigido"
+    }
+  ],
+  "ocultos_para_revisao": [
+    {
+      "produto": "Xiaomi Poco X8s 12RAM",
+      "id": "6b09881e825d3f337006cfa9",
+      "motivo": "já estava com disponivel=false (ocultado antes — não tocado)",
+      "cores": [
+        "azul",
+        "preto"
+      ]
+    },
+    {
+      "produto": "Xiaomi Poco X8s 8RAM",
+      "id": "6b098823825d3f337006cfbe",
+      "motivo": "já estava com disponivel=false (ocultado antes — não tocado)",
+      "cores": [
+        "azul",
+        "branco"
+      ]
+    },
+    {
+      "produto": "Xiaomi Smart Pen P/ Redmi Pad Pro",
+      "id": "6b0f2ef1f0e1bbd9e8d0bd8f",
+      "motivo": "já estava com disponivel=false (ocultado antes — não tocado)",
+      "cores": [
+        "padrao"
+      ]
+    },
+    {
+      "produto": "Xiaomi Smart Pen P/ Redmi Pad SE",
+      "id": "6b0f2ef1f0e1bbd9e8d0bd91",
+      "motivo": "já estava com disponivel=false (ocultado antes — não tocado)",
+      "cores": [
+        "padrao"
+      ]
+    },
+    {
+      "produto": "Sonar Striker Cast Garmin",
+      "id": "6b1086025c78bbba6e8cf4a7",
+      "motivo": "já estava com disponivel=false (ocultado antes — não tocado)",
+      "cores": [
+        "padrao"
+      ]
+    },
+    {
+      "produto": "Garmin Fenix 9 AMOLED Sapphire Titanium",
+      "id": "6b1086035c78bbba6e8cf4d7",
+      "motivo": "já estava com disponivel=false (ocultado antes — não tocado)",
+      "cores": [
+        "titanio"
+      ]
+    }
+  ],
+  "observacoes_sem_alteracao": [
+    "DUPLICATA SUSPEITA (nada alterado/removido): 'Teclado para iPad Pro M4/M5 11 polegadas' (foto certa, R$ 3.068,00) x 'Magic Keyboard para iPad Pro de 11 polegadas (M5)' (foto errada, mesmo preço). Verificar com o Wilquer se é duplicata antes de qualquer merge/exclusão."
+  ],
+  "resumo": {
+    "total_produtos_no_relatorio": 58,
+    "por_status": {
+      "corrigido": 52,
+      "ja_oculto": 6
+    },
+    "ocultos_para_revisao": 6,
+    "cores_com_menos_de_3_fotos": 14
+  }
+}

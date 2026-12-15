@@ -1,0 +1,209 @@
+[
+  {
+    "alvo": "AirPods Pro 1",
+    "status": "pulado_falha_download",
+    "docs_banco": [
+      "AirPods Pro 1"
+    ],
+    "urls_antigas": [],
+    "urls_novas": [],
+    "fontes": [
+      {
+        "titulo": "Fone de ouvido Apple AirPods Pro (1ª Geração)",
+        "origem": "https://www.esfera.com.vc/p/fone-de-ouvido-apple-airpods-pro-1ª-geracao/e101585049"
+      },
+      {
+        "titulo": "Fone de ouvido Apple AirPods Pro (1ª Geração) - Apple Airpods ...",
+        "origem": "https://www.magazineluiza.com.br/fone-de-ouvido-apple-airpods-pro-1a-geracao/p/233668200/ea/aair/"
+      },
+      {
+        "titulo": "Fone de ouvido Apple AirPods Pro (1ª geração) Bluetooth com o Melhor ...",
+        "origem": "https://www.zoom.com.br/fone-de-ouvido-e-headset/fone-de-ouvido-bluetooth-com-microfone-apple-airpods-pro"
+      },
+      {
+        "titulo": "Fone de ouvido Apple AirPods Pro (1ª Geração) - Apple Airpods ...",
+        "origem": "https://www.magazineluiza.com.br/fone-de-ouvido-apple-airpods-pro-1a-geracao/p/233668200/ea/aair/"
+      },
+      {
+        "titulo": "AirPods pro 1 (original apple) - Fones de Ouvido - Cachambi, Rio de ...",
+        "origem": "https://rj.olx.com.br/rio-de-janeiro-e-regiao/audio/fones-de-ouvido/airpods-pro-1-original-apple-1474800914"
+      }
+    ]
+  },
+  {
+    "alvo": "Redmi note 17",
+    "status": "corrigido",
+    "docs_banco": [
+      "Redmi note 17 8RAM",
+      "Redmi note 17 6RAM",
+      "Redmi note 17 4RAM"
+    ],
+    "urls_antigas": [
+      "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/produtos/1791833446844-4b80988baf565606ef48ef2a.png",
+      "https://drive.google.com/thumbnail?id=1-GsRs7c4FFQp96k7zsi6Sc6XovUmNV6k&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1RRzGysptYPaZvWBjRsqEeqUeKQTVtpMb&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1WhrjcHpLs81TwOoWLa8dREbQSexOoHSP&sz=w1200"
+    ],
+    "urls_novas": [
+      "https://drive.google.com/thumbnail?id=11IyxIF1eoNTc4kiWNtDb5f3HaPbnLNGO&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1DoR5iSL0geqxVGHrukx4ybkcPBd1HyvR&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1-CMflBDGlmQvNzJ1cFFQYAvb3HjTDmE-&sz=w1200"
+    ],
+    "fontes": [
+      {
+        "titulo": "Xiaomi Redmi Note 17 5G 8GB 256GB AMOLED 6.99\" 7700mAh Purple",
+        "origem": "https://csmobiles.com/gb/Mobile/235672-xiaomi-redmi-note-17-5g-256gb-purple-6939093021507.html"
+      },
+      {
+        "titulo": "Smartphone Xiaomi Redmi Note 17 5G preto Km0",
+        "origem": "https://csmobiles.com/pt/telemoveis/236287-p19-redmi-note-17-5g-preto-6256-km0-2-6939093020425.html"
+      },
+      {
+        "titulo": "Xiaomi Redmi Note 17 4G 8 GB/256 GB Sky Teal | AMOLED 120 Hz",
+        "origem": "https://csmobiles.com/pt/telemoveis/236410-xiaomi-redmi-note-17-4g-8-gb-256-gb-sky-teal-699-polegadas-amoled-120-hz-50-mp-7700-mah-45-w-nfc-6932554444785.html"
+      },
+      {
+        "titulo": "Xiaomi Redmi Note 17 5G 8GB/256GB Negro | Smartphone Libre",
+        "origem": "https://fotosuraj.com/smartphones/91954-smartphone-xiaomi-redmi-note-17-699-8gb-256gb-5g-negro.html"
+      },
+      {
+        "titulo": "Xiaomi Redmi Note 17 Price in Pakistan & Specifications 2026",
+        "origem": "https://mymobile.com.pk/xiaomi/xiaomi-redmi-note-17"
+      },
+      {
+        "titulo": "Smartphone Xiaomi Redmi Note 17 6GB/ 128GB/ 6.99″/ 5G/ Negro | TecnoSoft",
+        "origem": "https://www.tecnosoftsl.es/producto/smartphone-xiaomi-redmi-note-17-6gb-128gb-6-99-5g-negro/"
+      },
+      {
+        "titulo": "Smartphone Xiaomi Redmi Note 17 128GB Bateria 7700mAh Câmera 50MP Tela ...",
+        "origem": "https://www.magazineluiza.com.br/smartphone-xiaomi-redmi-note-17-128gb-bateria-7700mah-camera-50mp-tela-amoled-120hz-carregamento-45w-ip65/p/djcbe1a380/te/rn17/"
+      }
+    ]
+  },
+  {
+    "alvo": "Mi Cordless Screwdriver D001QW",
+    "status": "pulado_sem_resultado_relevante",
+    "docs_banco": [
+      "Xiaomi Mi Cordless Screwdriver D001QW"
+    ],
+    "urls_antigas": [],
+    "urls_novas": [],
+    "fontes": []
+  },
+  {
+    "alvo": "Redmi Watch 5 Lite GPS",
+    "status": "pulado_sem_resultado_relevante",
+    "docs_banco": [
+      "Redmi Watch 5 Lite GPS"
+    ],
+    "urls_antigas": [],
+    "urls_novas": [],
+    "fontes": []
+  },
+  {
+    "alvo": "Smart Band 10",
+    "status": "corrigido",
+    "docs_banco": [
+      "Xiaomi Smart Band 10"
+    ],
+    "urls_antigas": [
+      "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/fa8c59313549951388a99ff7.png",
+      "https://drive.google.com/thumbnail?id=1CuR2qclaSmNcobunmbfcCSTVFz6K3Xod&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1NhHkGR6ccf6PhvcBjHa0cY9Em2-iB7_S&sz=w1200",
+      "https://www.meme-arsenal.com/memes/3bed696e541744576051a3de9c67cd26.jpg"
+    ],
+    "urls_novas": [
+      "https://drive.google.com/thumbnail?id=1ZZCKLgmOSg-6R-v8ywfN-f4zYBmBvpzK&sz=w1200"
+    ],
+    "fontes": [
+      {
+        "titulo": "Smartwatch Xiaomi Smart Band 10 Ceramic Edition Blanco | DEB",
+        "origem": "https://discoveryeb.com/producto/xiaomi-smart-band-10-ceramic-edition-pearl-white/"
+      },
+      {
+        "titulo": "Smartwatch Xiaomi Smart Band 10 Ceramic Edition Blanco | DEB",
+        "origem": "https://discoveryeb.com/producto/xiaomi-smart-band-10-ceramic-edition-pearl-white/"
+      },
+      {
+        "titulo": "Smartwatch Xiaomi Band 10 Pro Negro con pantalla AMOLED 1.7\" | DEB",
+        "origem": "https://discoveryeb.com/producto/xiaomi-smart-band-10-pro-midnight-black/"
+      },
+      {
+        "titulo": "Xiaomi Smart Band 10 ab 44,99 € | F.A.Z. Kaufkompass Preisvergleich",
+        "origem": "https://preisvergleich.faz.net/xiaomi-smart-band-10-389819-80/"
+      }
+    ]
+  },
+  {
+    "alvo": "Smart Band 10 Pro",
+    "status": "corrigido",
+    "docs_banco": [
+      "Smart Band Xiaomi 10 Pro"
+    ],
+    "urls_antigas": [
+      "https://cbtxozpvwesjbbqeefmb.supabase.co/storage/v1/object/public/produtos/catalogo/produtos/061817049c9f0da297b04b84.png",
+      "https://cdn4.vectorstock.com/i/1000x1000/14/93/smart-brain-character-vector-9631493.jpg",
+      "https://drive.google.com/thumbnail?id=1SUaieQoEHjigezfFP51zDRdAjfOlInTo&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1hpyLolJMH_XKcDjCCcxbRBisesXalsjj&sz=w1200"
+    ],
+    "urls_novas": [
+      "https://drive.google.com/thumbnail?id=1UdX0p9gmkygpDYjupZfa_HLrJcpVNXPj&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1nwXIn-zT2YjcHhW-6n-0fZY4gFWdsu5O&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1dMLh_Hqtj51MxOeCkq-QJ9_ynRx_st0E&sz=w1200"
+    ],
+    "fontes": [
+      {
+        "titulo": "Is Xiaomi’s Smart Band 10 Pro the New Budget Smart Band King?",
+        "origem": "https://gizmodo.com/is-xiaomis-smart-band-10-pro-the-new-budget-smart-band-king-2000764788"
+      },
+      {
+        "titulo": "Xiaomi Smart Band 10 Pro - Niska cena na Allegro",
+        "origem": "https://allegro.pl/listing?string=xiaomi+smart+band+10+pro"
+      },
+      {
+        "titulo": "XIAOMI SMART BAND 10 PRO BLACK in outlet tegen scherpe prijzen | Vanden ...",
+        "origem": "https://www.vandenborre.be/tqshop/smartwatch-activity-tracker/smart-band-10-pro-black-20129649"
+      },
+      {
+        "titulo": "Xiaomi Smart Band 10 Pro Global English Version",
+        "origem": "https://www.miband.org/product/xiaomi-smart-band-10-pro-global-english-version/"
+      },
+      {
+        "titulo": "Xiaomi Smart Band 10 Pro au meilleur prix - décembre 2026 - Les Numériques",
+        "origem": "https://www.lesnumeriques.com/capteur-activite/xiaomi-smart-band-10-pro-p79162.html"
+      },
+      {
+        "titulo": "XIAOMI SMART BAND 10 PRO BLACK in outlet tegen scherpe prijzen | Vanden ...",
+        "origem": "https://www.vandenborre.be/tqshop/smartwatch-activity-tracker/smart-band-10-pro-black-20129649"
+      },
+      {
+        "titulo": "Xiaomi Smart Band 10 Pro AMOLED smart band | Decathlon",
+        "origem": "https://www.decathlon.co.uk/p/mp/xiaomi-smart-band-10-pro-amoled-smart-band/43534711-b72e-400e-a27e-9655e0f964bf/c249"
+      },
+      {
+        "titulo": "Xiaomi Smart Band 10 Pro (VORSTELLUNG): Die bewährte Kombination aus ...",
+        "origem": "https://www.alza.de/xiaomi-smart-band-10-pro-test"
+      }
+    ]
+  },
+  {
+    "alvo": "Smart Camera C400 2K",
+    "status": "pulado_sem_resultado_relevante",
+    "docs_banco": [
+      "Xiaomi Smart Camera C400 Wifi 2K"
+    ],
+    "urls_antigas": [],
+    "urls_novas": [],
+    "fontes": []
+  },
+  {
+    "alvo": "WiFi Range Extender Pro R03",
+    "status": "pulado_sem_resultado_relevante",
+    "docs_banco": [
+      "Xiaomi WiFi Range Extender Pro R03"
+    ],
+    "urls_antigas": [],
+    "urls_novas": [],
+    "fontes": []
+  }
+]
