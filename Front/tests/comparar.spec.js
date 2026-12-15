@@ -358,3 +358,23 @@ test('catálogo mantém a troca automática de produtos com movimento reduzido c
     fullPage: true
   });
 });
+
+test('catálogo seleciona dois cards e abre o comparativo de compra', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Comparar iPhone 15', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Aparelhos selecionados para comparar' })).toContainText('iPhone 15');
+  await expect(page.getByRole('button', { name: 'Comparar agora', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Comparar iPhone 16', exact: true }).click();
+  // O 3º é impedido com aviso, sem trocar a seleção atual.
+  await page.getByRole('button', { name: 'Comparar iPhone 17', exact: true }).click();
+  await expect(page.getByText('Você já selecionou 2 aparelhos. Remova um para trocar.')).toBeVisible();
+  await page.getByRole('link', { name: /Comparar agora/ }).click();
+  await expect(page).toHaveURL(/modo=compra/);
+  await expect(page).toHaveURL(/passo=comparativo/);
+  await expect(page).toHaveURL(/item=p1%3Av1a/);
+  await expect(page).toHaveURL(/item=p2%3Av2a/);
+  await expect(page.locator('.comparar-card')).toHaveCount(2);
+  await expect(page.getByRole('article', { name: 'iPhone 15' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'iPhone 16' })).toBeVisible();
+});

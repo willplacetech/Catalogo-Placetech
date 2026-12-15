@@ -155,3 +155,28 @@
   .catalog-page .catalog-skeleton-block { background: var(--bg-surface-2); animation: none; }
   .catalog-page .catalog-marquee-track { transition-duration: .75s !important; }
 }
+
+/* Comparar direto do card: botão no card + barra flutuante de seleção. */
+.catalog-page .card.is-comparando { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), var(--e1); }
+.catalog-page .compare-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-bottom: 16px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s; }
+.catalog-page .compare-toggle:hover:not(:disabled) { background: var(--bg-surface-2); border-color: rgba(245,165,36,.4); }
+.catalog-page .compare-toggle.is-selected { background: var(--brand); border-color: transparent; color: var(--text-on-brand); box-shadow: 0 0 24px var(--brand-glow); }
+.catalog-page .compare-toggle:disabled { opacity: .5; cursor: not-allowed; }
+.compare-bar { position: fixed; z-index: 70; inset-block-end: 16px; inset-inline-start: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: min(720px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--e2); }
+.compare-bar-itens { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.compare-bar-itens li { display: inline-flex; align-items: center; gap: 8px; max-width: 240px; padding: 6px 8px 6px 12px; border-radius: 999px; background: var(--bg-surface-2); font-size: 13px; font-weight: 600; }
+.compare-bar-itens li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compare-bar-itens img { width: 28px; height: 28px; border-radius: 8px; object-fit: contain; background: var(--bg-surface); }
+.compare-bar-itens button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); font: inherit; font-size: 16px; cursor: pointer; }
+.compare-bar-itens button:hover { background: var(--bg-surface); color: var(--text-primary); }
+.compare-bar-vazio { color: var(--text-secondary); font-weight: 400; border: 1px dashed var(--border); background: transparent; }
+.compare-bar-aviso { flex-basis: 100%; margin: 0; color: var(--brand-text); font-size: 13px; }
+.compare-bar-acoes { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.compare-bar-limpar { min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.compare-bar-agora { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent; background: var(--brand); color: var(--text-on-brand); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; box-shadow: 0 0 24px var(--brand-glow); cursor: pointer; }
+.compare-bar-agora:disabled { opacity: .5; box-shadow: none; cursor: not-allowed; }
+@media (max-width: 820px) {
+  /* Acima do botão flutuante do menu (canto inferior direito no mobile). */
+  .compare-bar { inset-block-end: 76px; width: calc(100vw - 24px); }
+  .compare-bar-itens li { max-width: 160px; }
+}
