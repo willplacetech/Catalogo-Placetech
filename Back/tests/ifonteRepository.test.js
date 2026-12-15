@@ -115,6 +115,7 @@ test('preserva venda de variante sem custo anterior e cria margem para próximas
 test('atualiza custo legado recalculando a venda e preservando a margem atual', async () => {
   const operacoes = [];
   const Produto = {
+    findOne: () => ({ lean: async () => ({ nome: 'Produto legado', categoria: 'Lacrado' }) }),
     updateOne: async (...argumentos) => {
       operacoes.push(argumentos);
       return { matchedCount: 1 };

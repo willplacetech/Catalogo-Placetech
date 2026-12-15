@@ -207,7 +207,7 @@ test('simulação confirma correspondência individual sem alterar o catálogo',
     custoAtual: 7000,
     custoProposto: 7600,
     precoVendaAtual: 9000,
-    precoVendaProposto: 9600,
+    precoVendaProposto: 8250, // custo 7600 + margem da regra do iPhone novo (650)
     imagemAtual: null,
     imagemProposta: null
   }]);
@@ -807,8 +807,8 @@ test('produto novo com imagem pública válida vira rascunho indisponível', asy
   assert.equal(dependencias.escritas[0].dados.catalogoStatus, 'rascunho');
   assert.equal(dependencias.escritas[0].dados.disponivel, false);
   assert.equal(dependencias.escritas[0].dados.variants[0].precoCusto, 7600);
-  assert.equal(dependencias.escritas[0].dados.variants[0].margem, 1032);
-  assert.equal(dependencias.escritas[0].dados.variants[0].preco, 8632);
+  assert.equal(dependencias.escritas[0].dados.variants[0].margem, 650); // regra do iPhone novo
+  assert.equal(dependencias.escritas[0].dados.variants[0].preco, 8250);
   assert.equal(dependencias.escritas[0].dados.variants[0].disponivel, false);
 });
 
