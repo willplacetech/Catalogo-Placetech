@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { corresponderOfertaIfonte, identificarProduto } = require('../utils/variantes');
 const { classificarMarca, validarImagemIfonte } = require('./ifontePublicCrawler');
+const { margemPorRegra } = require('../utils/margemRegras');
 const {
   normalizarSnapshot,
   consolidarCobertura,
@@ -27,7 +28,9 @@ function criarRascunho(produto, ofertas, data) {
   });
   const variants = validas.map(oferta => {
     const precoCusto = Number(oferta.preco);
-    const margem = Number((precoCusto * 0.07 + 500).toFixed(2));
+    const margem = margemPorRegra({
+      nome: produto.nome, categoria, condicao: oferta.condicao, custo: precoCusto
+    }) ?? Number((precoCusto * 0.07 + 500).toFixed(2));
     const cor = oferta.cor || identidade.cor || 'Padrão';
     const capacidade = oferta.armazenamento || identidade.capacidade || 'Padrão';
     const chave = `${produto.sourceProductId}|${cor}|${capacidade}`;
@@ -344,7 +347,11 @@ function criarAplicadorSnapshot({ repository, clock = () => new Date() }) {
             ? custo.precoAnterior : Number(variante?.precoCusto);
           const precoVendaAtual = custo.tipo === 'legado'
             ? custo.precoVendaAtual : Number(variante?.preco);
-const margemAtual = (() => {
+const margemAtual = margemPorRegra({
+  nome: produtoCatalogo?.nome || produtoFonte?.nome,
+  categoria: produtoCatalogo?.categoria,
+  custo: custo.precoCusto
+}) ?? (() => {
   if (!Number.isFinite(custo.margemAtual)) {
     if (!Number.isFinite(precoVendaAtual)) return null;
     return precoVendaAtual - (custoAtual > 0 ? custoAtual : custo.precoCusto);

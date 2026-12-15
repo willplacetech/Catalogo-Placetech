@@ -1,4 +1,5 @@
 const { calcularPrecoComMargem, calcularMargem } = require('../utils/precoUtils');
+const { margemPorRegra } = require('../utils/margemRegras');
 
 function criarRepositorioIfonte({ Produto, Execucao }) {
   if (!Produto || !Execucao) throw new Error('Modelos de produto e execução são obrigatórios.');
@@ -17,9 +18,11 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
       const varianteAtual = produtoAtual?.variants?.find(variante => String(variante._id) === String(varianteId));
       if (!varianteAtual) throw new Error('Produto ou variante não existe mais no catálogo.');
       const custoAnterior = Number(varianteAtual.precoCusto);
-      const margem = Number.isFinite(varianteAtual.margem)
+      const margem = margemPorRegra({
+        nome: produtoAtual.nome, categoria: produtoAtual.categoria, custo: precoCusto
+      }) ?? (Number.isFinite(varianteAtual.margem)
         ? varianteAtual.margem
-        : calcularMargem(varianteAtual.preco, custoAnterior > 0 ? custoAnterior : precoCusto);
+        : calcularMargem(varianteAtual.preco, custoAnterior > 0 ? custoAnterior : precoCusto));
       const preco = calcularPrecoComMargem(precoCusto, margem);
       const campos = {
         'variants.$[variant].precoCusto': precoCusto,
@@ -65,7 +68,10 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
         throw new Error('Custo confirmado ou preço legado inválido.');
       }
 
-      const margem = Number.isFinite(margemAtual) ? margemAtual : calcularMargem(precoVendaAtual, precoAnterior);
+      const produtoAtual = await Produto.findOne({ _id: produtoId }).lean();
+      const margem = margemPorRegra({
+        nome: produtoAtual?.nome, categoria: produtoAtual?.categoria, custo: precoCusto
+      }) ?? (Number.isFinite(margemAtual) ? margemAtual : calcularMargem(precoVendaAtual, precoAnterior));
       const campos = {
         preco: precoCusto,
         margem,
@@ -128,9 +134,11 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
         if (custo.tipo === 'variante') {
           const variante = (atual.variants || []).find(item => String(item._id) === String(custo.varianteId));
           if (!variante) throw new Error('Produto ou variante não existe mais no catálogo.');
-          const margem = Number.isFinite(custo.margemAtual) ? custo.margemAtual
+          const margem = margemPorRegra({
+            nome: atual.nome, categoria: atual.categoria, custo: custo.precoCusto
+          }) ?? (Number.isFinite(custo.margemAtual) ? custo.margemAtual
             : Number.isFinite(variante.margem) ? variante.margem
-              : calcularMargem(variante.preco, Number(variante.precoCusto) > 0 ? variante.precoCusto : custo.precoCusto);
+              : calcularMargem(variante.preco, Number(variante.precoCusto) > 0 ? variante.precoCusto : custo.precoCusto));
           const filtroVariante = { [`${identificador}._id`]: variante._id };
           for (const campo of ['preco', 'precoCusto', 'margem']) {
             if (variante[campo] === undefined) filtroVariante[`${identificador}.${campo}`] = { $exists: false };
@@ -155,8 +163,10 @@ function criarRepositorioIfonte({ Produto, Execucao }) {
               (custo.precoPersonalizadoAtual ?? null) !== (atual.precoPersonalizado ?? null)) {
             throw new Error('Produto legado mudou ou não existe mais no catálogo.');
           }
-          const margem = Number.isFinite(custo.margemAtual) ? custo.margemAtual
-            : calcularMargem(custo.precoVendaAtual, custo.precoAnterior);
+          const margem = margemPorRegra({
+            nome: atual.nome, categoria: atual.categoria, custo: custo.precoCusto
+          }) ?? (Number.isFinite(custo.margemAtual) ? custo.margemAtual
+            : calcularMargem(custo.precoVendaAtual, custo.precoAnterior));
           filtro.preco = atual.preco;
           filtro.precoPersonalizado = atual.precoPersonalizado ?? null;
           filtro.$or = [{ variants: { $exists: false } }, { variants: { $size: 0 } }];
