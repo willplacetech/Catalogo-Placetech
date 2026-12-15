@@ -1,0 +1,2384 @@
+[
+  {
+    "modelo": "AirPods 2",
+    "tela": "",
+    "chip": "Apple H1 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 5 horas de áudio com uma recarga; mais de 24 horas de áudio com o estojo de recarga",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-au/111856"
+  },
+  {
+    "modelo": "AirPods 3",
+    "tela": "",
+    "chip": "Apple H1 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 6 horas de áudio com uma recarga (até 5 horas com Áudio Espacial Personalizado); até 30 horas de áudio com o estojo de recarga",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-by/111863"
+  },
+  {
+    "modelo": "AirPods 4",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 5 horas de áudio com uma recarga; até 30 horas de áudio com o estojo de recarga (USB-C)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121203",
+    "observacao": "Modelo sem Cancelamento Ativo de Ruído; não confundir com AirPods 4 com Cancelamento Ativo de Ruído (usar o prefixo mais longo no casamento)."
+  },
+  {
+    "modelo": "AirPods 4 com Cancelamento Ativo de Ruído",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 4 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado (até 5 horas com controle de ruído desativado); até 20 horas com o estojo e Cancelamento Ativo de Ruído ativado (até 30 horas com controle de ruído desativado)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121204"
+  },
+  {
+    "modelo": "AirPods 4ª geração",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 5 horas de áudio com uma recarga; até 30 horas de áudio com o estojo de recarga (USB-C)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121203",
+    "observacao": "Mesmo modelo dos AirPods 4 sem Cancelamento Ativo de Ruído; usar o prefixo mais longo para não casar com a versão com Cancelamento de Ruído."
+  },
+  {
+    "modelo": "AirPods 4ª geração com Cancelamento de Ruído",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 4 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado (até 5 horas com controle de ruído desativado); até 20 horas com o estojo e Cancelamento Ativo de Ruído ativado (até 30 horas com controle de ruído desativado)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121204",
+    "observacao": "Mesmo modelo dos AirPods 4 com Cancelamento Ativo de Ruído."
+  },
+  {
+    "modelo": "AirPods 5",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 4 horas de bateria com uma recarga com Cancelamento Ativo de Ruído ativado (até 6 horas com controle de ruído desativado); até 20 horas de bateria com o estojo de recarga e Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/airpods-5/specs",
+    "observacao": "Modelo com estojo de recarga USB-C sem recarga sem fio; não confundir com AirPods 5 w/ Charger Wireless (usar o prefixo mais longo)."
+  },
+  {
+    "modelo": "AirPods 5 w/ Charger Wireless",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 5 horas de bateria com uma recarga com Cancelamento Ativo de Ruído ativado (até 7 horas com controle de ruído desativado); até 22 horas de bateria com o estojo de recarga sem fio e Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/airpods-5/specs",
+    "observacao": "AirPods 5 com Estojo de Recarga Sem Fio na nomenclatura oficial Apple BR."
+  },
+  {
+    "modelo": "AirPods Max (USB-C) 2024",
+    "tela": "",
+    "chip": "Apple H1 para fones de ouvido (em cada fone)",
+    "camera": "",
+    "bateria": "Até 20 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121205",
+    "observacao": "Mesmo modelo dos AirPods Max 1 (USB-C) de 2024."
+  },
+  {
+    "modelo": "AirPods Max 1 Lighting",
+    "tela": "",
+    "chip": "Apple H1 para fones de ouvido (em cada fone)",
+    "camera": "",
+    "bateria": "Até 20 horas de áudio, conversação ou reprodução de filmes com uma recarga, com Cancelamento Ativo de Ruído e áudio espacial ativados",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/newsroom/2020/12/apple-introduces-airpods-max-the-magic-of-airpods-in-a-stunning-over-ear-design/",
+    "observacao": "Grafia 'Lighting' mantida como prefixo do catálogo; modelo oficial é AirPods Max 1 (Lightning)."
+  },
+  {
+    "modelo": "AirPods Max 1 USB-C",
+    "tela": "",
+    "chip": "Apple H1 para fones de ouvido (em cada fone)",
+    "camera": "",
+    "bateria": "Até 20 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121205"
+  },
+  {
+    "modelo": "AirPods Max 2 USB-C",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido (em cada fone)",
+    "camera": "",
+    "bateria": "Até 20 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/airpods-max/specs/",
+    "observacao": "Página oficial BR atual é a dos AirPods Max 2."
+  },
+  {
+    "modelo": "AirPods Max 2ª geração (USB-C) 2026",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido (em cada fone)",
+    "camera": "",
+    "bateria": "Até 20 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/airpods-max/specs/",
+    "observacao": "Mesmo modelo dos AirPods Max 2."
+  },
+  {
+    "modelo": "AirPods Pro 1",
+    "tela": "",
+    "chip": "Apple H1 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 4,5 horas de áudio com uma recarga (até 5 horas com Cancelamento Ativo de Ruído e modo Ambiente desativados); mais de 24 horas de áudio com o estojo de recarga",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/111861"
+  },
+  {
+    "modelo": "AirPods Pro 2",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 6 horas de áudio com uma recarga (até 5,5 horas com Áudio Espacial e Rastreamento Dinâmico da Cabeça); até 30 horas de áudio com o estojo de recarga MagSafe",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/111851"
+  },
+  {
+    "modelo": "AirPods Pro 3",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 8 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado (até 7,5 horas com Áudio Espacial e Rastreamento Dinâmico da Cabeça); até 24 horas de áudio com o estojo de recarga MagSafe (USB-C) e Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/airpods-pro/specs"
+  },
+  {
+    "modelo": "AirPods Pro 3ª geração",
+    "tela": "",
+    "chip": "Apple H2 para fones de ouvido",
+    "camera": "",
+    "bateria": "Até 8 horas de áudio com uma recarga com Cancelamento Ativo de Ruído ativado (até 7,5 horas com Áudio Espacial e Rastreamento Dinâmico da Cabeça); até 24 horas de áudio com o estojo de recarga MagSafe (USB-C) e Cancelamento Ativo de Ruído ativado",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/airpods-pro/specs",
+    "observacao": "Mesmo modelo dos AirPods Pro 3."
+  },
+  {
+    "modelo": "Airtag (1st generation)",
+    "tela": "",
+    "chip": "Chip U1 criado pela Apple (banda ultralarga)",
+    "camera": "",
+    "bateria": "Mais de um ano de uso cotidiano com bateria CR2032 substituível pelo usuário",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/newsroom/2021/04/apple-introduces-airtag/"
+  },
+  {
+    "modelo": "AirTag (2nd generation)",
+    "tela": "",
+    "chip": "Chip de banda ultralarga de segunda geração criado pela Apple",
+    "camera": "",
+    "bateria": "Mais de um ano de uso com bateria CR2032 substituível pelo usuário",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/airtag/"
+  },
+  {
+    "modelo": "Apple Mac Studio M4 Max 36RAM",
+    "tela": "Sem tela integrada (requer monitor externo)",
+    "chip": "Apple M4 Max (CPU de 14 núcleos, GPU de 32 núcleos; configurável CPU de 16/GPU de 40)",
+    "camera": "Sem câmera integrada",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-sg/122211",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada."
+  },
+  {
+    "modelo": "Apple Watch S10 (WIFI)",
+    "tela": "Retina Sempre Ativa LTPO3 OLED, caixas de 42 mm e 46 mm, até 2.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 36 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-ie/121202"
+  },
+  {
+    "modelo": "Apple Watch S11 (42mm, WIFI)",
+    "tela": "Retina Sempre Ativa OLED de amplo ângulo LTPO3, caixa de 42 mm (374 x 446 pixels), até 2.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 24 horas de uso normal; até 38 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/125093"
+  },
+  {
+    "modelo": "Apple Watch S11 (WIFI)",
+    "tela": "Retina Sempre Ativa OLED de amplo ângulo LTPO3, caixas de 42 mm (374 x 446) e 46 mm (416 x 496), até 2.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 24 horas de uso normal; até 38 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/125093"
+  },
+  {
+    "modelo": "Apple Watch S12 Aluminio (WIFI)",
+    "tela": "Retina Sempre Ativa OLED de amplo ângulo LTPO3, caixas de 42 mm (374 x 446) e 46 mm (416 x 496), até 2.000 nits",
+    "chip": "Apple S11",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 24 horas de uso normal; até 38 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-my/148589"
+  },
+  {
+    "modelo": "Apple Watch S9 (41 mm, WIFI)",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixa de 41 mm (352 x 430 pixels), até 2.000 nits",
+    "chip": "Apple S9",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 36 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/111833"
+  },
+  {
+    "modelo": "Apple Watch S9 (WI FI)",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixas de 41 mm (352 x 430) e 45 mm (396 x 484), até 2.000 nits",
+    "chip": "Apple S9",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 36 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/111833"
+  },
+  {
+    "modelo": "Apple Watch S9 (WIFI + cellular)",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixas de 41 mm (352 x 430) e 45 mm (396 x 484), até 2.000 nits",
+    "chip": "Apple S9",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 36 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/111833",
+    "observacao": "Versão celular é LTE (4G), sem 5G."
+  },
+  {
+    "modelo": "Apple Watch SE 2 (Pulseira Borracha)",
+    "tela": "Retina LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S8",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal",
+    "5g": null,
+    "fonte": "https://support.apple.com/pt-br/111853",
+    "observacao": "Nome não indica GPS/celular; a versão celular é LTE, sem 5G."
+  },
+  {
+    "modelo": "Apple Watch SE 2 (WIFI + Cellular)",
+    "tela": "Retina LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S8",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/111853",
+    "observacao": "Versão celular é LTE (4G), sem 5G."
+  },
+  {
+    "modelo": "Apple Watch SE 2 (WIFI)",
+    "tela": "Retina LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S8",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/111853"
+  },
+  {
+    "modelo": "Apple Watch SE 2 com Celular",
+    "tela": "Retina LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S8",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/111853",
+    "observacao": "Versão celular é LTE (4G), sem 5G."
+  },
+  {
+    "modelo": "Apple Watch SE 3",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 32 horas no Modo Pouca Energia",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/apple-watch-se-3/specs/",
+    "observacao": "Nome não indica GPS/celular; a versão celular tem 5G (RedCap)."
+  },
+  {
+    "modelo": "Apple Watch SE 3 (WIFI + Cellular)",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 32 horas no Modo Pouca Energia",
+    "5g": true,
+    "fonte": "https://www.apple.com/br/apple-watch-se-3/specs/"
+  },
+  {
+    "modelo": "Apple Watch SE 3 (WIFI)",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 32 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://www.apple.com/br/apple-watch-se-3/specs/"
+  },
+  {
+    "modelo": "Apple Watch SE 3 com Celular",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 32 horas no Modo Pouca Energia",
+    "5g": true,
+    "fonte": "https://www.apple.com/br/apple-watch-se-3/specs/"
+  },
+  {
+    "modelo": "Apple Watch Series 11",
+    "tela": "Retina Sempre Ativa OLED de amplo ângulo LTPO3, caixas de 42 mm (374 x 446) e 46 mm (416 x 496), até 2.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 24 horas de uso normal; até 38 horas no Modo Pouca Energia",
+    "5g": null,
+    "fonte": "https://support.apple.com/pt-br/125093",
+    "observacao": "Nome não indica GPS/celular; a versão celular tem 5G (RedCap)."
+  },
+  {
+    "modelo": "Apple Watch Series 9",
+    "tela": "Retina Sempre Ativa LTPO OLED, caixas de 41 mm (352 x 430) e 45 mm (396 x 484), até 2.000 nits",
+    "chip": "Apple S9",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal; até 36 horas no Modo Pouca Energia",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/111833",
+    "observacao": "Nome não indica GPS/celular; a versão celular é LTE, sem 5G."
+  },
+  {
+    "modelo": "Apple Watch Ultra 2",
+    "tela": "Retina Sempre Ativa LTPO2 OLED, caixa de 49 mm (410 x 502 pixels), até 3.000 nits",
+    "chip": "Apple S9",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 36 horas de uso normal; até 72 horas no Modo Pouca Energia",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-gb/111832",
+    "observacao": "Só existe GPS + Cellular, com LTE (4G), sem 5G."
+  },
+  {
+    "modelo": "Apple Watch Ultra 3",
+    "tela": "Retina Sempre Ativa OLED de amplo ângulo LTPO3, caixa de 49 mm (422 x 514 pixels), até 3.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 42 horas de uso normal; até 72 horas no Modo Pouca Energia",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-sg/125095"
+  },
+  {
+    "modelo": "Apple Watch Ultra 3 2024",
+    "tela": "Retina Sempre Ativa OLED de amplo ângulo LTPO3, caixa de 49 mm (422 x 514 pixels), até 3.000 nits",
+    "chip": "Apple S10",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 42 horas de uso normal; até 72 horas no Modo Pouca Energia",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-sg/125095",
+    "observacao": "Ultra 3 oficial é de 2025; ano no nome do catálogo diverge."
+  },
+  {
+    "modelo": "Apple Watch Ultra 4",
+    "tela": "Retina Sempre Ativa OLED de amplo ângulo LTPO3, caixa de 49 mm (422 x 514 pixels), até 3.000 nits",
+    "chip": "Apple S11",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 50 horas de uso normal; até 84 horas no Modo Pouca Energia",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-us/148758"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias no modo smartwatch; até 15 horas em GPS",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/outdoor/garmin-tees-up-approach-j1-the-first-gps-watch-specifically-designed-for-junior-golfers/",
+    "modelo": "Garmin Approach J1",
+    "tela": "1,2\" AMOLED touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/blog/news/meet-cirqa-smart-band-the-screen-free-health-and-fitness-tracker-from-garmin/",
+    "modelo": "Garmin CIRQA Smart Band",
+    "tela": "Sem tela"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 20 horas em uso exigente; até 60 horas no modo de economia de bateria",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-AU/blog/garmin-unveils-its-brightest-and-smartest-cycling-computer-ever-the-edge-1050/",
+    "modelo": "Garmin Edge 1050",
+    "tela": "3,5\" LCD touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 26 horas em uso exigente; até 42 horas no modo de economia de bateria",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/p/868291/pn/010-02694-00/",
+    "modelo": "Garmin Edge 540 GPS Bike Computer",
+    "tela": "2,6\" colorida, com botões (sem touchscreen)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 12 horas em uso exigente; até 36 horas no modo de economia de bateria",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/sports-fitness/garmin-introduces-edge-550-and-850-its-brightest-and-smartest-compact-cycling-computers/",
+    "modelo": "Garmin Edge 850",
+    "tela": "2,7\" colorida touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias no modo smartwatch com gesto; até 4 dias com tela sempre ligada",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/EN-US/GUID-40B16F18-75A1-4B3E-8F1A-AB4919BC9E51.html",
+    "modelo": "Garmin Fenix 8 Amoled",
+    "observacao": "Versão AMOLED de 43 mm, sem Sapphire; não confundir com o Fenix 8 Amoled Sapphire (47/51 mm).",
+    "tela": "AMOLED (caixa de 43 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 16 dias (47 mm) ou 29 dias (51 mm) no modo smartwatch com gesto; até 7 ou 13 dias com tela sempre ligada",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/EN-US/GUID-40B16F18-75A1-4B3E-8F1A-AB4919BC9E51.html",
+    "modelo": "Garmin Fenix 8 Amoled Sapphire",
+    "tela": "1,4\" AMOLED 454 x 454 pixels (caixas de 47 mm e 51 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 21 dias (28 dias com solar) no 47 mm e até 30 dias (48 dias com solar) no 51 mm, no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/EN-US/GUID-40B16F18-75A1-4B3E-8F1A-AB4919BC9E51.html",
+    "modelo": "Garmin Fenix 8 Solar Sapphire",
+    "tela": "MIP Power Sapphire com carregamento solar (caixas de 47 mm e 51 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 30 dias no modo smartwatch e até 57 dias com carregamento solar (51 mm)",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/blog/news/garmin-expands-its-flagship-performance-smartwatch-lineup-with-fenix9-and-fenix9-pro/",
+    "modelo": "GARMIN Fenix 9 Pro Solar",
+    "observacao": "Autonomia solar assumindo exposição de 3 h/dia a 50.000 lux; autonomia oficial do 47 mm Solar não confirmada nas páginas oficiais consultadas. Conectividade LTE/inReach, sem 5G divulgado.",
+    "tela": "Tela com carregamento solar (caixas de 47 mm e 51 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 11 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/p/1055469/",
+    "modelo": "Garmin Forerunner 165",
+    "observacao": "Não confundir com o Forerunner 165 Music.",
+    "tela": "1,2\" AMOLED 390 x 390 pixels"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 11 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/sports-fitness/light-up-your-run-with-the-garmin-forerunner-165-series-easy-to-use-gps-running-smartwatches-with-vibrant-amoled-displays/",
+    "modelo": "Garmin Forerunner 165 Music",
+    "tela": "1,2\" AMOLED 390 x 390 pixels (caixa de 43 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/blog/news/run-further-with-forerunner-70-and-forerunner-170-from-garmin/",
+    "modelo": "Garmin Forerunner 170",
+    "observacao": "Não confundir com o Forerunner 170 Music.",
+    "tela": "1,2\" AMOLED touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/blog/news/run-further-with-forerunner-70-and-forerunner-170-from-garmin/",
+    "modelo": "Garmin Forerunner 170 Music",
+    "tela": "1,2\" AMOLED touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 13 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-AU/p/886785/",
+    "modelo": "Garmin Forerunner 265",
+    "observacao": "Não confundir com o Forerunner 265S (42 mm).",
+    "tela": "1,3\" (32,5 mm) AMOLED 416 x 416 pixels (caixa de 46 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 15 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-NZ/p/886689/pn/010-02810-15/",
+    "modelo": "Garmin Forerunner 265S",
+    "tela": "1,1\" (28,1 mm) AMOLED 360 x 360 pixels (caixa de 42 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 2 semanas no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/p/741137/",
+    "modelo": "Garmin Forerunner 55",
+    "tela": "1,04\" MIP 208 x 208 pixels (caixa de 42 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias (42 mm) ou 11 dias (47 mm) no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/p/1463821/",
+    "modelo": "Garmin Forerunner 570",
+    "observacao": "Mesmo modelo do Garmin FR 570.",
+    "tela": "AMOLED touchscreen — 42 mm: 390 x 390 pixels; também em caixa de 47 mm"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 13 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/blog/news/run-further-with-forerunner-70-and-forerunner-170-from-garmin/",
+    "modelo": "Garmin Forerunner 70",
+    "tela": "1,2\" AMOLED touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 23 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/sports-fitness/garmin-adds-amoled-displays-to-its-next-gen-forerunner-265-and-forerunner-965-gps-running-watches/",
+    "modelo": "Garmin Forerunner 965",
+    "tela": "1,4\" AMOLED 454 x 454 pixels"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 15 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-GB/p/1462801/",
+    "modelo": "Garmin Forerunner 970",
+    "tela": "1,4\" (35,3 mm) AMOLED 454 x 454 pixels"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias no modo smartwatch (42 mm)",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/p/1463821/",
+    "modelo": "Garmin FR 570",
+    "observacao": "Mesmo modelo do Garmin Forerunner 570; registro do catálogo é o de 42 mm.",
+    "tela": "AMOLED touchscreen 390 x 390 pixels (caixa de 42 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 55 horas",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/outdoor/meet-garmins-new-pack-all-new-alpha-series-handheld-and-dog-collars/",
+    "modelo": "Garmin GPS Alpha 300",
+    "observacao": "Divergência entre fontes oficiais: press release/suporte citam até 55 horas; manual de especificações cita até 60 horas.",
+    "tela": "3,5\" touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 26 horas em uso exigente; até 42 horas no modo de economia de bateria",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/p/798777/",
+    "modelo": "Garmin GPS Edge 840",
+    "observacao": "Versão sem carregamento solar; não confundir com o Edge 840 Solar.",
+    "tela": "2,6\" colorida touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 32 horas em uso exigente e até 60 horas no modo de economia de bateria, com carregamento solar",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/p/798946/",
+    "modelo": "Garmin GPS Edge 840 Solar",
+    "tela": "2,6\" colorida touchscreen com carregamento solar"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 25 horas em modo GPS (2 pilhas AA)",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://WWW.garmin.com/en-US/newsroom/press-release/outdoor/2019-garmin-announces-upgraded-features-to-two-popular-handheld-series-adds-new-topoactive-mapping-and-3-axis-compass/",
+    "modelo": "Garmin GPS Etrex 22X",
+    "tela": "2,2\" colorida legível sob luz solar, 240 x 320 pixels"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 35 horas no modo padrão (rastreamento a cada 10 minutos)",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/outdoor/2019-garmins-flagship-handheld-navigator-meets-global-communication-with-new-gpsmap-66i/",
+    "modelo": "Garmin GPS MAP 66i",
+    "observacao": "Manual oficial cita até 200 horas no modo expedição.",
+    "tela": "3\" colorida legível sob luz solar, 240 x 400 pixels"
+  },
+  {
+    "5g": null,
+    "bateria": "",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/p/738989/",
+    "modelo": "Garmin GPS Striker Vivid 7cv GT20",
+    "observacao": "Sem autonomia de bateria oficial divulgada para o aparelho; campo bateria não aplicável.",
+    "tela": "7\" (fishfinder com transdutor GT20-TM)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 1 ano (bateria CR2032 substituível)",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/blog/fitness/which-garmin-heart-rate-monitor-is-right-for-you/",
+    "modelo": "Garmin HRM 200",
+    "tela": "Sem tela (cinta de frequência cardíaca)"
+  },
+  {
+    "5g": null,
+    "bateria": "Bateria recarregável com até 2 meses de autonomia",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/blog/fitness/which-garmin-heart-rate-monitor-is-right-for-you/",
+    "modelo": "Garmin HRM 600",
+    "tela": "Sem tela (cinta de frequência cardíaca)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 28 dias no modo smartwatch; ilimitada com carregamento solar",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/sports-fitness/stand-out-in-a-crowd-with-garmin-instinct-2-series/",
+    "modelo": "Garmin Instinct 2 Solar",
+    "tela": "MIP com carregamento solar (caixa de 45 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 40 dias no modo smartwatch; ilimitada com carregamento solar",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/outdoor/be-bold-with-the-rugged-new-instinct-2x-solar-from-garmin/",
+    "modelo": "Garmin Instinct 2X Solar",
+    "tela": "MIP Power Glass com carregamento solar (caixa de 50 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 18 dias (45 mm) ou 24 dias (50 mm) no modo smartwatch com gesto",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-2DA54DF8-8084-40ED-954F-EDA09C13B47F/EN-US/GUID-7BB65BBD-E34E-4C59-A573-F91F599FD835.html",
+    "modelo": "Garmin Instinct 3 Amoled",
+    "tela": "AMOLED (caixas de 45 mm e 50 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 24 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-AU/blog/garmin-launches-instinct-3-tactical-edition-meet-your-new-wingman/",
+    "modelo": "Garmin Instinct 3 AMOLED Tactical",
+    "tela": "AMOLED (caixa de 50 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 28 dias no modo smartwatch; ilimitada com carregamento solar",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-2C274FD2-F0C3-445C-B0AC-700FECCE12E9/EN-US/GUID-64755EF0-CC50-4E94-B0B8-17D6EBD62A23.html",
+    "modelo": "Garmin Instinct 3 Solar",
+    "observacao": "Não confundir com o Instinct 3 Solar Tactical.",
+    "tela": "Tela solar MIP (caixa de 45 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 28 dias (45 mm) ou 40 dias (50 mm) no modo smartwatch; ilimitada com carregamento solar",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-AU/blog/garmin-launches-instinct-3-tactical-edition-meet-your-new-wingman/",
+    "modelo": "Garmin Instinct 3 Solar Tactical",
+    "tela": "Tela solar MIP (caixas de 45 mm e 50 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 16 dias no modo smartwatch (45 mm)",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-D3C2D1F9-D2C0-404D-9372-7B2D57459BF8/EN-US/GUID-2C73B046-A558-4782-B0BB-F520C50B137C.html",
+    "modelo": "Garmin Instinct E",
+    "tela": "Tela de alto contraste (caixa de 45 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 5 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/wearables-health/garmin-brings-big-updates-to-its-small-stylish-lily-2-smartwatch-series/",
+    "modelo": "Garmin Lily 2",
+    "observacao": "Não confundir com o Lily 2 Classic.",
+    "tela": "Touchscreen oculta sob lente padronizada (caixa de 34 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 5 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/wearables-health/garmin-brings-big-updates-to-its-small-stylish-lily-2-smartwatch-series/",
+    "modelo": "Garmin Lily 2 Classic",
+    "tela": "Touchscreen oculta sob lente padronizada (caixa de 34 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 7 noites com monitoramento de SpO2",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-4462687B-8DF5-4719-872E-E16754F9D4B0/EN-US/GUID-16FE15FC-A65B-460D-AB4C-F7332BE21545.html",
+    "modelo": "Garmin Monitor de Sono",
+    "observacao": "Index Sleep Monitor.",
+    "tela": "Sem tela"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 11 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/p/801643/",
+    "modelo": "Garmin Relógio Venu Sq 2",
+    "tela": "AMOLED touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 6 horas em luz sólida, 8 horas em modo pelotão, 6 horas em flash noturno e 16 horas em flash diurno",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-C41F445D-457F-447D-88C8-FE286BF157E9/EN-US/GUID-FBD11322-E81F-477A-8A12-28BF12FAC26F.html",
+    "modelo": "Garmin Varia RTL515",
+    "tela": "Sem tela (radar com luz traseira)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 14 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-9CC4A873-E034-4A06-B2E0-636DCFE760EE/EN-GB/GUID-4A987D5E-C976-4AB3-BD56-77D37ABDB269.html",
+    "modelo": "Garmin Venu 3",
+    "observacao": "Não confundir com o Venu 3s (41 mm).",
+    "tela": "AMOLED touchscreen (caixa de 45 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www8.garmin.com/manuals/webhelp/GUID-9CC4A873-E034-4A06-B2E0-636DCFE760EE/EN-GB/GUID-4A987D5E-C976-4AB3-BD56-77D37ABDB269.html",
+    "modelo": "Garmin Venu 3s",
+    "tela": "AMOLED touchscreen (caixa de 41 mm)"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 10 dias (41 mm) ou 12 dias (45 mm) no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-CA/p/1614061/",
+    "modelo": "Garmin Venu 4",
+    "tela": "AMOLED touchscreen — 41 mm: 1,2\" 390 x 390 pixels; 45 mm: 454 x 454 pixels"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 11 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/sports-fitness/introducing-the-vivoactive-5-gps-smartwatch-from-garmin/",
+    "modelo": "Garmin Vivoactive 5",
+    "tela": "AMOLED touchscreen"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 11 dias no modo smartwatch",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-GB/p/1555457/",
+    "modelo": "Garmin Vivoactive 6",
+    "tela": "1,2\" (30,4 mm) AMOLED 390 x 390 pixels"
+  },
+  {
+    "5g": null,
+    "bateria": "Até 200 horas em modo GPS; ilimitada com exposição solar a 75.000 lux",
+    "camera": "",
+    "chip": "",
+    "fonte": "https://www.garmin.com/en-US/newsroom/press-release/outdoor/never-run-out-of-power-with-the-all-new-etrex-solar-from-garmin/",
+    "modelo": "Gps Garmin Etrex Solar",
+    "tela": "2,2\" monocromática transflectiva 240 x 320 pixels"
+  },
+  {
+    "modelo": "iMac Chip M4",
+    "tela": "Retina 4,5K de 24 polegadas (23,5\" na diagonal), 4480 x 2520 pixels",
+    "chip": "Apple M4 (CPU de 8 núcleos/GPU de 8 no modelo de 2 portas; CPU de 10 núcleos/GPU de 10 no de 4 portas)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-ca/121556",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada. Nome não indica 2 ou 4 portas."
+  },
+  {
+    "modelo": "iPad 11 Chip A16 (WIFI + Cellular)",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple A16 (CPU de 5 núcleos, GPU de 4 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": true,
+    "fonte": "https://www.apple.com/br/ipad-11/specs/"
+  },
+  {
+    "modelo": "iPad 11 Chip A16 (WIFI)",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple A16 (CPU de 5 núcleos, GPU de 4 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": false,
+    "fonte": "https://www.apple.com/br/ipad-11/specs/"
+  },
+  {
+    "modelo": "iPad 11ª geração Wi-Fi",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple A16 (CPU de 5 núcleos, GPU de 4 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": false,
+    "fonte": "https://www.apple.com/br/ipad-11/specs/"
+  },
+  {
+    "modelo": "iPad 11ª geração Wi-Fi + Celular",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple A16 (CPU de 5 núcleos, GPU de 4 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": true,
+    "fonte": "https://www.apple.com/br/ipad-11/specs/"
+  },
+  {
+    "modelo": "iPad Air 3ª Geração CHIP A12",
+    "tela": "Retina de 10,5 polegadas, 2224 x 1668 pixels",
+    "chip": "Apple A12 Bionic",
+    "camera": "Traseira de 8 MP (ƒ/2,4); frontal FaceTime HD de 7 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (30,2 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/111939",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular desta geração é LTE, sem 5G."
+  },
+  {
+    "modelo": "iPad Air 7ª geração M3 13 polegadas",
+    "tela": "Liquid Retina de 13 polegadas (12,9\" na diagonal), 2732 x 2048 pixels, 600 nits",
+    "chip": "Apple M3 (CPU de 8 núcleos, GPU de 9 núcleos, 8 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (36,59 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/docs/ipad/301083",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular tem 5G. Fonte é a página oficial do modelo no Apple Support."
+  },
+  {
+    "modelo": "iPad Air M3 11 polegadas",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple M3 (CPU de 8 núcleos, GPU de 9 núcleos, 8 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-au/122241",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular tem 5G."
+  },
+  {
+    "modelo": "iPad Air M3 11\" (Wi Fi)",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple M3 (CPU de 8 núcleos, GPU de 9 núcleos, 8 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-au/122241"
+  },
+  {
+    "modelo": "iPad Air M3 11\" (WIFI + Cellular)",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple M3 (CPU de 8 núcleos, GPU de 9 núcleos, 8 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-au/122241"
+  },
+  {
+    "modelo": "iPad Air M3 13\" (WIFI)",
+    "tela": "Liquid Retina de 13 polegadas (12,9\" na diagonal), 2732 x 2048 pixels, 600 nits",
+    "chip": "Apple M3 (CPU de 8 núcleos, GPU de 9 núcleos, 8 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (36,59 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/docs/ipad/301083",
+    "observacao": "Página de especificações do modelo não indexada na busca; fonte é a página oficial do modelo no Apple Support."
+  },
+  {
+    "modelo": "iPad Air M4 11 polegadas Wi-Fi",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple M4 (CPU de 8 núcleos, GPU de 9 núcleos, 12 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-nz/126471"
+  },
+  {
+    "modelo": "iPad Air M4 11\" (WIFI)",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple M4 (CPU de 8 núcleos, GPU de 9 núcleos, 12 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-nz/126471"
+  },
+  {
+    "modelo": "iPad Air M4 11\" (WIFI) + Celular",
+    "tela": "Liquid Retina de 11 polegadas (10,86\" na diagonal), 2360 x 1640 pixels, 500 nits",
+    "chip": "Apple M4 (CPU de 8 núcleos, GPU de 9 núcleos, 12 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (28,93 Wh)",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-nz/126471"
+  },
+  {
+    "modelo": "iPad Air M4 13 polegadas Wi-Fi",
+    "tela": "Liquid Retina de 13 polegadas (12,9\" na diagonal), 2732 x 2048 pixels, 600 nits",
+    "chip": "Apple M4 (CPU de 8 núcleos, GPU de 9 núcleos, 12 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (36,59 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-nz/126472"
+  },
+  {
+    "modelo": "iPad Air M4 13\" (WIFI + Cellular)",
+    "tela": "Liquid Retina de 13 polegadas (12,9\" na diagonal), 2732 x 2048 pixels, 600 nits",
+    "chip": "Apple M4 (CPU de 8 núcleos, GPU de 9 núcleos, 12 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (36,59 Wh)",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-nz/126472"
+  },
+  {
+    "modelo": "iPad Air M4 13\" (WIFI)",
+    "tela": "Liquid Retina de 13 polegadas (12,9\" na diagonal), 2732 x 2048 pixels, 600 nits",
+    "chip": "Apple M4 (CPU de 8 núcleos, GPU de 9 núcleos, 12 GB de RAM)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (36,59 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-nz/126472"
+  },
+  {
+    "modelo": "iPad mini 6ª geração",
+    "tela": "Liquid Retina de 8,3 polegadas, 2266 x 1488 pixels, 500 nits",
+    "chip": "Apple A15 Bionic",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal ultra-angular de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (19,3 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/111886",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular tem 5G."
+  },
+  {
+    "modelo": "iPad mini 7 Chip A17 Pro (WIFI)",
+    "tela": "Liquid Retina de 8,3 polegadas, 2266 x 1488 pixels, 500 nits",
+    "chip": "Apple A17 Pro (CPU de 6 núcleos, GPU de 5 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (19,3 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-au/121456"
+  },
+  {
+    "modelo": "iPad mini 7ª geração A17 Pro",
+    "tela": "Liquid Retina de 8,3 polegadas, 2266 x 1488 pixels, 500 nits",
+    "chip": "Apple A17 Pro (CPU de 6 núcleos, GPU de 5 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (19,3 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-au/121456",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular tem 5G."
+  },
+  {
+    "modelo": "iPad Pro 7ª geração M4 13 polegadas",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 13 polegadas, 2752 x 2064 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 (CPU de 9 núcleos/8 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (38,99 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/docs/ipad/301033",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular tem 5G. Fonte é a página oficial do modelo no Apple Support."
+  },
+  {
+    "modelo": "iPad Pro M4 11\" (WIFI)",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 11 polegadas, 2420 x 1668 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 (CPU de 9 núcleos/8 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (31,29 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-in/119892"
+  },
+  {
+    "modelo": "iPad Pro M4 13\" (WIFI + Cellular)",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 13 polegadas, 2752 x 2064 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 (CPU de 9 núcleos/8 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (38,99 Wh)",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-us/docs/ipad/301033",
+    "observacao": "Página de especificações do modelo não indexada na busca; fonte é a página oficial do modelo no Apple Support."
+  },
+  {
+    "modelo": "iPad Pro M5 11 polegadas",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 11 polegadas, 2420 x 1668 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 9 núcleos/12 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (31,29 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-my/125406",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular tem 5G."
+  },
+  {
+    "modelo": "iPad Pro M5 11\" (WIFI + Cellular)",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 11 polegadas, 2420 x 1668 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 9 núcleos/12 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (31,29 Wh)",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-my/125406"
+  },
+  {
+    "modelo": "iPad Pro M5 11\" (WIFI)",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 11 polegadas, 2420 x 1668 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 9 núcleos/12 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (31,29 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-my/125406"
+  },
+  {
+    "modelo": "iPad Pro M5 13 polegadas",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 13 polegadas, 2752 x 2064 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 9 núcleos/12 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (38,99 Wh)",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-gb/125407",
+    "observacao": "Nome não indica Wi-Fi/celular; a versão celular tem 5G."
+  },
+  {
+    "modelo": "iPad Pro M5 13\" (WIFI + Cellular)",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 13 polegadas, 2752 x 2064 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 9 núcleos/12 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (38,99 Wh)",
+    "5g": true,
+    "fonte": "https://support.apple.com/en-gb/125407"
+  },
+  {
+    "modelo": "iPad Pro M5 13\" (WIFI)",
+    "tela": "Ultra Retina XDR (OLED em camada dupla) de 13 polegadas, 2752 x 2064 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 9 núcleos/12 GB nos modelos de 256/512 GB; CPU de 10 núcleos/16 GB nos de 1/2 TB; GPU de 10 núcleos)",
+    "camera": "Traseira grande-angular de 12 MP (ƒ/1,8); frontal Center Stage horizontal de 12 MP",
+    "bateria": "Até 10 horas de navegação web via Wi-Fi ou reprodução de vídeo; até 9 horas via rede celular (38,99 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-gb/125407"
+  },
+  {
+    "modelo": "Mac mini M2 8GB",
+    "tela": "Sem tela integrada (requer monitor externo)",
+    "chip": "Apple M2 (CPU de 8 núcleos, GPU de 10 núcleos)",
+    "camera": "Sem câmera integrada",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/111837",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada."
+  },
+  {
+    "modelo": "Mac mini M4",
+    "tela": "Sem tela integrada (requer monitor externo)",
+    "chip": "Apple M4 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Sem câmera integrada",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121555",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada."
+  },
+  {
+    "modelo": "Mac mini M4 16GB",
+    "tela": "Sem tela integrada (requer monitor externo)",
+    "chip": "Apple M4 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Sem câmera integrada",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121555",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada."
+  },
+  {
+    "modelo": "Mac mini M4 Pro",
+    "tela": "Sem tela integrada (requer monitor externo)",
+    "chip": "Apple M4 Pro (CPU de 12 núcleos, GPU de 16 núcleos; configurável CPU de 14/GPU de 20)",
+    "camera": "Sem câmera integrada",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121555",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada."
+  },
+  {
+    "modelo": "Mac Mini M6 16RAM",
+    "tela": "Sem tela integrada (requer monitor externo)",
+    "chip": "Apple M6 (CPU de 12 núcleos, GPU de 12 núcleos)",
+    "camera": "Sem câmera integrada",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://www.apple.com/br/mac-mini/specs/",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada."
+  },
+  {
+    "modelo": "Mac Studio M4 Max",
+    "tela": "Sem tela integrada (requer monitor externo)",
+    "chip": "Apple M4 Max (CPU de 14 núcleos, GPU de 32 núcleos; configurável CPU de 16/GPU de 40)",
+    "camera": "Sem câmera integrada",
+    "bateria": "",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-sg/122211",
+    "observacao": "Mac de mesa, sem bateria; alimentação pela tomada."
+  },
+  {
+    "modelo": "MacBook Air M1 13\"",
+    "tela": "Retina de 13,3 polegadas, 2560 x 1600 pixels",
+    "chip": "Apple M1 (CPU de 8 núcleos, GPU de 7 ou 8 núcleos)",
+    "camera": "FaceTime HD de 720p",
+    "bateria": "Até 18 horas de reprodução de filmes no app Apple TV; até 15 horas de navegação web sem fio (49,9 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/111883"
+  },
+  {
+    "modelo": "MacBook Air M2 24GB 13 polegadas",
+    "tela": "Liquid Retina de 13,6 polegadas, 2560 x 1664 pixels, 500 nits",
+    "chip": "Apple M2 (CPU de 8 núcleos, GPU de 8 ou 10 núcleos)",
+    "camera": "FaceTime HD de 1080p",
+    "bateria": "Até 18 horas de reprodução de filmes no app Apple TV; até 15 horas de navegação web sem fio (52,6 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-gb/111867"
+  },
+  {
+    "modelo": "MacBook Air M3 13\"",
+    "tela": "Liquid Retina de 13,6 polegadas, 2560 x 1664 pixels, 500 nits",
+    "chip": "Apple M3 (CPU de 8 núcleos, GPU de 8 ou 10 núcleos)",
+    "camera": "FaceTime HD de 1080p",
+    "bateria": "Até 18 horas de reprodução de filmes no app Apple TV; até 15 horas de navegação web sem fio (52,6 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/118551"
+  },
+  {
+    "modelo": "MacBook Air M4 15\"",
+    "tela": "Liquid Retina de 15,3 polegadas, 2880 x 1864 pixels, 500 nits",
+    "chip": "Apple M4 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (66,5 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/122210"
+  },
+  {
+    "modelo": "MacBook Air M4 16GB 13 polegadas",
+    "tela": "Liquid Retina de 13,6 polegadas, 2560 x 1664 pixels, 500 nits",
+    "chip": "Apple M4 (CPU de 10 núcleos, GPU de 8 ou 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (53,8 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/122209"
+  },
+  {
+    "modelo": "MacBook Air M4 16GB 15 polegadas",
+    "tela": "Liquid Retina de 15,3 polegadas, 2880 x 1864 pixels, 500 nits",
+    "chip": "Apple M4 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (66,5 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/122210"
+  },
+  {
+    "modelo": "MacBook Air M4 24GB 15 polegadas",
+    "tela": "Liquid Retina de 15,3 polegadas, 2880 x 1864 pixels, 500 nits",
+    "chip": "Apple M4 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (66,5 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/122210"
+  },
+  {
+    "modelo": "MacBook Air M5 13\"",
+    "tela": "Liquid Retina de 13,6 polegadas, 2560 x 1664 pixels, 500 nits",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 8 ou 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (53,8 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/126320"
+  },
+  {
+    "modelo": "MacBook Air M5 15\"",
+    "tela": "Liquid Retina de 15,3 polegadas, 2880 x 1864 pixels, 500 nits",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (66,5 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-gb/126321"
+  },
+  {
+    "modelo": "MacBook Air M5 16GB 13 polegadas",
+    "tela": "Liquid Retina de 13,6 polegadas, 2560 x 1664 pixels, 500 nits",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 8 ou 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (53,8 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/126320"
+  },
+  {
+    "modelo": "MacBook Air M5 16GB 15 polegadas",
+    "tela": "Liquid Retina de 15,3 polegadas, 2880 x 1864 pixels, 500 nits",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (66,5 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-gb/126321"
+  },
+  {
+    "modelo": "MacBook Air M5 24GB 13 polegadas",
+    "tela": "Liquid Retina de 13,6 polegadas, 2560 x 1664 pixels, 500 nits",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 8 ou 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (53,8 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/126320"
+  },
+  {
+    "modelo": "MacBook Air M5 24GB 15 polegadas",
+    "tela": "Liquid Retina de 15,3 polegadas, 2880 x 1864 pixels, 500 nits",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 18 horas de streaming de vídeo; até 15 horas de navegação web sem fio (66,5 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-gb/126321"
+  },
+  {
+    "modelo": "MacBook Neo 13\"",
+    "tela": "Liquid Retina de 13 polegadas, 2408 x 1506 pixels, 500 nits",
+    "chip": "Apple A18 Pro (CPU de 6 núcleos, GPU de 5 núcleos, 8 GB de RAM)",
+    "camera": "FaceTime HD de 1080p",
+    "bateria": "Até 16 horas de streaming de vídeo; até 11 horas de navegação web sem fio (36,5 Wh)",
+    "5g": false,
+    "fonte": "https://www.apple.com/br/macbook-neo/specs/"
+  },
+  {
+    "modelo": "MacBook Neo 8GB",
+    "tela": "Liquid Retina de 13 polegadas, 2408 x 1506 pixels, 500 nits",
+    "chip": "Apple A18 Pro (CPU de 6 núcleos, GPU de 5 núcleos, 8 GB de RAM)",
+    "camera": "FaceTime HD de 1080p",
+    "bateria": "Até 16 horas de streaming de vídeo; até 11 horas de navegação web sem fio (36,5 Wh)",
+    "5g": false,
+    "fonte": "https://www.apple.com/br/macbook-neo/specs/"
+  },
+  {
+    "modelo": "MacBook Neo 8GB 13 polegadas",
+    "tela": "Liquid Retina de 13 polegadas, 2408 x 1506 pixels, 500 nits",
+    "chip": "Apple A18 Pro (CPU de 6 núcleos, GPU de 5 núcleos, 8 GB de RAM)",
+    "camera": "FaceTime HD de 1080p",
+    "bateria": "Até 16 horas de streaming de vídeo; até 11 horas de navegação web sem fio (36,5 Wh)",
+    "5g": false,
+    "fonte": "https://www.apple.com/br/macbook-neo/specs/"
+  },
+  {
+    "modelo": "MacBook Pro M4 16GB 14 polegadas",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 16 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-lk/121552"
+  },
+  {
+    "modelo": "MacBook Pro M4 Max 16\"",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 Max (CPU de 14 ou 16 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 21 horas de streaming de vídeo; até 14 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121554"
+  },
+  {
+    "modelo": "MacBook Pro M4 Max 48GB 16 polegadas",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 Max (CPU de 14 ou 16 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 21 horas de streaming de vídeo; até 14 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121554"
+  },
+  {
+    "modelo": "MacBook Pro M4 Pro 14\"",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 Pro (CPU de 12 ou 14 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 22 horas de streaming de vídeo; até 14 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121553"
+  },
+  {
+    "modelo": "MacBook Pro M4 Pro 16\"",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 Pro (CPU de 14 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 17 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121554"
+  },
+  {
+    "modelo": "MacBook Pro M4 Pro 24GB 14 polegadas",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 Pro (CPU de 12 ou 14 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 22 horas de streaming de vídeo; até 14 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121553"
+  },
+  {
+    "modelo": "MacBook Pro M4 Pro 24GB 16 polegadas",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M4 Pro (CPU de 14 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 17 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/121554"
+  },
+  {
+    "modelo": "MacBook Pro M5 14\"",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 16 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/125405"
+  },
+  {
+    "modelo": "MacBook Pro M5 16GB 14 polegadas",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 16 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/125405"
+  },
+  {
+    "modelo": "MacBook Pro M5 24GB 14 polegadas",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 (CPU de 10 núcleos, GPU de 10 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 16 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/pt-br/125405"
+  },
+  {
+    "modelo": "MacBook Pro M5 Max 14\"",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 Max (CPU de 18 núcleos, GPU de 32 ou 40 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 20 horas de streaming de vídeo; até 13 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/126318"
+  },
+  {
+    "modelo": "MacBook Pro M5 Max 16\"",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 Max (CPU de 18 núcleos, GPU de 32 ou 40 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 22 horas de streaming de vídeo; até 16 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/126319"
+  },
+  {
+    "modelo": "MacBook Pro M5 Max 36GB 16 polegadas",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 Max (CPU de 18 núcleos, GPU de 32 ou 40 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 22 horas de streaming de vídeo; até 16 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/126319"
+  },
+  {
+    "modelo": "MacBook Pro M5 Max 48GB 16 polegadas",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 Max (CPU de 18 núcleos, GPU de 32 ou 40 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 22 horas de streaming de vídeo; até 16 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/126319"
+  },
+  {
+    "modelo": "MacBook Pro M5 Pro 14\"",
+    "tela": "Liquid Retina XDR de 14,2 polegadas, 3024 x 1964 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 Pro (CPU de 15 ou 18 núcleos, GPU de 16 ou 20 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 22 horas de streaming de vídeo; até 14 horas de navegação web sem fio (72,4 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/126318"
+  },
+  {
+    "modelo": "MacBook Pro M5 Pro 16\"",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 Pro (CPU de 18 núcleos, GPU de 20 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 17 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/126319"
+  },
+  {
+    "modelo": "MacBook Pro M5 Pro 48GB 16 polegadas",
+    "tela": "Liquid Retina XDR de 16,2 polegadas, 3456 x 2234 pixels, ProMotion até 120 Hz",
+    "chip": "Apple M5 Pro (CPU de 18 núcleos, GPU de 20 núcleos)",
+    "camera": "Center Stage de 12 MP",
+    "bateria": "Até 24 horas de streaming de vídeo; até 17 horas de navegação web sem fio (100 Wh)",
+    "5g": false,
+    "fonte": "https://support.apple.com/en-us/126319"
+  },
+  {
+    "modelo": "Magic Keyboard com Teclado Numérico e Touch ID",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "Bateria recarregável com autonomia de cerca de um mês ou mais entre recargas",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/shop/product/mxk73bz/a/magic-keyboard-com-touch-id-e-teclado-num%C3%A9rico-para-modelos-de-mac-com-chip-da-apple-usb%E2%80%91c-ingl%C3%AAs-eua-teclas-brancas",
+    "observacao": "Nome do catálogo inverte a ordem oficial (Touch ID e teclado numérico) e não indica conector; autonomia oficial de cerca de um mês ou mais."
+  },
+  {
+    "modelo": "Magic Keyboard com Touch ID e teclado numérico para modelos de Mac (USB‑C)",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "Bateria recarregável com autonomia de cerca de um mês ou mais entre recargas",
+    "5g": null,
+    "fonte": "https://www.apple.com/br/shop/product/mxk73bz/a/magic-keyboard-com-touch-id-e-teclado-num%C3%A9rico-para-modelos-de-mac-com-chip-da-apple-usb%E2%80%91c-ingl%C3%AAs-eua-teclas-brancas",
+    "observacao": "Teclado para Mac; sem chip nomeado oficialmente nas especificações."
+  },
+  {
+    "modelo": "Magic Keyboard com Touch ID para modelos de Mac (USB-C)",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "Bateria recarregável com autonomia de cerca de um mês ou mais entre recargas",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121954",
+    "observacao": "Teclado para Mac; sem chip nomeado oficialmente nas especificações."
+  },
+  {
+    "modelo": "Magic Mouse 2",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "Bateria recarregável com autonomia de cerca de um mês ou mais entre recargas",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-ae/111885",
+    "observacao": "Página oficial do Magic Mouse recarregável via Lightning (2015), vendido como Magic Mouse 2; sem chip nomeado oficialmente."
+  },
+  {
+    "modelo": "Magic Mouse 3 (USB-C)",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "Bateria recarregável com autonomia de cerca de um mês ou mais entre recargas",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121931",
+    "observacao": "Nome oficial Apple é Magic Mouse (USB-C); catálogo chama de Magic Mouse 3. Sem chip nomeado oficialmente."
+  },
+  {
+    "modelo": "Magic Trackpad",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "Bateria recarregável com autonomia de cerca de um mês ou mais entre recargas",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/111884",
+    "observacao": "Sem chip nomeado oficialmente; autonomia oficial também é de cerca de um mês ou mais na versão USB-C (usar o prefixo mais longo)."
+  },
+  {
+    "modelo": "Magic Trackpad (USB‑C)",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "Bateria recarregável com autonomia de cerca de um mês ou mais entre recargas",
+    "5g": null,
+    "fonte": "https://support.apple.com/en-us/121932",
+    "observacao": "Sem chip nomeado oficialmente nas especificações; só bateria é aplicável."
+  },
+  {
+    "modelo": "POCO C95 Pro",
+    "tela": "6,9\" LCD 1600×720 até 120Hz",
+    "chip": "MediaTek Helio G91-Ultra",
+    "camera": "50MP principal + auxiliar, frontal 8MP",
+    "bateria": "7500mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/sa-en/product/poco-c95-pro/specs/"
+  },
+  {
+    "modelo": "POCO F9 Pro",
+    "tela": "6,59\" AMOLED 2510×1156 até 185Hz",
+    "chip": "Snapdragon 8 Elite Gen 5 V Series",
+    "camera": "200MP OIS + 50MP telefoto flutuante + 8MP ultra-wide, frontal 32MP",
+    "bateria": "6330mAh (typ), 100W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-f9-pro/specs/"
+  },
+  {
+    "modelo": "POCO F9 Ultra",
+    "tela": "6,9\" AMOLED 2608×1200 até 185Hz",
+    "chip": "Snapdragon 8 Elite Gen 5",
+    "camera": "200MP OIS + 50MP telefoto periscópica + 50MP ultra-wide, frontal 32MP",
+    "bateria": "8050mAh (typ), 100W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/uk/product/poco-f9-ultra/specs/"
+  },
+  {
+    "modelo": "Poco Pad C1",
+    "tela": "9,7\" LCD 2048×1280 até 120Hz",
+    "chip": "Snapdragon 6s 4G Gen 2",
+    "camera": "traseira 8MP, frontal 5MP",
+    "bateria": "7600mAh (typ), 18W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/poco-pad-c1/specs/",
+    "observacao": "Tablet Wi-Fi; '4G' é só parte do nome do chip."
+  },
+  {
+    "modelo": "Poco Pad X1",
+    "tela": "11,2\" LCD 3200×2136 até 144Hz",
+    "chip": "Snapdragon 7+ Gen 3",
+    "camera": "traseira 13MP, frontal 8MP",
+    "bateria": "8850mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/poco-pad-x1/specs/"
+  },
+  {
+    "modelo": "Redmi 13C",
+    "tela": "6,74\" Dot Drop 1600×720 até 90Hz",
+    "chip": "MediaTek Helio G85",
+    "camera": "50MP + 2MP macro + auxiliar, frontal 8MP",
+    "bateria": "5000mAh (typ), 18W PD",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-13c/specs/"
+  },
+  {
+    "modelo": "Redmi 15",
+    "tela": "6,9\" FHD+ DotDisplay 2340×1080 até 144Hz",
+    "chip": "Snapdragon 685",
+    "camera": "50MP + auxiliar, frontal 8MP",
+    "bateria": "7000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/lk/product/redmi-15/specs/",
+    "observacao": "Versão 4G; existe Redmi 15 5G separado (Snapdragon 6s Gen 3)."
+  },
+  {
+    "modelo": "Redmi 15c",
+    "tela": "6,9\" Dot Drop 1600×720 até 120Hz",
+    "chip": "MediaTek Helio G81-Ultra",
+    "camera": "50MP + auxiliar, frontal 8MP",
+    "bateria": "6000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/au/product/redmi-15c/specs/",
+    "observacao": "Versão 4G; existe Redmi 15C 5G separado (Dimensity 6300)."
+  },
+  {
+    "modelo": "Redmi 17",
+    "tela": "6,9\" LCD 1600×720 até 120Hz",
+    "chip": "MediaTek Helio G91-Ultra",
+    "camera": "50MP + auxiliar, frontal 8MP",
+    "bateria": "7500mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-17/specs/",
+    "observacao": "Versão 4G (RAM 4/6GB confere com o catálogo); existe Redmi 17 5G separado."
+  },
+  {
+    "modelo": "Redmi a3x",
+    "tela": "6,71\" Dot Drop 1650×720 até 90Hz",
+    "chip": "Unisoc T603",
+    "camera": "8MP + auxiliar, frontal 5MP",
+    "bateria": "5000mAh (typ), 10W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-a3x/specs/"
+  },
+  {
+    "modelo": "Redmi a5",
+    "tela": "6,88\" 1640×720 até 120Hz",
+    "chip": "UNISOC T7250",
+    "camera": "32MP + auxiliar, frontal 8MP",
+    "bateria": "5200mAh (typ), 15W",
+    "5g": false,
+    "fonte": "https://www.mi.com/ph/product/redmi-a5/specs/"
+  },
+  {
+    "modelo": "Redmi A7 Pro",
+    "tela": "6,9\" LCD 1600×720 até 120Hz",
+    "chip": "UNISOC T7250",
+    "camera": "13MP + auxiliar, frontal 8MP",
+    "bateria": "6000mAh (typ), 15W",
+    "5g": false,
+    "fonte": "https://www.mi.com/np/product/redmi-a7-pro/specs/",
+    "observacao": "Versão 4G; existe Redmi A7 Pro 5G separado em alguns mercados."
+  },
+  {
+    "modelo": "Redmi Buds 6 Active",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "fones 37mAh, estojo 475mAh; 6h por carga, 30h com estojo",
+    "5g": false,
+    "fonte": "https://www.mi.com/uk/product/redmi-buds-6-active/specs/",
+    "observacao": "Bluetooth 5.4; sem tela/chip/câmera aplicáveis."
+  },
+  {
+    "modelo": "Redmi Buds 6 play",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "fones 57mAh, estojo 600mAh; 7,5h por carga, 36h com estojo",
+    "5g": false,
+    "fonte": "https://www.mi.com/uk/product/redmi-buds-6-play/specs/",
+    "observacao": "Bluetooth 5.4; sem tela/chip/câmera aplicáveis."
+  },
+  {
+    "modelo": "Redmi Buds 8 Active",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "fones 37mAh, estojo 475mAh; 7h por carga, 37h com estojo",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-buds-8-active/specs/",
+    "observacao": "Bluetooth 5.4; sem tela/chip/câmera aplicáveis."
+  },
+  {
+    "modelo": "Redmi Buds 8 Lite",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "fones 45mAh, estojo 475mAh; 8h por carga, 36h com estojo",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-buds-8-lite/specs/",
+    "observacao": "Bluetooth 5.4; sem tela/chip/câmera aplicáveis."
+  },
+  {
+    "modelo": "Redmi Note 12",
+    "tela": "6,67\" AMOLED 2400×1080 120Hz",
+    "chip": "Snapdragon 685",
+    "camera": "50MP + 8MP ultra-wide + 2MP macro, frontal 13MP",
+    "bateria": "5000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-note-12/specs/"
+  },
+  {
+    "modelo": "Redmi Note 13 Pro+",
+    "tela": "6,67\" AMOLED 2712×1220 120Hz",
+    "chip": "MediaTek Dimensity 7200-Ultra",
+    "camera": "200MP OIS + 8MP ultra-wide + 2MP macro, frontal 16MP",
+    "bateria": "5000mAh (typ), 120W",
+    "5g": true,
+    "fonte": "https://www.mi.com/pk/product/redmi-note-13-pro-plus-5g/specs/",
+    "observacao": "Nome oficial: Redmi Note 13 Pro+ 5G."
+  },
+  {
+    "modelo": "Redmi Note 14",
+    "tela": "6,67\" AMOLED 2400×1080 120Hz",
+    "chip": "MediaTek Helio G99-Ultra",
+    "camera": "108MP + 2MP profundidade + 2MP macro, frontal 20MP",
+    "bateria": "5500mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-note-14/",
+    "observacao": "Versão 4G; existe Redmi Note 14 5G separado (Dimensity 7025-Ultra, 5110mAh)."
+  },
+  {
+    "modelo": "Redmi Note 14 Pro",
+    "tela": "6,67\" AMOLED 2400×1080 até 120Hz",
+    "chip": "MediaTek Helio G100-Ultra",
+    "camera": "200MP OIS + 8MP ultra-wide + 2MP macro, frontal 32MP",
+    "bateria": "5500mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-note-14-pro/specs/",
+    "observacao": "Versão 4G; existe Redmi Note 14 Pro 5G separado (Dimensity 7300-Ultra, 5110mAh)."
+  },
+  {
+    "modelo": "Redmi Note 14 Pro+",
+    "tela": "6,67\" CrystalRes AMOLED 2712×1220 até 120Hz",
+    "chip": "Snapdragon 7s Gen 3",
+    "camera": "200MP OIS + 8MP ultra-wide + 2MP macro, frontal 20MP",
+    "bateria": "5110mAh (typ), 120W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/redmi-note-14-pro-plus-5g/specs/",
+    "observacao": "Nome oficial: Redmi Note 14 Pro+ 5G."
+  },
+  {
+    "modelo": "Redmi Note 14S",
+    "tela": "6,67\" AMOLED 2400×1080 120Hz",
+    "chip": "MediaTek Helio G99-Ultra",
+    "camera": "200MP OIS + 8MP ultra-wide + 2MP macro, frontal 16MP",
+    "bateria": "5000mAh (typ), 67W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-note-14s/"
+  },
+  {
+    "modelo": "Redmi Note 15",
+    "tela": "6,77\" AMOLED 2392×1080 até 120Hz",
+    "chip": "MediaTek Helio G100-Ultra",
+    "camera": "108MP + 2MP profundidade, frontal 20MP",
+    "bateria": "6000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/uk/product/redmi-note-15/specs/",
+    "observacao": "Versão 4G (sem 5G)."
+  },
+  {
+    "modelo": "Redmi Note 15 Pro",
+    "tela": "6,77\" AMOLED 2392×1080 até 120Hz",
+    "chip": "MediaTek Helio G200-Ultra",
+    "camera": "200MP OIS + 8MP ultra-wide, frontal 32MP",
+    "bateria": "6500mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/ph/product/redmi-note-15-pro/specs/",
+    "observacao": "Versão 4G; existe Redmi Note 15 Pro 5G separado (Dimensity 7400-Ultra, 6580mAh)."
+  },
+  {
+    "modelo": "Redmi Note 15 Pro+",
+    "tela": "6,83\" CrystalRes AMOLED 2772×1280 até 120Hz",
+    "chip": "Snapdragon 7s Gen 4",
+    "camera": "200MP OIS + 8MP ultra-wide, frontal 32MP",
+    "bateria": "6500mAh (typ), 100W",
+    "5g": true,
+    "fonte": "https://www.mi.com/my/product/redmi-note-15-pro-plus-5g/specs/",
+    "observacao": "Nome oficial: Redmi Note 15 Pro+ 5G. Inclui o registro '(DELETAR)' do catálogo."
+  },
+  {
+    "modelo": "Redmi Note 17",
+    "tela": "6,99\" AMOLED 2396×1080 até 120Hz",
+    "chip": "Snapdragon 6s 4G Gen 2",
+    "camera": "50MP principal, frontal 16MP",
+    "bateria": "7700mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-note-17/specs/",
+    "observacao": "Versão 4G (RAM 4/6/8GB confere com o catálogo); existe Redmi Note 17 5G separado."
+  },
+  {
+    "modelo": "Redmi Note 17 Pro",
+    "tela": "6,83\" AMOLED 2772×1280 até 120Hz",
+    "chip": "Snapdragon 6s Gen 4",
+    "camera": "50MP OIS + 8MP ultra-wide, frontal 16MP",
+    "bateria": "8340mAh (typ), 67W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/redmi-note-17-pro-5g/specs/",
+    "observacao": "Nome oficial: Redmi Note 17 Pro 5G. Variante regional indiana anuncia 9000mAh; usado o valor global."
+  },
+  {
+    "modelo": "Redmi Note 17 Pro Max",
+    "tela": "6,83\" AMOLED 2772×1280 até 120Hz",
+    "chip": "Snapdragon 6 Gen 5",
+    "camera": "50MP OIS + 8MP ultra-wide, frontal 32MP",
+    "bateria": "9210mAh (typ), 100W",
+    "5g": true,
+    "fonte": "https://www.mi.com/au/product/redmi-note-17-pro-max-5g/specs/",
+    "observacao": "Nome oficial: Redmi Note 17 Pro Max 5G. Bateria varia por região: páginas oficiais AU/UK 9210mAh; outras regiões (ex. BD/IN) 10000mAh."
+  },
+  {
+    "modelo": "Redmi Pad 2 11\"",
+    "tela": "11\" IPS 2560×1600 até 90Hz",
+    "chip": "MediaTek Helio G100-Ultra",
+    "camera": "traseira 8MP, frontal 5MP",
+    "bateria": "9000mAh (typ), 18W",
+    "5g": false,
+    "fonte": "https://www.mi.com/np/product/redmi-pad-2/specs/",
+    "observacao": "Versão Wi-Fi; existe Redmi Pad 2 4G com specs centrais iguais."
+  },
+  {
+    "modelo": "Redmi Pad 2 9\"",
+    "tela": "9,7\" 2048×1280 120Hz",
+    "chip": "Snapdragon 6s 4G Gen 2",
+    "camera": "traseira 8MP, frontal 5MP",
+    "bateria": "7600mAh (typ), 18W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-pad-2-9-7-inch/specs/",
+    "observacao": "Nome oficial: REDMI Pad 2 9.7 (catálogo abrevia para 9\")."
+  },
+  {
+    "modelo": "Redmi Pad 2 Pro 12\"",
+    "tela": "12,1\" 2560×1600 até 120Hz",
+    "chip": "Snapdragon 7s Gen 4",
+    "camera": "traseira 8MP, frontal 8MP",
+    "bateria": "12000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/my/product/redmi-pad-2-pro/specs/",
+    "observacao": "Versão Wi-Fi; a Pro 5G tem câmera traseira de 13MP."
+  },
+  {
+    "modelo": "Redmi Watch 4",
+    "tela": "1,97\" AMOLED 390×450 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "470mAh, uso típico 20 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-watch-4/specs/"
+  },
+  {
+    "modelo": "Redmi Watch 5",
+    "tela": "2,07\" AMOLED 432×514 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "550mAh, uso típico 24 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/sg/product/redmi-watch-5/specs/"
+  },
+  {
+    "modelo": "Redmi Watch 5 Active",
+    "tela": "2,0\" LCD 320×385 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "470mAh, uso típico até 18 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/africa-en/product/redmi-watch-5-active/"
+  },
+  {
+    "modelo": "Redmi Watch 5 Lite",
+    "tela": "1,96\" AMOLED 410×502",
+    "chip": "",
+    "camera": "",
+    "bateria": "470mAh, uso típico 18 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-watch-5-lite/",
+    "observacao": "Catálogo: 'Redmi Watch 5 Lite GPS'."
+  },
+  {
+    "modelo": "Redmi Watch 6",
+    "tela": "2,07\" AMOLED 432×514 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "550mAh, uso leve 24 dias / normal 12 / intenso 7",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-watch-6/specs/?hl=es-US",
+    "observacao": "Existe variante Redmi Watch 6 NFC com mesma tela/bateria."
+  },
+  {
+    "modelo": "Redmi Watch 6 Active",
+    "tela": "1,85\" AMOLED 390×450",
+    "chip": "",
+    "camera": "",
+    "bateria": "470mAh, uso leve 18 dias / normal 12 / intenso 6",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/redmi-watch-6-active/specs/"
+  },
+  {
+    "modelo": "Smart Band Xiaomi 10 Pro",
+    "tela": "1,74\" AMOLED 480×336 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "350mAh, modo leve até 21 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/xiaomi-smart-band-10-pro/specs/",
+    "observacao": "Nome oficial: Xiaomi Smart Band 10 Pro (ordem invertida no catálogo)."
+  },
+  {
+    "modelo": "Tablet Xiaomi Poco Pad M1",
+    "tela": "12,1\" 2560×1600 até 120Hz",
+    "chip": "Snapdragon 7s Gen 4",
+    "camera": "traseira 8MP, frontal 8MP",
+    "bateria": "12000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/sg/product/poco-pad-m1/specs/",
+    "observacao": "Nome oficial: POCO Pad M1; tipo de painel não divulgado na página de specs."
+  },
+  {
+    "modelo": "Xiaomi 15",
+    "tela": "6,36\" CrystalRes AMOLED 2670×1200 1-120Hz",
+    "chip": "Snapdragon 8 Elite",
+    "camera": "Leica 50MP OIS + 50MP telefoto flutuante + 50MP ultra-wide, frontal 32MP",
+    "bateria": "5240mAh (typ), 90W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/in/product/xiaomi-15/specs/"
+  },
+  {
+    "modelo": "Xiaomi 15t",
+    "tela": "6,83\" AMOLED 2772×1280 até 120Hz",
+    "chip": "MediaTek Dimensity 8400-Ultra",
+    "camera": "Leica 50MP OIS + 50MP telefoto + 12MP ultra-wide, frontal 32MP",
+    "bateria": "5500mAh (typ), 67W",
+    "5g": true,
+    "fonte": "https://www.mi.com/np/product/xiaomi-15t/specs/"
+  },
+  {
+    "modelo": "Xiaomi 15t Pro",
+    "tela": "6,83\" AMOLED 2772×1280 até 144Hz",
+    "chip": "MediaTek Dimensity 9400+",
+    "camera": "Leica 50MP OIS + 50MP telefoto 115mm OIS + 12MP ultra-wide, frontal 32MP",
+    "bateria": "5500mAh (typ), 90W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/sg/product/xiaomi-15t-pro/specs/"
+  },
+  {
+    "modelo": "Xiaomi 17",
+    "tela": "6,3\" CrystalRes OLED 2656×1220 1-120Hz",
+    "chip": "Snapdragon 8 Elite Gen 5",
+    "camera": "Leica 50MP OIS + 50MP telefoto flutuante + 50MP ultra-wide, frontal 50MP",
+    "bateria": "6330mAh (typ), 100W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/om/product/xiaomi-17/specs/"
+  },
+  {
+    "modelo": "Xiaomi 17 Ultra",
+    "tela": "6,9\" HyperRGB OLED 2608×1200 1-120Hz",
+    "chip": "Snapdragon 8 Elite Gen 5",
+    "camera": "Leica 50MP OIS + 200MP telefoto 75-100mm + 50MP ultra-wide, frontal 50MP",
+    "bateria": "6000mAh (typ), 90W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/np/product/xiaomi-17-ultra/specs/"
+  },
+  {
+    "modelo": "Xiaomi 17t",
+    "tela": "6,59\" AMOLED 2756×1268 até 120Hz",
+    "chip": "MediaTek Dimensity 8500-Ultra",
+    "camera": "Leica 50MP OIS + 50MP telefoto periscópica 115mm OIS + 12MP ultra-wide, frontal 32MP",
+    "bateria": "6500mAh (typ) silício-carbono, 67W",
+    "5g": true,
+    "fonte": "https://www.mi.com/my/product/xiaomi-17t/specs/"
+  },
+  {
+    "modelo": "Xiaomi 17t Pro",
+    "tela": "6,83\" AMOLED 2772×1280 até 144Hz",
+    "chip": "MediaTek Dimensity 9500",
+    "camera": "Leica 50MP OIS + 50MP telefoto periscópica 115mm OIS + 12MP ultra-wide, frontal 32MP",
+    "bateria": "7000mAh (typ) silício-carbono, 100W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/sg/product/xiaomi-17t-pro/specs/"
+  },
+  {
+    "modelo": "Xiaomi Buds 5 Pro",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "fones 53mAh, estojo 570mAh; 8h por carga, 40h com estojo",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/xiaomi-buds-5-pro/specs/",
+    "observacao": "Versão padrão; edição Wi-Fi tem fones de 64mAh. Sem tela/chip/câmera aplicáveis."
+  },
+  {
+    "modelo": "Xiaomi Mi Box",
+    "tela": "saída HDMI 4K até 60fps",
+    "chip": "Quad-core Cortex-A53 2,0GHz",
+    "camera": "",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/support/faq/details/KA-06559/",
+    "observacao": "Geração não especificada no catálogo; Mi Box e Mi Box S têm mesma CPU/saída 4K nas páginas oficiais."
+  },
+  {
+    "modelo": "Xiaomi Mi Cordless Screwdriver",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "2000mAh lítio, até 180 parafusos por carga, USB-C",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/mi-cordless-screwdriver/",
+    "observacao": "Modelo MJDDLSD001QW (catálogo: D001QW), 3,6V, torque 5 N.m."
+  },
+  {
+    "modelo": "Xiaomi Mi TV Stick",
+    "tela": "saída HDMI 1080p (1920×1080@60fps)",
+    "chip": "Quad-core Cortex-A53",
+    "camera": "",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/uk/product/mi-tv-stick/specs/",
+    "observacao": "Nome oficial: Mi TV Stick. Sem tela própria; 1GB RAM + 8GB ROM."
+  },
+  {
+    "modelo": "Xiaomi Pad 7",
+    "tela": "11,2\" LCD 3200×2136 até 144Hz",
+    "chip": "Snapdragon 7+ Gen 3",
+    "camera": "traseira 13MP, frontal 8MP",
+    "bateria": "8850mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/om/product/xiaomi-pad-7/specs/"
+  },
+  {
+    "modelo": "Xiaomi Pad 8",
+    "tela": "11,2\" LCD 3200×2136 até 144Hz",
+    "chip": "Snapdragon 8s Gen 4",
+    "camera": "traseira 13MP, frontal 8MP",
+    "bateria": "9200mAh (typ), 45W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/xiaomi-pad-8/specs/"
+  },
+  {
+    "modelo": "Xiaomi Pad 8 Pro",
+    "tela": "11,2\" LCD 3200×2136 até 144Hz",
+    "chip": "Snapdragon 8 Elite",
+    "camera": "traseira 50MP, frontal 32MP",
+    "bateria": "9200mAh (typ), 67W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/xiaomi-pad-8-pro/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco c65",
+    "tela": "6,74\" Dot Drop 1600×720 até 90Hz",
+    "chip": "MediaTek Helio G85",
+    "camera": "50MP + 2MP macro + auxiliar, frontal 8MP",
+    "bateria": "5000mAh (typ), 18W PD",
+    "5g": false,
+    "fonte": "https://www.mi.com/my/product/poco-c65/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco c71",
+    "tela": "6,88\" LCD 1640×720 até 120Hz",
+    "chip": "UNISOC T7250",
+    "camera": "32MP + auxiliar, frontal 8MP",
+    "bateria": "5200mAh (typ), 15W",
+    "5g": false,
+    "fonte": "https://www.mi.com/sg/product/poco-c71/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco c75",
+    "tela": "6,88\" Dot Drop 1640×720 até 120Hz",
+    "chip": "MediaTek Helio G81-Ultra",
+    "camera": "50MP + auxiliar, frontal 13MP",
+    "bateria": "5160mAh (typ), 18W",
+    "5g": false,
+    "fonte": "https://www.mi.com/ph/product/poco-c75/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco C81 Pro",
+    "tela": "6,9\" LCD 1600×720 até 120Hz",
+    "chip": "UNISOC T7250",
+    "camera": "13MP + auxiliar, frontal 8MP",
+    "bateria": "6000mAh (typ), 15W",
+    "5g": false,
+    "fonte": "https://www.mi.com/my/product/poco-c81-pro/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco C85",
+    "tela": "6,9\" Dot Drop LCD 1600×720 até 120Hz",
+    "chip": "MediaTek Helio G81-Ultra",
+    "camera": "50MP + auxiliar, frontal 8MP",
+    "bateria": "6000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/sa-en/product/poco-c85/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco F7",
+    "tela": "6,83\" AMOLED 2772×1280 até 120Hz",
+    "chip": "Snapdragon 8s Gen 4",
+    "camera": "50MP Sony IMX882 OIS + 8MP ultra-wide, frontal 20MP",
+    "bateria": "6500mAh (typ), 90W",
+    "5g": true,
+    "fonte": "https://www.mi.com/ph/product/poco-f7/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco f8 pro",
+    "tela": "6,59\" AMOLED 2510×1156 até 120Hz",
+    "chip": "Snapdragon 8 Elite",
+    "camera": "50MP OIS + 50MP telefoto + 8MP ultra-wide, frontal 20MP",
+    "bateria": "6210mAh (typ), 100W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-f8-pro/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco f8 ultra",
+    "tela": "6,9\" AMOLED 2608×1200 até 120Hz",
+    "chip": "Snapdragon 8 Elite Gen 5",
+    "camera": "50MP OIS + 50MP telefoto periscópica OIS + 50MP ultra-wide, frontal 32MP",
+    "bateria": "6500mAh (typ), 100W com fio / 50W sem fio",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-f8-ultra/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco M7",
+    "tela": "6,9\" FHD+ DotDisplay LCD 2340×1080 até 144Hz",
+    "chip": "Snapdragon 685",
+    "camera": "50MP principal, frontal 8MP",
+    "bateria": "7000mAh (typ), 33W",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/poco-m7/specs/",
+    "observacao": "Versão 4G."
+  },
+  {
+    "modelo": "Xiaomi Poco M7 Pro",
+    "tela": "6,67\" AMOLED 2400×1080 até 120Hz",
+    "chip": "MediaTek Dimensity 7025-Ultra",
+    "camera": "50MP Sony OIS + 8MP ultra-wide + 2MP, frontal 20MP",
+    "bateria": "5110mAh (typ), 45W",
+    "5g": true,
+    "fonte": "https://www.mi.com/my/product/poco-m7-pro-5g/specs/",
+    "observacao": "Nome oficial: POCO M7 Pro 5G (RAM oficial 8/12GB; catálogo traz 6/8GB)."
+  },
+  {
+    "modelo": "Xiaomi Poco M8",
+    "tela": "6,77\" Flow AMOLED 2392×1080 até 120Hz",
+    "chip": "Snapdragon 6 Gen 3",
+    "camera": "50MP + 2MP profundidade, frontal 20MP",
+    "bateria": "5520mAh (typ), 45W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-m8-5g/specs/",
+    "observacao": "Nome oficial: POCO M8 5G."
+  },
+  {
+    "modelo": "Xiaomi Poco m8 Pro",
+    "tela": "6,83\" CrystalRes AMOLED 2772×1280 até 120Hz",
+    "chip": "Snapdragon 7s Gen 4",
+    "camera": "50MP OIS + 8MP ultra-wide, frontal 32MP",
+    "bateria": "6500mAh (typ), 100W",
+    "5g": true,
+    "fonte": "https://www.mi.com/sa-en/product/poco-m8-pro-5g/specs/",
+    "observacao": "Nome oficial: POCO M8 Pro 5G."
+  },
+  {
+    "modelo": "Xiaomi Poco x7",
+    "tela": "6,67\" CrystalRes AMOLED 2712×1220 até 120Hz",
+    "chip": "MediaTek Dimensity 7300-Ultra",
+    "camera": "50MP OIS + 8MP ultra-wide + 2MP macro, frontal 20MP",
+    "bateria": "5110mAh (typ), 45W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-x7/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco X7 Pro",
+    "tela": "6,67\" CrystalRes AMOLED 2712×1220 até 120Hz",
+    "chip": "MediaTek Dimensity 8400-Ultra",
+    "camera": "50MP OIS + 8MP ultra-wide, frontal 20MP",
+    "bateria": "6000mAh (typ), 90W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-x7-pro/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco x8",
+    "tela": "6,83\" AMOLED 2772×1280 até 120Hz",
+    "chip": "Snapdragon 6s Gen 4",
+    "camera": "50MP OIS + 2MP profundidade, frontal 16MP",
+    "bateria": "8340mAh (typ) silício-carbono, 67W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-x8/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco x8 Pro",
+    "tela": "6,59\" AMOLED 2756×1268 até 120Hz",
+    "chip": "MediaTek Dimensity 8500-Ultra",
+    "camera": "50MP Sony IMX882 OIS + 8MP ultra-wide, frontal 20MP",
+    "bateria": "6500mAh (typ), 100W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-x8-pro/specs/"
+  },
+  {
+    "modelo": "Xiaomi Poco x8 Pro Max",
+    "tela": "6,83\" AMOLED 2772×1280 até 120Hz",
+    "chip": "MediaTek Dimensity 9500s",
+    "camera": "50MP OIS + 8MP ultra-wide, frontal 20MP",
+    "bateria": "8500mAh (typ), 100W",
+    "5g": true,
+    "fonte": "https://www.mi.com/global/product/poco-x8-pro-max/specs/"
+  },
+  {
+    "modelo": "Xiaomi Power Bank 20000mAh Integrated Cable",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "20000mAh 3,7V 74Wh (células), capacidade nominal de saída 13000mAh (5V), até 22,5W",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-power-bank-20000/specs/",
+    "observacao": "Modelo PB2020MI."
+  },
+  {
+    "modelo": "Xiaomi Robot Vacuum E5",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "2500mAh (rated) / 2600mAh (nominal), até 110min no modo padrão",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-robot-vacuum-e5/specs/"
+  },
+  {
+    "modelo": "Xiaomi Robot Vacuum S20+",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "4800mAh (rated) / 5200mAh (nominal), até 170min no modo padrão",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-robot-vacuum-s20-plus/specs/"
+  },
+  {
+    "modelo": "Xiaomi Robot Vacuum S40C",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "2400mAh (rated) / 2600mAh (nominal)",
+    "5g": null,
+    "fonte": "https://www.mi.com/my/product/xiaomi-robot-vacuum-s40c/specs/"
+  },
+  {
+    "modelo": "Xiaomi Robot Vacuum X10",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "4800mAh (rated) / 5200mAh (nominal), até 180min no modo padrão",
+    "5g": null,
+    "fonte": "https://www.mi.com/uk/product/xiaomi-robot-vacuum-x10/specs/"
+  },
+  {
+    "modelo": "Xiaomi Smart Band 10",
+    "tela": "1,72\" AMOLED 212×520 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "233mAh Li-Po, uso típico até 21 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/om/product/xiaomi-smart-band-10/specs/"
+  },
+  {
+    "modelo": "Xiaomi Smart Band 11 Active",
+    "tela": "1,47\" TFT 172×320 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "300mAh, uso leve até 21 dias / normal 8 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/xiaomi-smart-band-11-active/specs/"
+  },
+  {
+    "modelo": "Xiaomi Smart Band 9",
+    "tela": "1,62\" AMOLED 192×490 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "233mAh (nominal), uso típico até 21 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/xiaomi-smart-band-9/specs/"
+  },
+  {
+    "modelo": "Xiaomi Smart Band 9 Active",
+    "tela": "1,47\" TFT 172×320 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "300mAh, uso típico até 18 dias",
+    "5g": false,
+    "fonte": "https://www.mi.com/sg/product/xiaomi-smart-band-9-active/specs/"
+  },
+  {
+    "modelo": "Xiaomi Smart Camera C200",
+    "tela": "",
+    "chip": "",
+    "camera": "2MP, 1080p (1920×1080), f/2.1, visão 360°",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-smart-camera-c200/specs/",
+    "observacao": "Alimentação 5V 2A (sem bateria)."
+  },
+  {
+    "modelo": "Xiaomi Smart Camera C300 Dual",
+    "tela": "",
+    "chip": "",
+    "camera": "dupla 3MP + 3MP, 2304×1296, f/1.6",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-smart-camera-c300-dual/specs/",
+    "observacao": "Alimentação 5V 2A (sem bateria)."
+  },
+  {
+    "modelo": "Xiaomi Smart Camera C400",
+    "tela": "",
+    "chip": "",
+    "camera": "4MP, 2560×1440 (2.5K), visão 360°",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-smart-camera-c400/specs/",
+    "observacao": "Catálogo diz 'Wifi 2K', mas a spec oficial é 2.5K/4MP. Alimentação 5V 2A."
+  },
+  {
+    "modelo": "Xiaomi Smart Proyector 2",
+    "tela": "projeção 1080p (1920×1080), tela de 60\" a 120\"",
+    "chip": "",
+    "camera": "",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/mi-smart-projector-2/",
+    "observacao": "Nome oficial: Mi Smart Projector 2 ('Proyector' é grafia do catálogo). Chip não divulgado na página oficial."
+  },
+  {
+    "modelo": "Xiaomi Sound Party",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "5200mAh 7,3V lítio, até 26h de reprodução, carga PD",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-sound-party/specs/",
+    "observacao": "Modelo MDZ-39-DB, 50W (35W woofer + 15W tweeter)."
+  },
+  {
+    "modelo": "Xiaomi Tag",
+    "tela": "",
+    "chip": "",
+    "camera": "",
+    "bateria": "CR2032 removível, mais de 1 ano de bateria",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-tag/specs/",
+    "observacao": "Bluetooth BLE 5.4 + NFC; sem tela/chip/câmera aplicáveis."
+  },
+  {
+    "modelo": "Xiaomi TV Box S 2nd Gen",
+    "tela": "saída HDMI 4K (3840×2160) até 60fps",
+    "chip": "Quad-Core Cortex-A55",
+    "camera": "",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/xiaomi-tv-box-s-2nd-gen/specs/",
+    "observacao": "Sem tela própria; 'tela' = resolução de saída. 2GB RAM + 8GB ROM."
+  },
+  {
+    "modelo": "Xiaomi TV Stick 4K (2nd Gen)",
+    "tela": "saída HDMI 4K",
+    "chip": "Quad-core Cortex-A55 até 2,5GHz (plataforma S905X5M-K)",
+    "camera": "",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/uk/product/xiaomi-tv-stick-4k-2nd-gen/specs/",
+    "observacao": "Sem tela própria; 'tela' = resolução de saída. 2GB RAM + 8GB ROM."
+  },
+  {
+    "modelo": "Xiaomi Watch 6 Lite",
+    "tela": "1,96\" AMOLED 410×502, >50Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "470mAh, uso leve 18 dias / normal 12 / intenso 6",
+    "5g": false,
+    "fonte": "https://www.mi.com/ng/product/redmi-watch-6-lite/specs/",
+    "observacao": "Nome oficial: REDMI Watch 6 Lite."
+  },
+  {
+    "modelo": "Xiaomi Watch S4",
+    "tela": "47mm: 1,43\" AMOLED 466×466 60Hz; 41mm: 1,32\" AMOLED 466×466 60Hz",
+    "chip": "",
+    "camera": "",
+    "bateria": "47mm: 486mAh, uso típico 15 dias; 41mm: 320mAh, uso leve até 8 dias / normal 4 / intenso 3",
+    "5g": false,
+    "fonte": "https://www.mi.com/global/product/xiaomi-watch-s4/specs/",
+    "observacao": "Catálogo tem as duas variantes (47mm e 41mm) no mesmo registro; specs dos dois tamanhos incluídas."
+  },
+  {
+    "modelo": "Xiaomi WiFi Range Extender Pro",
+    "tela": "",
+    "chip": "MT7628K 580MHz",
+    "camera": "",
+    "bateria": "",
+    "5g": null,
+    "fonte": "https://www.mi.com/global/product/mi-wifi-range-extender-pro/specs/",
+    "observacao": "Modelo R03, Wi-Fi 2,4GHz até 300Mbps; sem tela/câmera/bateria."
+  }
+]
