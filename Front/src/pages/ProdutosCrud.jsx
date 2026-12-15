@@ -50,24 +50,6 @@ const margemExibicao = produto => {
   return menor === maior ? `R$ ${formatarReais(menor)}` : `R$ ${formatarReais(menor)}–${formatarReais(maior)}`;
 };
 
-const rotuloEstadoIfonte = status => ({
-  updated: 'Atualizado',
-  not_found: 'Não encontrado',
-  ambiguous: 'Ambíguo',
-  pending_review: 'Aguardando revisão',
-  error: 'Falha na consulta',
-  not_checked: 'Não verificado'
-}[status] || 'Não verificado');
-
-const resumoIfonteProduto = produto => {
-  if (produto.catalogoStatus === 'rascunho') return 'Aguardando revisão';
-  const estados = (produto.variants || []).map(variante => variante.ifonteSync?.status || 'not_checked');
-  if (estados.length && estados.every(status => status === 'updated')) return 'Atualizado';
-  if (estados.some(status => status === 'updated')) return 'Parcial';
-  const status = ['ambiguous', 'not_found', 'error'].find(valor => estados.includes(valor));
-  return rotuloEstadoIfonte(status || 'not_checked');
-};
-
 // ✅ ESTRUTURA PADRÃO DE UM PRODUTO
 const produtoVazio = () => ({
   nome: '',
@@ -1680,7 +1662,7 @@ Processador M4, 512GB SSD
                       <td style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-primary)' }}>
                         {p.nome}
                         <small style={{ display: 'block', marginTop: '4px', fontWeight: 500, color: p.catalogoStatus === 'rascunho' ? 'var(--brand-text)' : 'var(--text-secondary)' }}>
-                          {p.catalogoStatus === 'rascunho' ? 'Rascunho · revisar antes de publicar' : `iFonte: ${resumoIfonteProduto(p)}`}
+                          {p.catalogoStatus === 'rascunho' ? 'Rascunho · revisar antes de publicar' : 'Publicado'}
                         </small>
                       </td>
                       <td style={{ padding: '12px 16px' }}>

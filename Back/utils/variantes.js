@@ -87,8 +87,7 @@ function varianteLegada(produto, estoquePadrao = null) {
     estoque: produto.disponivel === false ? 0 : (produto.estoque === undefined ? estoquePadrao : produto.estoque),
     disponivel: produto.disponivel !== false,
     sku: produto.sku || `PT-${produto._id}`,
-    imagens: [...new Set([produto.imagem, ...(produto.galeria || [])].filter(Boolean))],
-    ifonteSync: produto.ifonteSync
+    imagens: [...new Set([produto.imagem, ...(produto.galeria || [])].filter(Boolean))]
   };
 }
 
@@ -96,15 +95,7 @@ const varianteDisponivel = v => v.disponivel !== false && (v.estoque === null ||
 
 function sanitizarProdutoPublico(produto) {
   const variantes = produto.variants || [];
-  const disponiveis = variantes.filter(varianteDisponivel);
-  const avaliadas = disponiveis.length ? disponiveis : variantes;
-  const atualizadas = avaliadas.filter(v => v.ifonteSync?.status === 'updated' && v.ifonteSync.confirmedAt);
-  const datas = atualizadas.map(v => new Date(v.ifonteSync.confirmedAt)).filter(data => Number.isFinite(data.getTime()));
-  const ifonteAtualizacao = {
-    status: !atualizadas.length ? 'not_updated' : atualizadas.length < avaliadas.length ? 'partial' : 'updated',
-    updatedAt: datas.length ? new Date(Math.max(...datas.map(data => data.getTime()))).toISOString() : null
-  };
-  const resultado = { ...produto, ifonteAtualizacao };
+  const resultado = { ...produto };
   delete resultado.preco;
   delete resultado.precoCusto;
   delete resultado.margem;
@@ -119,86 +110,6 @@ function sanitizarProdutoPublico(produto) {
     delete segura.ifonteSync;
     return segura;
   });
-  return resultado;
-}
-
-function corresponderOfertaIfonte(oferta, catalogo) {
-  const nome = String(oferta?.nome || '').trim();
-  const marca = String(oferta?.marca || '').trim();
-  const cor = String(oferta?.cor || '').trim();
-  const capacidadeInformada = String(oferta?.armazenamento || '').trim();
-  const precoCusto = Number(oferta?.preco);
-  if (!nome || !marca || !Number.isFinite(precoCusto) || precoCusto <= 0) {
-    return { status: 'ambiguous', motivo: 'A oferta não informa todos os atributos necessários.' };
-  }
-
-  const categoriaFonte = /cpo|seminovo|recondicionado/i.test(oferta.condicao || '') ? 'CPO'
-    : /watch|garmin|fitbit/i.test(`${nome} ${marca}`) ? 'Watch' : 'Lacrado';
-  const identidadeFonte = identificarProduto({ nome, marca, categoria: categoriaFonte });
-  const modelos = catalogo.filter(produto => {
-    const identidadeCatalogo = identificarProduto(produto);
-    return normalizar(identidadeCatalogo.nome) === normalizar(identidadeFonte.nome) &&
-      normalizar(identidadeCatalogo.marca) === normalizar(marca) &&
-      normalizar(identidadeCatalogo.categoria) === normalizar(categoriaFonte);
-  });
-  if (!modelos.length) return { status: 'not_found', modeloEncontrado: false, motivo: 'Modelo não cadastrado.' };
-  const produtoIds = modelos.map(produto => String(produto._id));
-  const produtoVarianteIds = modelos.filter(produto => produto.variants?.length).map(produto => String(produto._id));
-  const produtoLegadoIds = modelos.filter(produto => !produto.variants?.length).map(produto => String(produto._id));
-
-  const capacidade = capacidadeInformada || (categoriaFonte === 'Watch'
-    ? identificarProduto({ nome, marca, categoria: categoriaFonte }).capacidade : '');
-  if (!cor || !capacidade) {
-    return {
-      status: 'ambiguous',
-      modeloEncontrado: true,
-      produtoIds,
-      produtoVarianteIds,
-      produtoLegadoIds,
-      motivo: 'A oferta não informa cor ou capacidade.'
-    };
-  }
-
-  const variantes = modelos.flatMap(produto => (produto.variants?.length
-    ? produto.variants : [varianteLegada(produto)]).map(variante => ({ produto, variante, legado: !produto.variants?.length })))
-    .filter(({ variante }) => {
-      const corCatalogo = identificarProduto({ nome: `Produto ${variante.cor}` }).cor;
-      const corFonte = identificarProduto({ nome: `Produto ${cor}` }).cor;
-      return normalizar(corCatalogo) === normalizar(corFonte) &&
-        normalizar(variante.capacidade) === normalizar(capacidade);
-    });
-  if (variantes.length !== 1) {
-    return {
-      status: variantes.length ? 'ambiguous' : 'not_found',
-      modeloEncontrado: true,
-      produtoIds,
-      produtoVarianteIds,
-      produtoLegadoIds,
-      ...(variantes.length ? { varianteIds: variantes.map(({ variante }) => String(variante._id)) } : {}),
-      motivo: variantes.length ? 'Mais de uma variante corresponde à oferta.' : 'Variante não cadastrada.'
-    };
-  }
-
-  const { produto, variante } = variantes[0];
-  const resultado = {
-    status: 'matched',
-    modeloEncontrado: true,
-    produtoId: String(produto._id),
-    varianteId: String(variante._id),
-    precoCusto
-  };
-  const margemAtual = Number.isFinite(variante.margem)
-    ? variante.margem
-    : Number.isFinite(Number(variante.precoCusto)) && Number(variante.precoCusto) > 0
-      ? calcularMargem(variante.preco, variante.precoCusto) : null;
-  if (margemAtual !== null) resultado.margemAtual = margemAtual;
-  if (!produto.variants?.length) {
-    resultado.legado = true;
-    resultado.precoAnterior = Number(produto.preco);
-    resultado.precoPersonalizadoAtual = produto.precoPersonalizado ?? null;
-    resultado.precoVendaAtual = Number(variante.preco);
-    resultado.margemAtual = variante.margem;
-  }
   return resultado;
 }
 
@@ -276,6 +187,6 @@ function listarFiltros(produtos, filtros = {}) {
 
 module.exports = {
   identificarProduto, varianteLegada, varianteDisponivel, agruparProdutos, resumirProduto,
-  filtrarProdutos, listarFiltros, normalizar, sanitizarProdutoPublico, corresponderOfertaIfonte,
+  filtrarProdutos, listarFiltros, normalizar, sanitizarProdutoPublico,
   CORES
 };

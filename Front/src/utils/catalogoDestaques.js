@@ -13,12 +13,7 @@ export function produtosMaisRecentes(produtos, limite = 12) {
   };
 
   return [...produtos]
-    .sort((a, b) => {
-      const atualizadoA = dataMs(a?.ifonteAtualizacao?.updatedAt);
-      const atualizadoB = dataMs(b?.ifonteAtualizacao?.updatedAt);
-      if (atualizadoA !== atualizadoB) return atualizadoB - atualizadoA;
-      return dataCriacao(b) - dataCriacao(a);
-    })
+    .sort((a, b) => dataCriacao(b) - dataCriacao(a))
     .slice(0, limite);
 }
 

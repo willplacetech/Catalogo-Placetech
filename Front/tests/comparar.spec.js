@@ -4,7 +4,6 @@ import { Buffer } from 'node:buffer';
 const ID = '012345678901234567890123';
 const produtos = ['iPhone 14', 'iPhone 15', 'iPhone 16', 'iPhone 17'].map((nome, i) => ({
   _id: `p${i}`, nome, marca: 'Apple', categoria: 'Lacrado', disponivel: true, precoAPartir: 3000 + i * 1000,
-  ifonteAtualizacao: i === 0 ? { status: 'updated', updatedAt: '2026-11-27T13:14:00.000Z' } : { status: 'not_updated' },
   cores: ['Azul', 'Preto', 'Rosa'], capacidades: ['128GB', '256GB', '512GB'],
   specs: { tela: '6,1 polegadas', chip: `A${15 + i}`, camera: i ? '48 MP' : '12 MP', bateria: `${20 + i * 2} horas`, '5g': true },
   variants: [
@@ -309,7 +308,6 @@ test('catálogo mostra erro recuperável sem manter skeleton', async ({ page }) 
 test('catálogo preserva o status de atualização parcial do produto', async ({ page }) => {
   const produtoParcial = {
     ...produtos[0],
-    ifonteAtualizacao: { status: 'partial' }
   };
   await preparar(page, { catalogo: [produtoParcial] });
   await page.goto('/');

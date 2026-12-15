@@ -6,7 +6,7 @@ import ImagemProduto from './ImagemProduto';
 
 const LIMITE_DESTAQUES = 12;
 
-function ProdutoDestaque({ produto, query, textoAtualizacao, indice, total, duplicado = false }) {
+function ProdutoDestaque({ produto, query, indice, total, duplicado = false }) {
   const detalhe = `/produto/${slugProduto(produto)}${query ? `?${query}` : ''}`;
   const imagem = produto.variants?.flatMap(variante => variante.imagens || [])[0] ||
     produto.imagem || produto.galeria?.[0];
@@ -25,9 +25,6 @@ function ProdutoDestaque({ produto, query, textoAtualizacao, indice, total, dupl
         <h2>{produto.nome}</h2>
         <span className="catalog-feature-price-label">A partir de</span>
         <strong className="catalog-feature-price">{moeda(produto.precoAPartir)}</strong>
-        <span className={`ifonte-status ifonte-status--${produto.ifonteAtualizacao?.status || 'not_updated'}`}>
-          {textoAtualizacao(produto.ifonteAtualizacao)}
-        </span>
         <Link className="catalog-feature-action" to={detalhe}>
           Ver produto <span aria-hidden="true">→</span>
         </Link>
@@ -47,7 +44,7 @@ function ProdutoDestaque({ produto, query, textoAtualizacao, indice, total, dupl
   );
 }
 
-export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtualizacao }) {
+export default function ProdutosAtualizadosMarquee({ produtos, query }) {
   const destaques = produtosMaisRecentes(produtos, LIMITE_DESTAQUES);
   const [indiceAtual, setIndiceAtual] = useState(0);
   const [transicaoAtiva, setTransicaoAtiva] = useState(true);
@@ -101,7 +98,6 @@ export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtual
               key={produto._id || produto.nome}
               produto={produto}
               query={query}
-              textoAtualizacao={textoAtualizacao}
               indice={indice}
               total={destaques.length}
             />
@@ -109,7 +105,6 @@ export default function ProdutosAtualizadosMarquee({ produtos, query, textoAtual
           <ProdutoDestaque
             produto={destaques[0]}
             query={query}
-            textoAtualizacao={textoAtualizacao}
             indice={0}
             total={destaques.length}
             duplicado

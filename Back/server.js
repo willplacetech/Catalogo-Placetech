@@ -17,16 +17,8 @@ const { processarLoteIa } = require('./utils/processarLoteIa');
 const Produto = require('./models/Produto');
 const { criarPublicarSelecionados } = require('./controllers/publicarSelecionados');
 const ApiKey = require('./models/ApiKey');
-const IfonteSyncExecution = require('./models/IfonteSyncExecution');
-const { criarAplicadorSnapshot, criarAplicadorManualIfonte } = require('./services/ifonteSync');
-const { criarRepositorioIfonte } = require('./services/ifonteRepository');
-const criarRotasIfonte = require('./routes/ifonte');
 
 const app = express();
-const repositoryIfonte = criarRepositorioIfonte({ Produto, Execucao: IfonteSyncExecution });
-const aplicadorSnapshot = criarAplicadorSnapshot({ repository: repositoryIfonte });
-const aplicadorManual = criarAplicadorManualIfonte({ repository: repositoryIfonte });
-const rotasIfonte = criarRotasIfonte(IfonteSyncExecution, { aplicadorSnapshot, aplicadorManual });
 
 // 🛡️ Confia no proxy do Render (X-Forwarded-For)
 app.set('trust proxy', 1);
@@ -43,7 +35,6 @@ app.use(cors({
   ],
   credentials: true
 }));
-app.use('/api/ifonte', rotasIfonte);
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -404,8 +395,7 @@ async function prepararIndices() {
     TradeIn.syncIndexes(),
     User.syncIndexes(),
     ConfiguracaoTroca.syncIndexes(),
-    ApiKey.syncIndexes(),
-    IfonteSyncExecution.syncIndexes()
+    ApiKey.syncIndexes()
   ]);
 }
 

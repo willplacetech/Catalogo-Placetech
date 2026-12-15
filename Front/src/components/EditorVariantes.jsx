@@ -2,24 +2,6 @@ import { useState } from 'react';
 import api from '../services/api';
 import './Variantes.css';
 
-const ROTULOS_IFONTE = {
-  not_checked: 'Não verificado',
-  updated: 'Atualizado',
-  not_found: 'Não encontrado',
-  ambiguous: 'Ambíguo',
-  pending_review: 'Aguardando revisão',
-  error: 'Falha na consulta'
-};
-
-const formatarData = valor => {
-  if (!valor || !Number.isFinite(new Date(valor).getTime())) return '—';
-  return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-    timeZone: 'America/Sao_Paulo'
-  }).format(new Date(valor));
-};
-
 const precoFinal = variante => Number(variante.precoCusto) > 0 && variante.margem !== ''
   ? Number((Number(variante.precoCusto) + Number(variante.margem || 0)).toFixed(2))
   : Number(variante.preco);
@@ -80,13 +62,6 @@ export default function EditorVariantes({ produto, onClose, onSalvo }) {
       <label>Estoque / sob encomenda<input type="number" min="0" step="1" placeholder="Sob encomenda" value={v.estoque ?? ''} onChange={e => alterar(indice, 'estoque', e.target.value)} /></label>
       <label>Disponível<input type="checkbox" checked={v.disponivel !== false} onChange={e => alterar(indice, 'disponivel', e.target.checked)} style={{ width: 20 }} /></label>
       <label style={{ flexBasis: '100%' }}>Imagens (uma URL por linha)<textarea value={(v.imagens || []).join('\n')} onChange={e => alterar(indice, 'imagens', e.target.value.split('\n'))} style={{ background: 'var(--bg-surface)', color: 'var(--text-primary)', padding: 12, borderRadius: 12 }} /></label>
-      <div className="variant-sync-status" aria-label={`Estado iFonte da variante ${v.cor}, ${v.capacidade}`}>
-        <strong>iFonte: {ROTULOS_IFONTE[v.ifonteSync?.status] || 'Não verificado'}</strong>
-        <span>Última tentativa: {formatarData(v.ifonteSync?.lastAttemptAt)}</span>
-        <span>Última confirmação: {formatarData(v.ifonteSync?.confirmedAt)}</span>
-        {v.ifonteSync?.message && <span>{v.ifonteSync.message}</span>}
-        {v.ifonteSync?.offerUrl && <a href={v.ifonteSync.offerUrl} target="_blank" rel="noreferrer">Abrir consulta pública</a>}
-      </div>
     </div>)}
     <label><input type="checkbox" checked={form.disponivel !== false} onChange={e => setForm({ ...form, disponivel: e.target.checked })} /> Modelo disponível no catálogo</label>
     {erro && <p className="variant-error" role="alert">{erro}</p>}

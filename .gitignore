@@ -3,3 +3,11 @@
 .continue
 /catalogoplace-fe1b8fe4c9c9.json
 .env
+.verification/
+tmp_*/
+.playwright-mcp/
+.kilo/
+.continue/
+relatorio-*.json
+backup-*.json
+.faundr*

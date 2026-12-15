@@ -74,7 +74,7 @@ app.post('/api/pular', async (req, res) => {
     if (!id) {
       return res.status(400).json({ erro: 'ID do produto é obrigatório' });
     }
-    await Produto.findByIdAndUpdate(id, { $set: { 'ifonteSync.status': 'not_found' } });
+    // Sem iFonte: pular só avança na ferramenta local, sem gravar estado.
     res.json({ sucesso: true });
   } catch (erro) {
     res.status(500).json({ erro: erro.message });

@@ -43,8 +43,5 @@
 .variant-editor h3 { color: var(--text-primary); }
 .variant-editor-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 20px 0; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
 .variant-editor-row label { display: grid; gap: 8px; font-size: 12px; flex: 1 1 130px; }
-.variant-sync-status { display: grid; flex: 1 1 100%; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-surface-2); color: var(--text-secondary); font-size: 12px; }
-.variant-sync-status strong { color: var(--text-primary); }
-.variant-sync-status a { width: fit-content; color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px; }
 .variant-editor .variant-error { color: var(--text-secondary); }
 @media (max-width: 760px) { .variant-detail { grid-template-columns: 1fr; gap: 28px; } .variant-main-image { height: 290px; } .variant-gallery { padding: 20px; } .variant-nav { margin-bottom: 24px; } .variant-page-inner { width: calc(100% - 28px); } }

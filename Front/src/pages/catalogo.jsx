@@ -31,21 +31,6 @@ function SkeletonProdutos() {
   ));
 }
 
-const textoAtualizacao = atualizacao => {
-  if (atualizacao?.status === 'updated' && atualizacao.updatedAt) {
-    const data = new Date(atualizacao.updatedAt);
-    if (Number.isFinite(data.getTime())) {
-      return `Atualizado em ${new Intl.DateTimeFormat('pt-BR', {
-        dateStyle: 'short',
-        timeStyle: 'short',
-        timeZone: 'America/Sao_Paulo'
-      }).format(data)}`;
-    }
-  }
-  if (atualizacao?.status === 'partial') return 'Atualização parcial';
-  return 'Preço ainda não atualizado';
-};
-
 const resolverUrlImagem = src => {
   const valor = String(src || '').trim();
   if (!valor) return IMAGEM_FALLBACK;
@@ -274,7 +259,7 @@ export default function Catalogo() {
       <SiteHeader onCarrinho={() => setCarrinhoAberto(true)} />
 
       {!loading && !erro && (
-        <ProdutosAtualizadosMarquee produtos={produtos} query={query} textoAtualizacao={textoAtualizacao} />
+        <ProdutosAtualizadosMarquee produtos={produtos} query={query} />
       )}
 
       <main>
@@ -344,9 +329,6 @@ export default function Catalogo() {
                     <div className="card-foot">
                       <span className="availability">
                         <b>{prod.sobEncomenda ? 'Sob encomenda' : 'Disponível em estoque'}</b>
-                        <span className={`ifonte-status ifonte-status--${prod.ifonteAtualizacao?.status || 'not_updated'}`}>
-                          {textoAtualizacao(prod.ifonteAtualizacao)}
-                        </span>
                       </span>
                       <Link className="ask" to={detalhe}>Escolher →</Link>
                     </div>

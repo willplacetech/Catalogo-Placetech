@@ -140,7 +140,7 @@ test('schema rejeita SKU/combinacão repetida, preço negativo e estoque fracion
   await assert.rejects(combinacao.validate(), erro => Boolean(erro.errors.variants));
 });
 
-test('resposta pública omite custo e metadados internos e expõe apenas estado agregado', () => {
+test('resposta pública omite custo e metadados internos', () => {
   const sanitizar = variantes.sanitizarProdutoPublico;
   assert.equal(typeof sanitizar, 'function');
 
@@ -170,105 +170,12 @@ test('resposta pública omite custo e metadados internos e expõe apenas estado 
     ]
   });
 
-  assert.deepEqual(seguro.ifonteAtualizacao, {
-    status: 'partial',
-    updatedAt: '2026-11-27T14:00:00.000Z'
-  });
+  assert.equal('ifonteAtualizacao' in seguro, false);
   assert.equal(seguro.variants[0].preco, 9000);
   assert.equal('margem' in seguro, false);
   assert.equal('margem' in seguro.variants[0], false);
   assert.equal('precoCusto' in seguro.variants[0], false);
   assert.equal('ifonteSync' in seguro.variants[0], false);
-});
-
-test('oferta iFonte só corresponde quando modelo, condição e variante identificam um único custo', () => {
-  const corresponder = variantes.corresponderOfertaIfonte;
-  assert.equal(typeof corresponder, 'function');
-
-  const catalogo = [{
-    _id: 'produto-1',
-    nome: 'iPhone 17 Pro Max',
-    marca: 'Apple',
-    categoria: 'Lacrado',
-    variants: [
-      { _id: 'variante-1', cor: 'Titânio Natural', capacidade: '256GB', preco: 9000, precoCusto: 7000, margem: 2000 },
-      { _id: 'variante-2', cor: 'Titânio Natural', capacidade: '512GB', preco: 10000 }
-    ]
-  }];
-  const oferta = {
-    marca: 'Apple',
-    nome: 'iPhone 17 Pro Max',
-    condicao: 'Novo',
-    cor: 'Natural Titanium',
-    armazenamento: '256GB',
-    preco: 7600
-  };
-
-  assert.deepEqual(corresponder(oferta, catalogo), {
-    status: 'matched',
-    modeloEncontrado: true,
-    produtoId: 'produto-1',
-    varianteId: 'variante-1',
-    precoCusto: 7600,
-    margemAtual: 2000
-  });
-  assert.equal(corresponder({ ...oferta, cor: '' }, catalogo).status, 'ambiguous');
-  assert.equal(corresponder({ ...oferta, cor: 'Titânio Natural', armazenamento: '' }, catalogo).status, 'ambiguous');
-  assert.equal(corresponder({ ...oferta, nome: 'Modelo novo' }, catalogo).modeloEncontrado, false);
-  assert.deepEqual(corresponder({ ...oferta, cor: '' }, catalogo).produtoIds, ['produto-1']);
-});
-
-test('relógio iFonte usa o tamanho publicado no nome quando armazenamento não se aplica', () => {
-  const corresponder = variantes.corresponderOfertaIfonte;
-  const resultado = corresponder({
-    marca: 'Garmin',
-    nome: 'Garmin Forerunner 970 47 mm',
-    condicao: 'Novo',
-    cor: 'Titânio Amarelo',
-    armazenamento: '',
-    preco: 4000
-  }, [{
-    _id: 'garmin-1',
-    nome: 'Garmin Forerunner 970',
-    marca: 'Garmin',
-    categoria: 'Watch',
-    variants: [{ _id: 'garmin-variant-1', cor: 'Titânio Amarelo', capacidade: '47mm', preco: 5000 }]
-  }]);
-
-  assert.deepEqual(resultado, {
-    status: 'matched',
-    modeloEncontrado: true,
-    produtoId: 'garmin-1',
-    varianteId: 'garmin-variant-1',
-    precoCusto: 4000
-  });
-});
-
-test('corresponde legado sem variantes e preserva o preço de venda calculado', () => {
-  const resultado = variantes.corresponderOfertaIfonte({
-    marca: 'Apple',
-    nome: 'iPhone 17 Pro Max',
-    condicao: 'Novo',
-    cor: 'Natural Titanium',
-    armazenamento: '256GB',
-    preco: 7600
-  }, [{
-    _id: 'legacy-1',
-    nome: 'iPhone 17 Pro Max 256GB Titânio Natural',
-    categoria: 'iPhones Lacrados',
-    preco: 7000,
-    precoPersonalizado: null
-  }]);
-
-  assert.equal(resultado.status, 'matched');
-  assert.equal(resultado.produtoId, 'legacy-1');
-  assert.equal(resultado.varianteId, 'legacy-1');
-  assert.equal(resultado.legado, true);
-  assert.equal(resultado.precoCusto, 7600);
-  assert.equal(resultado.precoAnterior, 7000);
-  assert.equal(resultado.precoPersonalizadoAtual, null);
-  assert.equal(resultado.precoVendaAtual, 7990);
-  assert.equal(resultado.margemAtual, 990);
 });
 
 test('rascunhos e estado de sincronização persistem sem ocultar produtos legados', async () => {

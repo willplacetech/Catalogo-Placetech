@@ -74,10 +74,6 @@
 .catalog-page .specs { margin: 12px 0 18px; }
 .catalog-page .price-box { margin-bottom: 16px; }
 .catalog-page .valor { font-size: 24px; }
-.catalog-page .ifonte-status { display: block; margin-top: 4px; font-size: 11px; font-weight: 500; }
-.catalog-page .ifonte-status--updated { color: var(--success); }
-.catalog-page .ifonte-status--partial { color: var(--brand-text); }
-.catalog-page .ifonte-status--not_updated { color: var(--text-muted); }
 .catalog-side-nav { position: fixed; z-index: 80; inset-block-start: 50%; inset-inline-end: 16px; width: 184px; padding: 10px; transform: translateY(-50%); border: 1px solid var(--border); border-radius: 18px; background: var(--bg-surface); box-shadow: var(--e2); }
 .catalog-side-toggle, .catalog-side-links a, .catalog-side-links button, .catalog-side-close { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 11px; background: transparent; color: var(--text-primary); font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
 .catalog-side-toggle { border-bottom: 1px solid var(--border); border-radius: 0; color: var(--text-secondary); }
@@ -132,7 +128,6 @@
 .catalog-page .catalog-feature-copy h2 { max-width: 680px; margin: 16px 0; color: #fff; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 800; line-height: 1.04; letter-spacing: -.04em; }
 .catalog-page .catalog-feature-price-label { margin-top: 6px; color: rgb(255 255 255 / 75%); font-size: 13px; }
 .catalog-page .catalog-feature-price { color: #f47a1f; font-size: clamp(1.7rem, 2.8vw, 2.5rem); font-weight: 800; line-height: 1.1; }
-.catalog-page .catalog-feature-slide .ifonte-status { display: block; min-height: 18px; margin-top: 10px; color: rgb(255 255 255 / 82%); font-size: 12px; }
 .catalog-page .catalog-feature-image { grid-column: 2; grid-row: 1; display: grid; place-items: center; min-width: 0; min-height: 420px; border-radius: 14px; }
 .catalog-page .catalog-feature-image .catalog-feature-product-image { display: block; width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; box-sizing: border-box; padding: 0; object-fit: cover; object-position: center; }
 .catalog-page .catalog-feature-action { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-width: 160px; min-height: 44px; margin-top: 18px; padding: 10px 16px; border-radius: 999px; background: var(--brand); color: var(--text-on-brand); font-size: 14px; font-weight: 700; }

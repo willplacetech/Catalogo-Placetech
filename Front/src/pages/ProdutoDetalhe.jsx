@@ -9,20 +9,6 @@ import SeletorVariantes from '../components/SeletorVariantes';
 import '../components/Variantes.css';
 import { idDoParametroProduto, itemDaVariante, moeda, slugProduto, varianteDisponivel } from '../utils/variantes';
 
-const textoAtualizacao = atualizacao => {
-  if (atualizacao?.status === 'updated' && atualizacao.updatedAt) {
-    const data = new Date(atualizacao.updatedAt);
-    if (Number.isFinite(data.getTime())) {
-      return `Preço de referência atualizado em ${new Intl.DateTimeFormat('pt-BR', {
-        dateStyle: 'short',
-        timeStyle: 'short',
-        timeZone: 'America/Sao_Paulo'
-      }).format(data)}`;
-    }
-  }
-  return atualizacao?.status === 'partial' ? 'Atualização parcial' : 'Preço de referência ainda não atualizado';
-};
-
 export default function ProdutoDetalhe() {
   const { id: parametroId } = useParams();
   const id = idDoParametroProduto(parametroId);
@@ -124,7 +110,6 @@ export default function ProdutoDetalhe() {
             <div className="variant-meta">
               <span>{variante && varianteDisponivel(variante) ? variante.estoque === null || variante.estoque === undefined ? 'Sob encomenda · consulte o prazo de entrega' : `${variante.estoque} unidade(s) em estoque` : 'Combinação indisponível'}</span>
               {variante && <span>SKU: {variante.sku}</span>}
-              <span>{textoAtualizacao(produto.ifonteAtualizacao)}</span>
             </div>
           </div>
           <button className="variant-buy" disabled={!podeAdicionar} onClick={comprar}>{podeAdicionar ? 'Adicionar ao carrinho →' : 'Indisponível para adicionar'}</button>
