@@ -2380,5 +2380,15 @@
     "5g": null,
     "fonte": "https://www.mi.com/global/product/mi-wifi-range-extender-pro/specs/",
     "observacao": "Modelo R03, Wi-Fi 2,4GHz até 300Mbps; sem tela/câmera/bateria."
+  },
+  {
+    "modelo": "Apple Watch SE 2 44mm Preto (Pulseira Borracha)",
+    "tela": "Retina LTPO OLED, caixas de 40 mm (324 x 394) e 44 mm (368 x 448), até 1.000 nits",
+    "chip": "Apple S8",
+    "camera": "Sem câmera integrada",
+    "bateria": "Até 18 horas de uso normal",
+    "5g": null,
+    "fonte": "https://support.apple.com/pt-br/111853",
+    "observacao": "Alias do registro no banco (44mm Preto); mesmas specs oficiais do Apple Watch SE 2 (Pulseira Borracha)."
   }
 ]

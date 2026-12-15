@@ -5,6 +5,12 @@
 // sem diferenciar maiúsculas de minúsculas — assim variantes de RAM/cor no fim
 // caem no mesmo modelo, e "Redmi Note 15 Pro+ 8RAM" casa com Pro+, não com
 // Redmi Note 15. iPhones ficam fora: já foram tratados pelo script próprio.
+// O casamento ignora tokens de armazenamento/RAM e marcadores (CPO, mm de
+// caixa) nos dois lados: no banco o nome é detalhado ("MacBook Air M5
+// 16GB/512GB 13 polegadas Prata", "iPad 11ª geração 128GB Wi-Fi Prata") e a
+// entrada do JSON é o modelo limpo ("MacBook Air M5 16GB 13 polegadas",
+// "iPad 11ª geração Wi-Fi") — sem isso, 85 registros Apple não casavam
+// (apply de 15/12/2026: 311 atualizados).
 // NÃO toca em nenhum outro campo (preço, variantes, estoque, imagens etc.).
 // Uso: node preencher_specs_restante.js            (dry-run: só lista o que mudaria)
 //      node preencher_specs_restante.js --apply    (grava no banco)
@@ -48,16 +54,27 @@ const specsIguais = (atuais = {}, novas) =>
     let totalAtualizados = 0;
 
     // Carrega os produtos não-iPhone uma vez e atribui cada um ao modelo mais
-    // longo que é prefixo do nome (com fronteira de espaço ou fim do nome).
-    const modelosOrdenados = [...SPECS].sort(
-      (a, b) => b.modelo.length - a.modelo.length
-    );
+    // longo que é prefixo do nome, comparando tokens sem armazenamento/RAM
+    // (128GB, 16GB/512GB, 1TB), sem CPO e sem tamanho de caixa (44mm).
+    const tokens = (nome) =>
+      normalizar(nome)
+        .replace(/\d+\s*(gb|tb|ram|mm)\b/g, ' ')
+        .replace(/\bcpo\b/g, ' ')
+        .split(/[^a-z0-9ªº+]+/)
+        .filter(Boolean);
+    const modelosOrdenados = [...SPECS]
+      .map((e) => ({ modelo: e.modelo, tokens: tokens(e.modelo) }))
+      .sort(
+        (a, b) =>
+          b.tokens.length - a.tokens.length || b.modelo.length - a.modelo.length
+      );
     const modeloDoRegistro = (nome) => {
-      const n = normalizar(nome);
-      const entrada = modelosOrdenados.find((e) => {
-        const m = normalizar(e.modelo);
-        return n === m || n.startsWith(`${m} `);
-      });
+      const t = tokens(nome);
+      const entrada = modelosOrdenados.find(
+        (e) =>
+          e.tokens.length <= t.length &&
+          e.tokens.every((token, i) => token === t[i])
+      );
       return entrada ? entrada.modelo : null;
     };
     const todosProdutos = await Produto.find(
