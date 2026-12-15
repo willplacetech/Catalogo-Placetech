@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Produto = require('../models/Produto');
 const { identificarProduto, varianteLegada, normalizar } = require('./variantes');
 const { normalizarPreco, normalizarMargem, calcularMargem, calcularPrecoComMargem } = require('./precoUtils');
+const { margemPorRegra } = require('./margemRegras');
 
 const chaveDoModelo = p => [p.marca, p.categoria, p.nome].map(normalizar).join('|');
 const escaparRegex = texto => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -14,7 +15,8 @@ function normalizarOferta(entrada) {
       const precoAtual = normalizarPreco(variante.preco);
       const margem = variante.margem !== undefined && variante.margem !== null && variante.margem !== ''
         ? normalizarMargem(variante.margem)
-        : precoAtual > 0 ? calcularMargem(precoAtual, custo) : Number((custo * 0.07 + 500).toFixed(2));
+        : margemPorRegra({ nome: dados.nome, categoria: dados.categoria, condicao: dados.condicao, custo })
+          ?? (precoAtual > 0 ? calcularMargem(precoAtual, custo) : Number((custo * 0.07 + 500).toFixed(2)));
       return {
         ...variante,
         precoCusto: custo,
@@ -34,7 +36,8 @@ function normalizarOferta(entrada) {
   const margem = dados.margem !== undefined && dados.margem !== null && dados.margem !== ''
     ? normalizarMargem(dados.margem)
     : vendaInformada !== undefined ? calcularMargem(vendaInformada, custo)
-      : Number((custo * 0.07 + 500).toFixed(2));
+      : margemPorRegra({ nome: dados.nome, categoria: dados.categoria, condicao: dados.condicao, custo })
+        ?? Number((custo * 0.07 + 500).toFixed(2));
   dados.preco = custo;
   dados.margem = margem;
   dados.precoPersonalizado = calcularPrecoComMargem(custo, margem);
