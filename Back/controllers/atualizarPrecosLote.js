@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { normalizarPreco, normalizarMargem, calcularMargem, calcularPrecoComMargem } = require('../utils/precoUtils');
 const { identificarProduto, normalizar, CORES } = require('../utils/variantes');
+const { margemPorRegra } = require('../utils/margemRegras');
 
 async function buscarProduto(Produto, regex) {
   let encontrados = await Produto.find({ nome: { $regex: `^${regex}$`, $options: 'i' } }).limit(2);
@@ -8,25 +9,28 @@ async function buscarProduto(Produto, regex) {
   return encontrados;
 }
 
-async function calcularMargemProduto(margemEntrada, temVenda, precoPersonalizado, preco, margemAtual) {
-  let margem;
-  if (margemEntrada !== undefined) {
-    margem = margemEntrada;
-  } else if (temVenda) {
-    margem = calcularMargem(precoPersonalizado, preco);
-  } else {
-    margem = margemAtual;
-  }
-  return margem === undefined ? undefined : calcularPrecoComMargem(preco, margem);
-}
-
 // Variante pendente de publicação: criada pela importação, ainda sem margem
 // definida pelo Wilquer no admin. Reimportar só atualiza o custo dela.
 const variantePendenteSemMargem = variante =>
   variante.disponivel === false && !Number.isFinite(variante.margem);
 
-async function processarVariante(Produto, encontrados, variante, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados) {
-  if (variantePendenteSemMargem(variante)) {
+// Precedência na importação: preço de venda explícito do item vence;
+// depois a regra fixa de margem (vence a margem genérica da tela);
+// depois a margem da tela; por fim a margem atual.
+function margemDaImportacao(contexto, margemEntrada, temVenda, preco, precoPersonalizado, margemAtual) {
+  if (temVenda) return calcularMargem(precoPersonalizado, preco);
+  const regra = margemPorRegra({ ...contexto, custo: preco });
+  if (regra !== null) return regra;
+  if (margemEntrada !== undefined) return margemEntrada;
+  return margemAtual;
+}
+
+async function processarVariante(Produto, encontrados, variante, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados, item) {
+  const produto = encontrados[0];
+  const contexto = { nome: `${produto.nome || ''} ${nome || ''}`, categoria: produto.categoria, condicao: item?.condicao };
+  const pendente = variante.disponivel === false || produto.catalogoStatus === 'rascunho';
+  if (variantePendenteSemMargem(variante) && !temVenda &&
+      margemPorRegra({ ...contexto, custo: preco }) === null) {
     const atualizado = await Produto.findOneAndUpdate(
       { _id: encontrados[0]._id, 'variants._id': variante._id },
       { $set: { 'variants.$.precoCusto': preco, 'variants.$.preco': preco } },
@@ -48,15 +52,8 @@ async function processarVariante(Produto, encontrados, variante, margemEntrada, 
     margemAtual = undefined;
   }
 
-  let margem;
-  if (margemEntrada !== undefined) {
-    margem = margemEntrada;
-  } else if (temVenda) {
-    margem = calcularMargem(precoPersonalizado, preco);
-  } else {
-    margem = margemAtual;
-  }
-  const precoFinal = await calcularMargemProduto(margemEntrada, temVenda, precoPersonalizado, preco, margem);
+  const margem = margemDaImportacao(contexto, margemEntrada, temVenda, preco, precoPersonalizado, margemAtual);
+  const precoFinal = margem === undefined ? undefined : calcularPrecoComMargem(preco, margem);
 
   const campos = {
     'variants.$.precoCusto': preco,
@@ -64,13 +61,19 @@ async function processarVariante(Produto, encontrados, variante, margemEntrada, 
   };
   const atualizado = await Produto.findOneAndUpdate({ _id: encontrados[0]._id, 'variants._id': variante._id }, { $set: campos }, { new: true, runValidators: true });
   if (!atualizado) throw new Error('Variante não está mais cadastrada.');
-  resultados.sucesso.push({ indice, nome, id: atualizado._id, variantId: variante._id, acao: 'atualizado' });
+  resultados.sucesso.push({
+    indice, nome, id: atualizado._id, variantId: variante._id,
+    acao: pendente ? 'atualizado_pendente' : 'atualizado',
+    ...(pendente ? { pendente: true } : {})
+  });
 }
 
-async function processarProdutoSimples(Produto, encontrados, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados) {
+async function processarProdutoSimples(Produto, encontrados, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados, item) {
   const produto = encontrados[0];
-  // Rascunho sem margem (pendente): reimportar só atualiza o custo.
-  if (produto.catalogoStatus === 'rascunho' && !Number.isFinite(produto.margem)) {
+  const contexto = { nome: `${produto.nome || ''} ${nome || ''}`, categoria: produto.categoria, condicao: item?.condicao };
+  // Rascunho sem margem e sem regra (pendente): reimportar só atualiza o custo.
+  if (produto.catalogoStatus === 'rascunho' && !Number.isFinite(produto.margem) && !temVenda &&
+      margemPorRegra({ ...contexto, custo: preco }) === null) {
     const atualizado = await Produto.findByIdAndUpdate(produto._id, { $set: { preco } }, { new: true, runValidators: true });
     if (!atualizado) throw new Error('Produto não está mais cadastrado.');
     resultados.sucesso.push({ indice, nome: atualizado.nome, id: atualizado._id, acao: 'atualizado_pendente', pendente: true });
@@ -82,13 +85,18 @@ async function processarProdutoSimples(Produto, encontrados, margemEntrada, temV
     ? produto.margem
     : calcularMargem(precoAtual, produto.preco);
 
-  const margem = margemEntrada ?? (temVenda ? calcularMargem(precoPersonalizado, preco) : margemAtual);
-  const precoFinal = await calcularMargemProduto(margemEntrada, temVenda, precoPersonalizado, preco, margem);
+  const margem = margemDaImportacao(contexto, margemEntrada, temVenda, preco, precoPersonalizado, margemAtual);
+  const precoFinal = margem === undefined ? undefined : calcularPrecoComMargem(preco, margem);
 
   const campos = { preco, margem, precoPersonalizado: precoFinal };
   const atualizado = await Produto.findByIdAndUpdate(produto._id, { $set: campos }, { new: true, runValidators: true });
   if (!atualizado) throw new Error('Produto não está mais cadastrado.');
-  resultados.sucesso.push({ indice, nome: atualizado.nome, id: atualizado._id, acao: 'atualizado' });
+  const pendente = produto.catalogoStatus === 'rascunho';
+  resultados.sucesso.push({
+    indice, nome: atualizado.nome, id: atualizado._id,
+    acao: pendente ? 'atualizado_pendente' : 'atualizado',
+    ...(pendente ? { pendente: true } : {})
+  });
 }
 
 // --- Busca automática de imagens fiéis à cor (produto não cadastrado) ---
@@ -190,13 +198,14 @@ async function buscarFotosDaCor(deps, identidade) {
 
 const chaveDoModelo = identidade => [identidade.marca, identidade.categoria, identidade.nome].map(normalizar).join('|');
 
-function montarVariantePendente(deps, identidade, nome, preco, fotos) {
+function montarVariantePendente(deps, identidade, nome, preco, fotos, margemRegra) {
   const slug = normalizar(nome).replace(/[^a-z0-9]+/g, '-').slice(0, 60);
   return {
     cor: canonizarCor(identidade.cor),
     capacidade: identidade.capacidade,
-    preco,
+    preco: margemRegra !== null && margemRegra !== undefined ? calcularPrecoComMargem(preco, margemRegra) : preco,
     precoCusto: preco,
+    ...(margemRegra !== null && margemRegra !== undefined ? { margem: margemRegra } : {}),
     estoque: 0,
     disponivel: false,
     sku: deps.gerarSku ? deps.gerarSku(slug) : `PT-PEND-${slug}-${crypto.randomUUID().slice(0, 8)}`,
@@ -218,9 +227,10 @@ function resultadoPendente(resultados, indice, nome, produto, fotos, variantId) 
   });
 }
 
-// Produto não cadastrado: cria pendente de publicação (rascunho, sem
-// margem) com 2-3 imagens da cor, ou adiciona a variante pendente ao
-// modelo já existente. A margem da tela nunca entra aqui.
+// Produto não cadastrado: cria pendente de publicação (rascunho) com
+// 2-3 imagens da cor, ou adiciona a variante pendente ao modelo já
+// existente. Coberto pela regra fixa, já nasce com margem; sem regra,
+// nasce sem margem. A margem da tela nunca entra aqui.
 async function criarPendente(Produto, deps, item, nome, preco, indice, resultados) {
   const identidade = identificarProduto({
     nome,
@@ -230,6 +240,12 @@ async function criarPendente(Produto, deps, item, nome, preco, indice, resultado
   });
   identidade.cor = canonizarCor(identidade.cor);
   const chaveModelo = chaveDoModelo(identidade);
+  // Coberto pela regra fixa: nasce pendente, mas já com margem e preço
+  // de venda. Sem regra: nasce sem margem, como antes. A margem da
+  // tela do importador nunca entra no produto novo.
+  const margemRegra = margemPorRegra({
+    nome, categoria: identidade.categoria, condicao: item?.condicao, custo: preco
+  });
 
   const modeloExistente = typeof Produto.findOne === 'function'
     ? await Produto.findOne({ chaveModelo })
@@ -241,11 +257,11 @@ async function criarPendente(Produto, deps, item, nome, preco, indice, resultado
       normalizar(v.capacidade) === normalizar(identidade.capacidade));
     if (existente) {
       // Mesma cor/capacidade já existe (nomeLegado diferente): não duplica.
-      await processarVariante(Produto, [modeloExistente], existente, undefined, false, preco, undefined, null, indice, nome, resultados);
+      await processarVariante(Produto, [modeloExistente], existente, undefined, false, preco, undefined, null, indice, nome, resultados, item);
       return;
     }
     const fotos = await buscarFotosDaCor(deps, identidade);
-    const variante = montarVariantePendente(deps, identidade, nome, preco, fotos);
+    const variante = montarVariantePendente(deps, identidade, nome, preco, fotos, margemRegra);
     const atualizado = await Produto.findOneAndUpdate(
       { _id: modeloExistente._id },
       { $push: { variants: variante } },
@@ -265,14 +281,16 @@ async function criarPendente(Produto, deps, item, nome, preco, indice, resultado
     categoria: identidade.categoria,
     categoriaOriginal: item?.categoria || identidade.categoria,
     chaveModelo,
-    descricao: `Pendente de publicação: definir a margem antes de publicar.${ehCpo ? ' CPO — revisado com garantia.' : ''}`,
+    descricao: margemRegra !== null
+      ? `Pendente de publicação: revisar e publicar.${ehCpo ? ' CPO — revisado com garantia.' : ''}`
+      : `Pendente de publicação: definir a margem antes de publicar.${ehCpo ? ' CPO — revisado com garantia.' : ''}`,
     preco,
-    precoPersonalizado: null,
+    precoPersonalizado: margemRegra !== null ? calcularPrecoComMargem(preco, margemRegra) : null,
     imagem: fotos[0] || '',
     galeria: fotos,
     disponivel: false,
     catalogoStatus: 'rascunho',
-    variants: [montarVariantePendente(deps, identidade, nome, preco, fotos)]
+    variants: [montarVariantePendente(deps, identidade, nome, preco, fotos, margemRegra)]
   });
   resultadoPendente(resultados, indice, nome, produto, fotos, produto.variants?.[0]?._id);
 }
@@ -300,9 +318,9 @@ async function processarProduto(Produto, deps, item, nome, preco, precoPersonali
       const variantes = encontrados[0].variants.filter(v => v.nomeLegado?.trim().toLowerCase() === chave);
       if (variantes.length !== 1) throw new Error('Informe o nome completo de uma variante (modelo, cor e capacidade).');
       const variante = variantes[0];
-      await processarVariante(Produto, encontrados, variante, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados);
+      await processarVariante(Produto, encontrados, variante, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados, item);
     } else {
-      await processarProdutoSimples(Produto, encontrados, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados);
+      await processarProdutoSimples(Produto, encontrados, margemEntrada, temVenda, preco, precoPersonalizado, nomes, indice, nome, resultados, item);
     }
   } catch (erro) {
     resultados.erros.push({ indice, nome, erro: erro.message });

@@ -9,6 +9,7 @@ const { salvarOferta } = require('../utils/salvarOferta');
 const { buscarImagemProduto } = require('../utils/imagemSearch');
 const { normalizarPreco, normalizarMargem, calcularPrecoComMargem, calcularMargem } = require('../utils/precoUtils');
 const imagemProdutoController = require('../controllers/imagemProdutoController');
+const { margemPorRegra } = require('../utils/margemRegras');
 
 function ipPrivado(ip) {
   if (net.isIPv4(ip)) {
@@ -96,7 +97,7 @@ router.post('/importar-fornecedor', requireAuth, async (req, res) => {
         // Buscar imagem automatizada da web
         const imagem = await buscarImagemWeb(pd.nome);
 
-        const margem = Number((pd.custo * 0.07 + 500).toFixed(2));
+        const margem = margemPorRegra({ nome: pd.nome, categoria: 'Apple', custo: pd.custo }) ?? Number((pd.custo * 0.07 + 500).toFixed(2));
         const precoFinal = Number((pd.custo + margem).toFixed(2));
 
         const prod = await salvarOferta({
@@ -262,7 +263,8 @@ router.post('/importar-lote', requireAuth, async (req, res) => {
             ? normalizarPreco(p.precoPersonalizado) : undefined;
           const margem = p.margem !== undefined && p.margem !== null && p.margem !== ''
             ? normalizarMargem(p.margem)
-            : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco) : undefined;
+            : vendaInformada !== undefined ? calcularMargem(vendaInformada, preco)
+              : margemPorRegra({ nome: p.nome, categoria: p.categoria, condicao: p.condicao, custo: preco }) ?? undefined;
 
           // Validações
           if (!p.nome || !p.nome.trim() || !Number.isFinite(preco) || preco <= 0) {

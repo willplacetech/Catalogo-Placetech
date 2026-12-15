@@ -11,6 +11,8 @@ import './Catalogo.css';
 import Carrinho from '../components/carrinho';
 import FiltrosCatalogo from '../components/FiltrosCatalogo';
 import { moeda, slugProduto } from '../utils/variantes';
+import { BarraComparar, BotaoCompararCard } from '../components/CompararCards';
+import { alternarComparacao } from '../utils/compararCards';
 
 const IMAGEM_FALLBACK = '/LogoEscrthinny.jpg';
 const SKELETONS_CATALOGO = 6;
@@ -97,6 +99,7 @@ export default function Catalogo() {
   const [loading, setLoading] = useState(true);
   const [menuRecolhido, setMenuRecolhido] = useState(true);
   const [menuAberto, setMenuAberto] = useState(false);
+  const [comparar, setComparar] = useState({ selecionados: [], aviso: '' });
   const [mobile, setMobile] = useState(false);
   const menuRef = useRef(null);
   const botaoMenuRef = useRef(null);
@@ -241,6 +244,10 @@ export default function Catalogo() {
 
   const limparFiltros = () => { if (!query) return; setLoading(true); setParams({}, { replace: true }); };
   const fecharMenu = () => setMenuAberto(false);
+  const alternarComparar = produto => setComparar(atual => alternarComparacao(atual.selecionados, produto));
+  const removerComparar = produtoId => setComparar(atual => ({
+    selecionados: atual.selecionados.filter(s => s.produtoId !== produtoId), aviso: ''
+  }));
 
   const atualizarFiltro = (campo, valor) => {
     const ordem = ['marca', 'categoria', 'modelo', 'cor', 'capacidade'];
@@ -306,9 +313,10 @@ export default function Catalogo() {
                   prod.capacidades.join(' · ')
                 ].filter(Boolean);
                 const detalhe = `/produto/${slugProduto(prod)}${query ? `?${query}` : ''}`;
+                const naComparacao = comparar.selecionados.some(s => s.produtoId === prod._id);
 
                 return (
-                  <article className="card" key={prod._id || prod.nome} data-reveal>
+                  <article className={`card${naComparacao ? ' is-comparando' : ''}`} key={prod._id || prod.nome} data-reveal>
                     <span className="badge">{badge}</span>
                     <Link to={detalhe} className="variant-card-link" aria-label={`Ver variantes de ${prod.nome}`}>
                     <div className="img-wrap">
@@ -330,6 +338,8 @@ export default function Catalogo() {
                       </div>
                       <div className="parcelas">até 10x</div>
                     </div>
+
+                    <BotaoCompararCard produto={prod} selecionado={naComparacao} onAlternar={alternarComparar} />
 
                     <div className="card-foot">
                       <span className="availability">
@@ -452,6 +462,12 @@ export default function Catalogo() {
           <span className="visually-hidden">{menuAberto ? 'Fechar menu do catálogo' : 'Abrir menu do catálogo'}</span>
         </button>
       )}
+      <BarraComparar
+        selecionados={comparar.selecionados}
+        aviso={comparar.aviso}
+        onRemover={removerComparar}
+        onLimpar={() => setComparar({ selecionados: [], aviso: '' })}
+      />
       <Carrinho aberto={carrinhoAberto} fechar={() => setCarrinhoAberto(false)} />
     </div>
   );

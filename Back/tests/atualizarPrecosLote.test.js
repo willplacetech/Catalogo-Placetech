@@ -114,7 +114,7 @@ function mockCriacao() {
   return { Produto, criados };
 }
 
-test('produto novo CPO vira rascunho sem margem com 3 imagens fiéis à cor', async () => {
+test('produto novo CPO vira rascunho pendente com margem de seminovo e 3 imagens fiéis à cor', async () => {
   const { Produto, criados } = mockCriacao();
   const consultas = [];
   const candidatas = [
@@ -140,7 +140,7 @@ test('produto novo CPO vira rascunho sem margem com 3 imagens fiéis à cor', as
   assert.equal(produto.disponivel, false);
   assert.equal(produto.categoria, 'CPO');
   assert.equal(produto.preco, 3000);
-  assert.equal(produto.precoPersonalizado, null);
+  assert.equal(produto.precoPersonalizado, 3600); // custo + margem de seminovo
   assert.equal(produto.margem, undefined); // margem da tela não entra
   assert.match(produto.descricao, /CPO — revisado com garantia/);
   assert.deepEqual(produto.galeria, ['https://img.example/a.jpg', 'https://img.example/b.jpg', 'https://img.example/c.jpg']);
@@ -148,9 +148,9 @@ test('produto novo CPO vira rascunho sem margem com 3 imagens fiéis à cor', as
   const [variante] = produto.variants;
   assert.equal(variante.cor, 'Branco');
   assert.equal(variante.capacidade, '128GB');
-  assert.equal(variante.preco, 3000);
+  assert.equal(variante.preco, 3600);
   assert.equal(variante.precoCusto, 3000);
-  assert.equal(variante.margem, undefined);
+  assert.equal(variante.margem, 600); // regra de seminovo, não a margem da tela
   assert.equal(variante.estoque, 0);
   assert.equal(variante.disponivel, false);
   assert.equal(variante.nomeLegado, 'iPhone 16 128GB CPO Branco');
@@ -222,14 +222,15 @@ test('modelo existente ganha só a variante pendente, sem mudar o produto public
   assert.equal(variante.cor, 'Branco');
   assert.equal(variante.disponivel, false);
   assert.equal(variante.estoque, 0);
-  assert.equal(variante.margem, undefined);
+  assert.equal(variante.margem, 500); // regra do iPhone novo, não a margem da tela
+  assert.equal(variante.preco, 3600);
   assert.equal(variante.precoCusto, 3100);
   assert.equal(operacao.update.$set, undefined); // não toca status/disponivel do modelo
   assert.equal(resposta.resultados.sucesso[0].acao, 'criado_pendente');
   assert.equal(resposta.resultados.sucesso[0].id, 'm1');
 });
 
-test('reimportação não duplica, não publica e não aplica a margem da tela ao pendente', async () => {
+test('reimportação não duplica, não publica e recalcula a margem de seminovo do pendente', async () => {
   const documentos = [];
   const Produto = {
     find(query) {
@@ -251,6 +252,7 @@ test('reimportação não duplica, não publica e não aplica a margem da tela a
       const variante = doc.variants.find(v => v._id === query['variants._id']);
       variante.precoCusto = update.$set['variants.$.precoCusto'];
       variante.preco = update.$set['variants.$.preco'];
+      variante.margem = update.$set['variants.$.margem'];
       return doc;
     }
   };
@@ -268,7 +270,7 @@ test('reimportação não duplica, não publica e não aplica a margem da tela a
   assert.equal(documentos[0].catalogoStatus, 'rascunho');
   assert.equal(documentos[0].disponivel, false);
   assert.equal(documentos[0].variants[0].precoCusto, 3200);
-  assert.equal(documentos[0].variants[0].preco, 3200);
-  assert.equal(documentos[0].variants[0].margem, undefined);
+  assert.equal(documentos[0].variants[0].preco, 3800);
+  assert.equal(documentos[0].variants[0].margem, 600); // regra de seminovo, não a da tela
   assert.equal(segunda.resultados.sucesso[0].acao, 'atualizado_pendente');
 });

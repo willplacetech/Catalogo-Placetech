@@ -52,7 +52,7 @@ test('atualizar produto legado calcula preço de venda a partir da margem fixa',
 test('editar custo legado mantém a margem atual e recalcula a venda', async t => {
   const atual = {
     _id: 'p3',
-    nome: 'Apple Watch',
+    nome: 'Produto legado sem regra',
     preco: 1000,
     precoPersonalizado: 1200,
     variants: [],
