@@ -397,7 +397,7 @@ export default function Catalogo() {
             <small>Soluções em Tecnologia · Lindóia — SP</small>
           </div>
 
-          <div className="contact">(19) 3898-3284 · @placetechh<br />contato@placetech.com.br · www.placetech.com.br</div>
+          <div className="contact">(19) 3898-3284 · @placetechh<br />contato@placetech.com.br · www.placetech.com.br<br /><a href="/privacidade.html">Política de Privacidade</a> · <a href="/termos.html">Termos de Uso</a></div>
         </div>
       </footer>
 
